@@ -24,6 +24,7 @@ var FOOD_CATEGORIES = [
   'Pastries',
   'Cakes',
   'Snacks',
+  'Dessert',
   'Sides',
   'Drinks',
   'Groceries',
