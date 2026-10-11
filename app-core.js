@@ -5,7 +5,19 @@
 ===================================================================== */
 
 var CART_KEY = 'jayes_cart';
-var SERVICE_FEE = 150;
+
+/* Tiered service fee based on food total */
+function calculateServiceFee(foodTotal) {
+  var t = Number(foodTotal) || 0;
+  if (t >= 100000) return 5000;
+  if (t >= 50000)  return 3000;
+  if (t >= 40000)  return 2000;
+  if (t >= 30000)  return 1500;
+  if (t >= 20000)  return 1000;
+  if (t >= 10000)  return 600;
+  if (t >= 5000)   return 300;
+  return 150;
+}
 
 /* ============ Categories ============ */
 var STORE_CATEGORIES = [
