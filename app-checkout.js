@@ -198,7 +198,8 @@ function submitCheckout() {
       grandTotal: grand,
         receiptUrl: receiptUrl,
         deliveryLat: pendingDeliveryLat,
-        deliveryLng: pendingDeliveryLng
+        deliveryLng: pendingDeliveryLng,
+        serviceFee: data.serviceFee
       });
     })
     .then(function (row) {
