@@ -81,7 +81,7 @@ function clearCartWithConfirm() {
 
 function cartLines() {
   var c = getCart();
-  if (!c) return { cart: null, lines: [], foodTotal: 0, restaurant: null, deliveryFee: 0, disposableFee: 0, serviceFee: SERVICE_FEE };
+  if (!c) return { cart: null, lines: [], foodTotal: 0, restaurant: null, deliveryFee: 0, disposableFee: 0, serviceFee: 0 };
   var r = getRestaurant(c.restaurantId);
   var lines = [], foodTotal = 0;
   c.items.forEach(function (it) {
@@ -102,10 +102,9 @@ function cartLines() {
     restaurant: r,
     deliveryFee: fee,
     disposableFee: pack,
-    serviceFee: SERVICE_FEE
+    serviceFee: calculateServiceFee(foodTotal)
   };
 }
-
 function openHome() {
   renderRestaurantList();
   showScreen('customer-app');
