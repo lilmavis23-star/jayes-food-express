@@ -315,7 +315,8 @@ var SupaOrders = {
       p_grand_total: order.grandTotal,
       p_receipt_url: order.receiptUrl || '',
       p_delivery_lat: order.deliveryLat || null,
-      p_delivery_lng: order.deliveryLng || null
+      p_delivery_lng: order.deliveryLng || null,
+      p_service_fee: order.serviceFee || 150
     }).then(function (res) {
       if (res.error) throw res.error;
       var row = res.data && res.data[0];
