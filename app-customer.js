@@ -152,7 +152,7 @@ function renderRestaurantList() {
     return;
   }
 
-  var allRestaurants = getRestaurants();
+  var allRestaurants = getVisibleRestaurants();
   var controls = document.getElementById('restaurant-controls');
   if (controls) controls.style.display = allRestaurants.length ? '' : 'none';
 
@@ -173,6 +173,8 @@ function renderRestaurantList() {
     }
     return true;
   });
+
+  list = sortRestaurantsForDisplay(list);
 
   renderFilterChips(allRestaurants);
 
