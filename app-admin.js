@@ -189,7 +189,7 @@ function buildAdminRestaurantCard(r, stat, dishCount) {
   card += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">';
   card += '<div style="min-width:0;flex:1;">';
   card += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0;">' + esc(r.name || 'Unnamed') + '</p>';
-  card += '<p style="font-size:11px;color:var(--muted);margin:2px 0 0;">' + esc(phone || 'No phone') + '</p>';
+  card += '<p style="font-size:11px;color:var(--muted);margin:2px 0 0;">' + esc(r.city || 'Ijebu Ode') + ' \u00b7 ' + esc(phone || 'No phone') + '</p>';
   card += '</div>';
   if (waUrl) {
     card += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="text-decoration:none;background:#25D366;color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;flex:none;">\uD83D\uDCAC Chat</a>';
