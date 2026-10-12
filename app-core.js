@@ -293,6 +293,11 @@ function showScreen(name) {
   });
   var activeNav = { 'customer-app': 'nav-home', 'restaurant-page': 'nav-rest' }[name];
   if (activeNav) { var el = document.getElementById(activeNav); if (el) el.classList.add('active'); }
+
+  /* Hide footer + bottom nav on city picker */
+  var footer = document.querySelector('footer');
+  if (footer) footer.style.display = (name === 'city-picker') ? 'none' : '';
+
   window.scrollTo(0, 0);
 }
 
