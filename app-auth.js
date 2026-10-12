@@ -59,7 +59,9 @@ function handleVendorRegister(e) {
       passEl = document.getElementById('vr-pass'),
       pass = passEl ? passEl.value : '';
   var ok = true;
+  var cityVal = (document.getElementById('vr-city') || {}).value || 'Ijebu Ode';
   ok = markInvalid('vr-rname', !rname) && ok;
+  ok = markInvalid('vr-city', !cityVal) && ok;
   ok = markInvalid('vr-oname', !oname) && ok;
   ok = markInvalid('vr-email', !/^\S+@\S+\.\S+$/.test(email)) && ok;
   ok = markInvalid('vr-phone', phone.replace(/\D/g, '').length < 7) && ok;
@@ -69,10 +71,15 @@ function handleVendorRegister(e) {
   var btn = e.target.querySelector('button[type=submit]');
   if (btn) { btn.disabled = true; btn.textContent = 'Creating…'; }
 
+  var signupCity = 'Ijebu Ode';
+  var cityEl = document.getElementById('vr-city');
+  if (cityEl && cityEl.value) signupCity = cityEl.value;
+
   SupaAuth.signUp(email, pass, {
     owner_name: oname,
     restaurant_name: rname,
-    phone: phone
+    phone: phone,
+    city: signupCity
   })
     .then(function (data) {
       if (!data.session) {
