@@ -281,7 +281,8 @@ function renderRestaurantPage() {
       } else {
         control = '<button class="add-btn" onclick="addToCart(\'' + esc(p.id) + '\')">+</button>';
       }
-      return '<div class="menu-item' + (p.available === false ? ' unavailable' : '') + '" data-product-id="' + esc(p.id) + '">' +
+      var blob = ((p.name || '') + ' ' + (p.description || '') + ' ' + (p.category || '')).toLowerCase();
+      return '<div class="menu-item' + (p.available === false ? ' unavailable' : '') + '" data-product-id="' + esc(p.id) + '" data-search="' + esc(blob) + '">' +
         imageHTML(p.image, 'rest-thumb') +
         '<div class="mi-info"><h4>' + esc(p.name) + '</h4>' +
           (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
@@ -290,6 +291,12 @@ function renderRestaurantPage() {
       '</div>';
     }).join('') + '</div>';
   }).join('') : '<div class="empty-state"><div class="big">\ud83c\udf7d\ufe0f</div><p>Menu coming soon.</p></div>';
+
+  var searchHTML = prods.length ?
+    '<div class="menu-search">' +
+      '<input type="search" id="menu-search-input" placeholder="Search this menu\u2026" oninput="filterRestaurantMenu(this.value)">' +
+    '</div>' :
+    '';
 
   el.innerHTML =
     '<div class="rest-hero">' +
@@ -304,10 +311,37 @@ function renderRestaurantPage() {
       (r.description ? '<p class="desc">"' + esc(r.description) + '"</p>' : '') +
       (open ? '' : '<div class="closed-banner">This restaurant is closed and cannot take orders right now.</div>') +
     '</div>' +
+    searchHTML +
     menuHTML +
-    '<div style="padding:10px 16px"><button class="btn btn-teal btn-block" onclick="openCart()">View Cart \ud83d\uded2</button></div>';
+    '<div id="menu-no-results" class="empty-state" style="display:none;margin:12px 16px;">' +
+      '<div class="big">\ud83d\udd0d</div>' +
+      '<p>No dishes match your search.</p>' +
+    '</div>' +
+    '<div style="padding:10px 16px">' +
+      '<button class="btn btn-teal btn-block" onclick="openCart()">View Cart \ud83d\uded2</button>' +
+    '</div>';
 }
 
+function filterRestaurantMenu(value) {
+  var q = String(value || '').trim().toLowerCase();
+  var items = document.querySelectorAll('#screen-restaurant-page .menu-item');
+  var visibleCount = 0;
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var hay = it.getAttribute('data-search') || '';
+    var match = !q || hay.indexOf(q) !== -1;
+    it.classList.toggle('filtered-out', !match);
+    if (match) visibleCount++;
+  }
+  var groups = document.querySelectorAll('#screen-restaurant-page .menu-group');
+  for (var j = 0; j < groups.length; j++) {
+    var g = groups[j];
+    var visibleInGroup = g.querySelectorAll('.menu-item:not(.filtered-out)').length;
+    g.classList.toggle('filtered-out', visibleInGroup === 0);
+  }
+  var noRes = document.getElementById('menu-no-results');
+  if (noRes) noRes.style.display = (q && visibleCount === 0) ? 'block' : 'none';
+}
 function openCart() {
   renderCart();
   document.getElementById('cart-overlay').classList.add('open');
