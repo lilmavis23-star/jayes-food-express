@@ -45,7 +45,9 @@ function rFromDB(row) {
     accountName: row.account_name || '',
     accountNumber: row.account_number || '',
     lat: row.lat != null ? Number(row.lat) : null,
-    lng: row.lng != null ? Number(row.lng) : null
+    lng: row.lng != null ? Number(row.lng) : null,
+    featured: row.featured === true,
+    featuredUntil: row.featured_until || null
   };
 }
 function rToDB(r) {
@@ -70,6 +72,8 @@ function rToDB(r) {
   if (r.accountNumber !== undefined) out.account_number = r.accountNumber;
   if (r.lat           !== undefined) out.lat            = r.lat;
   if (r.lng           !== undefined) out.lng            = r.lng;
+  if (r.featured      !== undefined) out.featured       = r.featured;
+  if (r.featuredUntil !== undefined) out.featured_until = r.featuredUntil;
   return out;
 }
 function pFromDB(row) {
