@@ -92,8 +92,12 @@
           <h2>Create Vendor Account</h2>
           <p class="sub">Register your restaurant and start receiving orders.</p>
           <form onsubmit="return handleVendorRegister(event)">
-            <div class="field"><label for="vr-rname">Restaurant name</label>
-              <input id="vr-rname" placeholder="e.g. Ade’s Place"></div>
+      <div class="field"><label for="vr-city">City</label>
+              <select id="vr-city">
+                <option value="Ijebu Ode">Ijebu Ode</option>
+                <option value="Sagamu">Sagamu</option>
+                <option value="Ago Iwoye">Ago Iwoye</option>
+              </select></div>
             <div class="field"><label for="vr-oname">Owner name</label>
               <input id="vr-oname" placeholder="Your full name"></div>
             <div class="field"><label for="vr-email">Email</label>
