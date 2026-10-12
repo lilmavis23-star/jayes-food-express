@@ -118,8 +118,16 @@ function openHome() {
   } catch (e) {}
 }
 function openCityPicker() {
-  renderCityPicker();
+  /* Reset to skeleton, then render real buttons after a brief pause */
+  var list = document.getElementById('city-list');
+  if (list) {
+    list.innerHTML =
+      '<div class="city-skeleton"></div>' +
+      '<div class="city-skeleton"></div>' +
+      '<div class="city-skeleton"></div>';
+  }
   showScreen('city-picker');
+  setTimeout(renderCityPicker, 320);
 }
 
 function renderCityPicker() {
