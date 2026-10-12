@@ -118,8 +118,8 @@ updateCartBadge();
   if (getSelectedCity()) {
     showScreen('customer-app');
   } else {
-    renderCityPicker();
     showScreen('city-picker');
+    setTimeout(renderCityPicker, 320);
   }
   /* Deep-link: URL like ?r=RESTAURANT_ID opens that restaurant's menu */
 try {
