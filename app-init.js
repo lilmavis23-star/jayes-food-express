@@ -113,8 +113,14 @@ async function init() {
 
 updateCartBadge();
   renderRestaurantList();
-  showScreen('customer-app');
 
+  /* Route to city picker on first visit */
+  if (getSelectedCity()) {
+    showScreen('customer-app');
+  } else {
+    renderCityPicker();
+    showScreen('city-picker');
+  }
   /* Deep-link: URL like ?r=RESTAURANT_ID opens that restaurant's menu */
 try {
     var params = new URLSearchParams(window.location.search);
