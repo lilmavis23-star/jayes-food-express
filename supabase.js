@@ -369,5 +369,19 @@ var SupaAdmin = {
         if (res.error) throw res.error;
         return res.data || [];
       });
+  },
+  listAllRestaurants: function () {
+    return sb.from('restaurants').select('*').order('created_at', { ascending: false })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data || [];
+      });
+  },
+  listAllProducts: function () {
+    return sb.from('products').select('restaurant_id')
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data || [];
+      });
   }
 };
