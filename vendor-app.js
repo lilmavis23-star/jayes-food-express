@@ -399,6 +399,15 @@ function openRestaurantSettings() {
           '<input id="rs-addr" value="' + esc(r.address) + '"></div>' +
         '<div class="field"><label for="rs-cat">Category</label>' +
           categorySelect('rs-cat', r.category, STORE_CATEGORIES) + '</div>' +
+          '<div class="field"><label for="rs-city">City</label>' +
+          '<select id="rs-city">' +
+            CITIES.map(function (c) {
+              var sel = (c === r.city) ? ' selected' : '';
+              return '<option value="' + esc(c) + '"' + sel + '>' + esc(c) + '</option>';
+            }).join('') +
+          '</select>' +
+          '<p class="hint">Customers in this city will see your restaurant. Pick carefully.</p>' +
+        '</div>' +
        '<div class="field"><label for="rs-fee">Delivery fee (₦)</label>' +
           '<input id="rs-fee" type="number" min="0" inputmode="numeric" value="' + esc(r.deliveryFee) + '"></div>' +
         '<div class="field"><label for="rs-disposable">Disposable pack fee (₦)</label>' +
@@ -460,11 +469,12 @@ function saveRestaurantSettings() {
   var name = fieldVal('rs-name');
   if (!name) { markInvalid('rs-name', true); toast('Restaurant name is required.'); return; }
   var imgEl = document.getElementById('rs-image');
-  var patch = {
+ var patch = {
     name: name,
     phone: fieldVal('rs-phone'),
     address: fieldVal('rs-addr'),
     category: fieldVal('rs-cat') || 'General',
+    city: fieldVal('rs-city') || r.city || 'Ijebu Ode',
     deliveryFee: Math.max(0, toNum(fieldVal('rs-fee'))),
     disposableFee: Math.max(0, toNum(fieldVal('rs-disposable'))),
     deliveryTime: fieldVal('rs-time') || '30–45 min',
