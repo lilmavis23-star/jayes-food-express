@@ -6,6 +6,23 @@
 
 var CART_KEY = 'jayes_cart';
 
+/* ============ Cities ============ */
+var CITIES = ['Ijebu Ode', 'Sagamu', 'Ago Iwoye'];
+var CITY_KEY = 'munch_city';
+
+function getSelectedCity() {
+  try {
+    var c = localStorage.getItem(CITY_KEY);
+    if (c && CITIES.indexOf(c) !== -1) return c;
+  } catch (e) {}
+  return null;
+}
+
+function setSelectedCity(city) {
+  if (CITIES.indexOf(city) === -1) return;
+  try { localStorage.setItem(CITY_KEY, city); } catch (e) {}
+}
+
 /* Tiered service fee based on food total */
 function calculateServiceFee(foodTotal) {
   var t = Number(foodTotal) || 0;
