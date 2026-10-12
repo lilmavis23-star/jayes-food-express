@@ -581,3 +581,26 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   gap: 10px;
   margin-top: 10px;
 }
+
+/* ============ Restaurant menu search ============ */
+.menu-search {
+  padding: 12px 16px 8px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.menu-search input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+}
+.menu-search input:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(249,115,22,.13);
+}
+.filtered-out { display: none !important; }
