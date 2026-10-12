@@ -47,7 +47,8 @@ function rFromDB(row) {
     lat: row.lat != null ? Number(row.lat) : null,
     lng: row.lng != null ? Number(row.lng) : null,
     featured: row.featured === true,
-    featuredUntil: row.featured_until || null
+    featuredUntil: row.featured_until || null,
+    city: row.city || 'Ijebu Ode'
   };
 }
 function rToDB(r) {
@@ -74,6 +75,7 @@ function rToDB(r) {
   if (r.lng           !== undefined) out.lng            = r.lng;
   if (r.featured      !== undefined) out.featured       = r.featured;
   if (r.featuredUntil !== undefined) out.featured_until = r.featuredUntil;
+  if (r.city          !== undefined) out.city           = r.city;
   return out;
 }
 function pFromDB(row) {
