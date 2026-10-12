@@ -19,24 +19,25 @@ function renderAdminScreen() {
   var h = '<div class="dash-head">';
   h += '<button class="back-btn" onclick="adminLogout()">Log out</button>';
   h += '<h2>Admin</h2>';
-  h += '<p>Service fees owed by restaurant</p>';
+  h += '<p>All restaurants and fees owed</p>';
   h += '</div>';
   h += '<div id="admin-body" style="padding:0 16px 24px;">';
   h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading...</p>';
   h += '</div>';
   el.innerHTML = h;
 
-  SupaAdmin.listAllOrders()
-    .then(function (orders) {
-      renderAdminBody(orders);
-    })
-    .catch(function (err) {
-      console.error('[Munch admin] Load failed:', err);
-      var body = document.getElementById('admin-body');
-      if (body) body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px 0;">Could not load orders.</p>';
-    });
+  Promise.all([
+    SupaAdmin.listAllOrders(),
+    SupaAdmin.listAllRestaurants(),
+    SupaAdmin.listAllProducts()
+  ]).then(function (results) {
+    renderAdminBody(results[0], results[1], results[2]);
+  }).catch(function (err) {
+    console.error('[Munch admin] Load failed:', err);
+    var body = document.getElementById('admin-body');
+    if (body) body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px 0;">Could not load data.</p>';
+  });
 }
-
 function renderAdminBody(orders) {
   var body = document.getElementById('admin-body');
   if (!body) return;
