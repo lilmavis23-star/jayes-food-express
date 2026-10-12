@@ -604,3 +604,14 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   box-shadow: 0 0 0 3px rgba(249,115,22,.13);
 }
 .filtered-out { display: none !important; }
+
+/* ============ City picker skeleton ============ */
+.city-skeleton {
+  height: 58px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #EFEDEA 25%, #F7F5F2 50%, #EFEDEA 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
