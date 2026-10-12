@@ -278,3 +278,72 @@ function showScreen(name) {
   if (activeNav) { var el = document.getElementById(activeNav); if (el) el.classList.add('active'); }
   window.scrollTo(0, 0);
 }
+
+/* ============ Restaurant visibility & ordering ============ */
+function getVisibleRestaurants() {
+  var all = getRestaurants();
+  var out = [];
+  for (var i = 0; i < all.length; i++) {
+    var r = all[i];
+    var prods = getProductsFor(r.id);
+    var hasDish = false;
+    for (var j = 0; j < prods.length; j++) {
+      if (prods[j].available !== false) { hasDish = true; break; }
+    }
+    if (hasDish) out.push(r);
+  }
+  return out;
+}
+
+function hashString(s) {
+  var h = 0;
+  s = String(s || '');
+  for (var i = 0; i < s.length; i++) {
+    h = ((h << 5) - h) + s.charCodeAt(i);
+    h = h & h;
+  }
+  return Math.abs(h);
+}
+
+function getShuffleSeed() {
+  try {
+    var s = sessionStorage.getItem('munch_seed');
+    if (!s) {
+      s = String(Math.floor(Math.random() * 1000000));
+      sessionStorage.setItem('munch_seed', s);
+    }
+    return s;
+  } catch (e) {
+    return '0';
+  }
+}
+
+function isFeaturedNow(r) {
+  if (!r || !r.featured) return false;
+  if (!r.featuredUntil) return true;
+  return new Date(r.featuredUntil).getTime() > Date.now();
+}
+
+function sortRestaurantsForDisplay(list) {
+  var featured = [];
+  var regular = [];
+  for (var i = 0; i < list.length; i++) {
+    if (isFeaturedNow(list[i])) featured.push(list[i]);
+    else regular.push(list[i]);
+  }
+
+  /* Featured: latest paid end date first */
+  featured.sort(function (a, b) {
+    var ta = a.featuredUntil ? new Date(a.featuredUntil).getTime() : Infinity;
+    var tb = b.featuredUntil ? new Date(b.featuredUntil).getTime() : Infinity;
+    return tb - ta;
+  });
+
+  /* Regular: deterministic shuffle per session */
+  var seed = getShuffleSeed();
+  regular.sort(function (a, b) {
+    return hashString(a.id + seed) - hashString(b.id + seed);
+  });
+
+  return featured.concat(regular);
+}
