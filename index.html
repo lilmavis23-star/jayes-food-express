@@ -45,9 +45,23 @@
   </header>
 
   <main>
+    <!-- ============ CITY PICKER ============ -->
+    <section id="screen-city-picker" class="screen">
+      <div style="padding:40px 20px 20px;text-align:center;">
+        <div style="font-size:52px;line-height:1;">\ud83d\udccd</div>
+        <h1 style="font-size:22px;font-weight:800;color:var(--teal);margin-top:14px;letter-spacing:-0.01em;">Where are you ordering from?</h1>
+        <p style="font-size:14px;color:var(--muted);margin-top:8px;">Pick your city to see restaurants near you.</p>
+      </div>
+      <div style="padding:20px 20px 40px;" id="city-list"></div>
+    </section>
+    
     <!-- ============ CUSTOMER HOME ============ -->
   <section id="screen-customer-app" class="screen active">
       <div class="section" id="restaurant-section" style="padding-top:14px;">
+       <div id="city-bar" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div id="city-current" style="font-size:13px;font-weight:700;color:var(--muted);"></div>
+          <button onclick="openCityPicker()" style="background:transparent;border:none;color:var(--teal);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;padding:4px 0;">Change city</button>
+        </div>
         <div id="restaurant-controls">
           <div class="filter-chips" id="filter-chips"></div>
           <div class="search-wrap">
