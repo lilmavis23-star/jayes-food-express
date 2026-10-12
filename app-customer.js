@@ -117,6 +117,36 @@ function openHome() {
     }
   } catch (e) {}
 }
+function openCityPicker() {
+  renderCityPicker();
+  showScreen('city-picker');
+}
+
+function renderCityPicker() {
+  var el = document.getElementById('city-list');
+  if (!el) return;
+  el.innerHTML = CITIES.map(function (c) {
+    var selected = getSelectedCity() === c;
+    var style = 'display:flex;justify-content:space-between;align-items:center;' +
+      'width:100%;background:' + (selected ? 'var(--teal-soft)' : '#fff') + ';' +
+      'border:1.5px solid ' + (selected ? 'var(--teal)' : 'var(--border)') + ';' +
+      'border-radius:14px;padding:16px 18px;margin-bottom:10px;' +
+      'font-size:15px;font-weight:700;color:' + (selected ? 'var(--teal)' : 'var(--text)') + ';' +
+      'cursor:pointer;font-family:inherit;text-align:left;';
+    var tick = selected
+      ? '<span style="color:var(--teal);font-weight:900;">\u2713</span>'
+      : '<span style="color:var(--muted);">\u203a</span>';
+    return '<button style="' + style + '" onclick="chooseCity(\'' + esc(c) + '\')">' +
+      '<span>' + esc(c) + '</span>' + tick + '</button>';
+  }).join('');
+}
+
+function chooseCity(city) {
+  setSelectedCity(city);
+  renderRestaurantList();
+  showScreen('customer-app');
+  toast('Showing restaurants in ' + city);
+}
 
 function openRestaurantList() {
   openHome();
@@ -152,7 +182,22 @@ function renderRestaurantList() {
     return;
   }
 
+  var city = getSelectedCity();
   var allRestaurants = getVisibleRestaurants();
+
+  /* Filter by selected city */
+  if (city) {
+    allRestaurants = allRestaurants.filter(function (r) {
+      return (r.city || 'Ijebu Ode') === city;
+    });
+  }
+
+  /* Update the city bar */
+  var cityCurrent = document.getElementById('city-current');
+  if (cityCurrent) {
+    cityCurrent.textContent = city ? ('Showing: ' + city) : 'Pick a city';
+  }
+
   var controls = document.getElementById('restaurant-controls');
   if (controls) controls.style.display = allRestaurants.length ? '' : 'none';
 
