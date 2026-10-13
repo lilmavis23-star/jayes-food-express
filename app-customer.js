@@ -191,8 +191,9 @@ function renderRestaurantList() {
   }
 
   var city = getSelectedCity();
-  var allRestaurants = getVisibleRestaurants();
-
+  var allRestaurants = getVisibleRestaurants().filter(function (r) {
+    return r.approved === true;
+  });
   /* Filter by selected city */
   if (city) {
     allRestaurants = allRestaurants.filter(function (r) {
