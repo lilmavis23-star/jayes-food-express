@@ -58,7 +58,17 @@ function showVendorDashboard() {
   var open = isRestaurantOpen(r);
   var count = getProductsFor(r.id).length;
   var avail = getProductsFor(r.id).filter(function (p) { return p.available !== false; }).length;
+  var pendingBanner = '';
+  if (r.approved !== true) {
+    pendingBanner =
+      '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:14px;padding:16px;margin:16px 16px 0;">' +
+        '<p style="font-size:13px;font-weight:800;color:#C66436;margin:0 0 4px;">Pending Review</p>' +
+        '<p style="font-size:12px;color:#8A4520;line-height:1.5;margin:0;">Your account is waiting for approval from Munch Express. You can set up your menu and settings, but customers won\'t see your restaurant until you\'re approved. This usually takes less than 24 hours.</p>' +
+      '</div>';
+  }
+
   el.innerHTML =
+    pendingBanner +
     '<div class="dash-head">' +
       '<button class="back-btn" onclick="openHome()">← Customer site</button>' +
       '<h2>' + esc(r.name) + '</h2>' +
