@@ -158,15 +158,23 @@ function handleVendorLogin(e) {
     .catch(function (err) {
       console.error('[Munch] Login failed:', err);
       var raw = err.message || 'Invalid email or password.';
-      if (/email not confirmed/i.test(raw)) {
+     if (/email not confirmed/i.test(raw)) {
         showModal({
-          title: 'Email not confirmed',
+          title: 'Waiting for approval',
           body:
-            '<p style="font-size:.9rem;color:var(--text);margin-bottom:10px;">' +
-              'This account hasn\'t been confirmed yet. Check your inbox for the confirmation link from Munch Express.' +
+            '<p style="font-size:.9rem;color:var(--text);margin-bottom:12px;">' +
+              'Thanks for signing up to Munch Express. Two things need to happen before you can log in:' +
             '</p>' +
-            '<p style="font-size:.82rem;color:var(--muted);margin:0;">' +
-              'Can\'t find it? Check spam, or tap Resend below.' +
+            '<p style="font-size:.85rem;color:var(--text);margin-bottom:8px;line-height:1.5;">' +
+              '<strong>1. Confirm your email</strong><br>' +
+              'Check your inbox (and spam folder) for the confirmation link from Munch Express. Tap it.' +
+            '</p>' +
+            '<p style="font-size:.85rem;color:var(--text);margin-bottom:12px;line-height:1.5;">' +
+              '<strong>2. Wait for approval</strong><br>' +
+              'I personally review every restaurant before it goes live. Once you confirm your email and agree to the terms on WhatsApp, I\u2019ll approve your account.' +
+            '</p>' +
+            '<p style="font-size:.82rem;color:#8A4520;background:#FBEEE5;border:1px solid #F3D5BE;border-radius:10px;padding:10px 12px;margin:0;">' +
+              '\u26a0\ufe0f Don\u2019t create a new account. This one will work as soon as you\u2019re approved.' +
             '</p>',
           actions: [
             { label: 'Resend Email', className: 'btn-teal', keepOpen: true, onClick: function () {
@@ -177,7 +185,7 @@ function handleVendorLogin(e) {
                   })
                   .catch(function (e2) { toast(e2.message || 'Could not resend.'); });
               } },
-            { label: 'Close', className: 'btn-outline' }
+            { label: 'Got it', className: 'btn-outline' }
           ]
         });
       } else if (/invalid login credentials/i.test(raw)) {
