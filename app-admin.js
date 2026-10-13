@@ -41,6 +41,14 @@ function renderAdminScreen() {
 function renderAdminBody(orders, restaurants, products) {
   var body = document.getElementById('admin-body');
   if (!body) return;
+  
+  /* Split into pending and approved */
+  var pending = [];
+  var approved = [];
+  for (var p = 0; p < restaurants.length; p++) {
+    if (restaurants[p].approved === true) approved.push(restaurants[p]);
+    else pending.push(restaurants[p]);
+  }
 
   /* Build order stats per restaurant */
   var stats = {};
@@ -77,27 +85,86 @@ function renderAdminBody(orders, restaurants, products) {
   }
 
   /* Sort: highest fees first, then newest */
-  restaurants.sort(function (a, b) {
+  approved.sort(function (a, b) {
     var fa = stats[a.id] ? stats[a.id].fees : 0;
     var fb = stats[b.id] ? stats[b.id].fees : 0;
     if (fa !== fb) return fb - fa;
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
-  var html = '';
+var html = '';
+
+  /* Pending approval section */
+  if (pending.length) {
+    html += '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:14px;padding:16px;margin-bottom:18px;">';
+    html += '<p style="font-size:12px;font-weight:800;color:#C66436;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;">Pending Approval</p>';
+    html += '<p style="font-size:13px;color:var(--muted);margin:0 0 14px;">' + pending.length + ' restaurant' + (pending.length === 1 ? '' : 's') + ' waiting for your review</p>';
+    for (var q = 0; q < pending.length; q++) {
+      html += buildPendingCard(pending[q]);
+    }
+    html += '</div>';
+  }
+
   html += '<div style="background:var(--teal-soft);border-radius:14px;padding:18px;margin-bottom:18px;">';
   html += '<p style="font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:4px;">Total Service Fees Owed</p>';
   html += '<p style="font-size:28px;font-weight:900;color:var(--teal);margin:0;">' + money(totalFees) + '</p>';
   html += '<p style="font-size:12px;color:var(--muted);margin-top:6px;">' + totalOrders + ' order' + (totalOrders === 1 ? '' : 's') + ' \u00b7 ' + restaurants.length + ' restaurant' + (restaurants.length === 1 ? '' : 's') + '</p>';
   html += '</div>';
 
-  for (var x = 0; x < restaurants.length; x++) {
-    var r = restaurants[x];
+for (var x = 0; x < approved.length; x++) {
+    var r = approved[x];
     var stat = stats[r.id] || { orders: 0, sales: 0, fees: 0 };
     html += buildAdminRestaurantCard(r, stat, dishCount[r.id] || 0);
   }
 
   body.innerHTML = html;
+}
+
+function buildPendingCard(r) {
+  var phone = r.whatsapp || r.phone || '';
+  var waNumber = normalizePhoneForWA(phone);
+  var waMessage = 'Hi \uD83D\uDC4B I\u2019m Ola, founder of Munch Express. I noticed your signup \u2014 before I approve you, can we have a quick chat? Just want to make sure I\u2019m onboarding real restaurants. Thank you!';
+  var waUrl = waNumber ? ('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(waMessage)) : '';
+
+  var c = '<div style="background:#fff;border:1px solid #F3D5BE;border-radius:14px;padding:14px;margin-bottom:10px;">';
+  c += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0 0 2px;">' + esc(r.name || 'Unnamed') + '</p>';
+  c += '<p style="font-size:11px;color:var(--muted);margin:0 0 12px;">' + esc(r.city || '') + ' \u00b7 ' + esc(phone || 'No phone') + '</p>';
+
+  c += '<div style="display:flex;gap:8px;">';
+  if (waUrl) {
+    c += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:#25D366;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;">\uD83D\uDCAC Chat</a>';
+  }
+  c += '<button onclick="adminApproveRestaurant(\'' + esc(r.id) + '\')" style="flex:1;background:#3E8B5F;color:#fff;border:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Approve</button>';
+  c += '<button onclick="adminRejectRestaurant(\'' + esc(r.id) + '\')" style="background:#B85A5A;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Reject</button>';
+  c += '</div>';
+  c += '</div>';
+  return c;
+}
+
+function adminApproveRestaurant(id) {
+  if (!confirm('Approve this restaurant? They will become visible to customers.')) return;
+  SupaAdmin.approveRestaurant(id)
+    .then(function () {
+      toast('Restaurant approved');
+      renderAdminScreen();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Approve failed:', err);
+      toast('Could not approve.');
+    });
+}
+
+function adminRejectRestaurant(id) {
+  if (!confirm('Reject and permanently delete this restaurant? This cannot be undone.')) return;
+  SupaAdmin.rejectRestaurant(id)
+    .then(function () {
+      toast('Restaurant rejected and deleted');
+      renderAdminScreen();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Reject failed:', err);
+      toast('Could not reject.');
+    });
 }
 
 function adminLogout() {
