@@ -48,7 +48,8 @@ function rFromDB(row) {
     lng: row.lng != null ? Number(row.lng) : null,
     featured: row.featured === true,
     featuredUntil: row.featured_until || null,
-    city: row.city || 'Ijebu Ode'
+    city: row.city || 'Ijebu Ode',
+    approved: row.approved === true
   };
 }
 function rToDB(r) {
@@ -76,6 +77,7 @@ function rToDB(r) {
   if (r.featured      !== undefined) out.featured       = r.featured;
   if (r.featuredUntil !== undefined) out.featured_until = r.featuredUntil;
   if (r.city          !== undefined) out.city           = r.city;
+  if (r.approved      !== undefined) out.approved       = r.approved;
   return out;
 }
 function pFromDB(row) {
@@ -388,6 +390,20 @@ var SupaAdmin = {
       .then(function (res) {
         if (res.error) throw res.error;
         return res.data || [];
+      });
+  },
+  approveRestaurant: function (id) {
+    return sb.from('restaurants').update({ approved: true }).eq('id', id)
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return true;
+      });
+  },
+  rejectRestaurant: function (id) {
+    return sb.from('restaurants').delete().eq('id', id)
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return true;
       });
   }
 };
