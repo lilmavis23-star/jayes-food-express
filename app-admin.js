@@ -145,8 +145,12 @@ function adminApproveRestaurant(id) {
   if (!confirm('Approve this restaurant? They will become visible to customers.')) return;
   SupaAdmin.approveRestaurant(id)
     .then(function () {
+      return SupaData.reloadRestaurants();
+    })
+    .then(function () {
       toast('Restaurant approved');
       renderAdminScreen();
+      if (typeof renderRestaurantList === 'function') renderRestaurantList();
     })
     .catch(function (err) {
       console.error('[Munch admin] Approve failed:', err);
@@ -158,8 +162,12 @@ function adminRejectRestaurant(id) {
   if (!confirm('Reject and permanently delete this restaurant? This cannot be undone.')) return;
   SupaAdmin.rejectRestaurant(id)
     .then(function () {
+      return SupaData.reloadRestaurants();
+    })
+    .then(function () {
       toast('Restaurant rejected and deleted');
       renderAdminScreen();
+      if (typeof renderRestaurantList === 'function') renderRestaurantList();
     })
     .catch(function (err) {
       console.error('[Munch admin] Reject failed:', err);
