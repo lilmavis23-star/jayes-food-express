@@ -341,22 +341,5 @@
 <script src="app-init.js"></script>
 <script src="app-pwa-hint.js"></script>
 
-<script>
-setTimeout(function () {
-  var m = [];
-  if (typeof SupaRiders === 'undefined') m.push('SupaRiders (supabase.js)');
-  if (typeof routeRiderIfApplicable === 'undefined') m.push('routeRiderIfApplicable (app-rider.js)');
-  if (typeof renderRiderPending === 'undefined') m.push('renderRiderPending (app-rider.js)');
-  if (typeof openAdminRiders === 'undefined') m.push('openAdminRiders (app-admin.js)');
-  if (!document.getElementById('screen-admin-riders')) m.push('screen-admin-riders section');
-  if (typeof SCREENS !== 'undefined' && SCREENS.indexOf('admin-riders') === -1) m.push('admin-riders in SCREENS');
-  if (typeof SCREENS !== 'undefined' && SCREENS.indexOf('rider-pending') === -1) m.push('rider-pending in SCREENS');
-
-  var bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#1F2937;color:#fff;padding:14px;font:13px monospace;z-index:99999;text-align:center;word-break:break-all;';
-  bar.textContent = m.length ? 'MISSING: ' + m.join(', ') : 'Rider system loaded OK';
-  document.body.appendChild(bar);
-}, 2500);
-</script>
 </body>
 </html>
