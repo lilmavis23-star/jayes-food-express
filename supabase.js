@@ -407,3 +407,48 @@ var SupaAdmin = {
       });
   }
 };
+
+/* ---- Riders ---- */
+var SupaRiders = {
+  getMine: function () {
+    return SupaAuth.getUser().then(function (user) {
+      if (!user) return null;
+      return sb.from('riders').select('*').eq('user_id', user.id).maybeSingle()
+        .then(function (res) {
+          if (res.error) throw res.error;
+          return res.data || null;
+        });
+    });
+  },
+  listPending: function () {
+    return sb.from('riders').select('*').eq('status', 'pending').order('created_at', { ascending: false })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data || [];
+      });
+  },
+  listApproved: function () {
+    return sb.from('riders').select('*').eq('status', 'approved').order('created_at', { ascending: false })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data || [];
+      });
+  },
+  approve: function (id) {
+    return sb.from('riders').update({
+      status: 'approved',
+      approved_at: new Date().toISOString()
+    }).eq('id', id).select().single()
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data;
+      });
+  },
+  reject: function (id) {
+    return sb.from('riders').delete().eq('id', id)
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return true;
+      });
+  }
+};
