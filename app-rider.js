@@ -23,6 +23,13 @@ async function handleRiderPhoto(input) {
   try {
     var blob = await compressImageToBlob(f, 800, 0.8);
     _riderPhotoBlob = blob;
+    /* Persist as data URL so we can upload it after email confirmation */
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      try { localStorage.setItem('munch_pending_rider_photo', ev.target.result); } catch (e) {}
+    };
+    reader.readAsDataURL(blob);
+
     if (prev) {
       var url = URL.createObjectURL(blob);
       prev.innerHTML =
@@ -62,63 +69,44 @@ function handleRiderSubmit(e) {
   var btn = e.target.querySelector('button[type=submit]');
   if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
 
-  var photoBlob = _riderPhotoBlob;
-  var userId = null;
+  /* Save rider info so we can complete the signup after email confirmation */
+  try {
+    localStorage.setItem('munch_pending_rider', JSON.stringify({
+      name: name,
+      phone: phone,
+      email: email,
+      address: address,
+      nin: nin,
+      vehicle: vehicle
+    }));
+  } catch (e2) {}
 
   SupaAuth.signUp(email, pass, {
     role: 'rider',
     rider_name: name,
-    phone: phone
+    phone: phone,
+    address: address,
+    nin: nin,
+    vehicle: vehicle
   })
     .then(function (data) {
       if (!data.session) {
-        /* Email confirmation on — sign in immediately to get a session for upload */
-        return SupaAuth.signIn(email, pass);
+        /* Email confirmation required. Row is created by the SQL trigger.
+           Show the pending screen. */
+        _riderPhotoBlob = null;
+        showScreen('rider-pending');
+        return;
       }
-      return data;
-    })
-    .then(function (data) {
-      userId = data && data.user ? data.user.id :
-                (data && data.session && data.session.user ? data.session.user.id : null);
-      if (!userId) throw new Error('Could not establish session.');
-
-      /* Upload photo to private bucket */
-      var path = 'rider_' + userId + '_' + Date.now() + '.jpg';
-      return sb.storage.from('munch-rider-docs').upload(path, photoBlob, {
-        cacheControl: '3600',
-        upsert: false,
-        contentType: photoBlob.type || 'image/jpeg'
-      }).then(function (res) {
-        if (res.error) throw res.error;
-        return path;
-      });
-    })
-    .then(function (photoPath) {
-      return sb.from('riders').insert({
-        user_id: userId,
-        name: name,
-        phone: phone,
-        address: address,
-        email: email,
-        nin: nin,
-        bvn: '',
-        photo_url: photoPath,
-        vehicle_type: vehicle,
-        status: 'pending'
-      });
-    })
-    .then(function (res) {
-      if (res.error) throw res.error;
-      _riderPhotoBlob = null;
-      showScreen('rider-pending');
+      /* Session exists (email confirm off) — upload photo immediately */
+      return completeRiderSignup();
     })
     .catch(function (err) {
       console.error('[Munch rider] Signup failed:', err);
       var msg = err.message || 'Could not submit application.';
       if (/user already registered/i.test(msg)) {
-        msg = 'An account with this email already exists. Try logging in with it.';
+        msg = 'An account with this email already exists.';
       } else if (/email not confirmed/i.test(msg)) {
-        msg = 'Please confirm your email first, then log in.';
+        msg = 'Please check your email for the confirmation link.';
       }
       toast(msg);
       if (btn) { btn.disabled = false; btn.textContent = 'Submit Application'; }
@@ -127,35 +115,76 @@ function handleRiderSubmit(e) {
   return false;
 }
 
-/* Returns true if the URL has ?rider and we routed to rider signup */
-function checkRiderDeepLink() {
-  try {
-    var params = new URLSearchParams(window.location.search);
-    if (!params.has('rider')) return false;
-    openRiderSignup();
-    return true;
-  } catch (e) {
-    console.warn('[Munch rider] URL check failed:', e);
-    return false;
-  }
+/* Complete the signup: upload photo, update rider row. Called after login or immediately. */
+function completeRiderSignup() {
+  return SupaAuth.getUser().then(function (user) {
+    if (!user) throw new Error('Not signed in.');
+
+    var photoDataUrl = null;
+    try { photoDataUrl = localStorage.getItem('munch_pending_rider_photo'); } catch (e) {}
+    var pendingInfo = null;
+    try { pendingInfo = JSON.parse(localStorage.getItem('munch_pending_rider') || 'null'); } catch (e) {}
+
+    var uploadPromise = Promise.resolve('');
+    if (photoDataUrl) {
+      uploadPromise = fetch(photoDataUrl)
+        .then(function (r) { return r.blob(); })
+        .then(function (blob) {
+          var path = 'rider_' + user.id + '_' + Date.now() + '.jpg';
+          return sb.storage.from('munch-rider-docs').upload(path, blob, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: 'image/jpeg'
+          }).then(function (res) {
+            if (res.error) throw res.error;
+            return path;
+          });
+        });
+    }
+
+    return uploadPromise.then(function (photoPath) {
+      var patch = {};
+      if (photoPath) patch.photo_url = photoPath;
+      if (pendingInfo) {
+        patch.name = pendingInfo.name;
+        patch.phone = pendingInfo.phone;
+        patch.address = pendingInfo.address;
+        patch.nin = pendingInfo.nin;
+        patch.vehicle_type = pendingInfo.vehicle;
+      }
+      return sb.from('riders').update(patch).eq('user_id', user.id).then(function (res) {
+        if (res.error) throw res.error;
+        try {
+          localStorage.removeItem('munch_pending_rider');
+          localStorage.removeItem('munch_pending_rider_photo');
+        } catch (e) {}
+        return true;
+      });
+    });
+  });
 }
 
-/* Wire form listener once DOM is ready */
-document.addEventListener('DOMContentLoaded', function () {
-  var form = document.getElementById('riderForm');
-  if (form) form.addEventListener('submit', handleRiderSubmit);
-});
-
-/* Show the rider's status screen if they're logged in as a rider */
 function routeRiderIfApplicable() {
-  return SupaRiders.getMine().then(function (rider) {
-    if (!rider) return false;
-    if (rider.status === 'approved') {
-      renderRiderApproved(rider);
-    } else {
-      renderRiderPending();
-    }
-    return true;
+  return SupaAuth.getUser().then(function (user) {
+    if (!user) return false;
+    return SupaRiders.getMine().then(function (rider) {
+      if (!rider) return false;
+      /* Complete photo upload if there's pending data */
+      var pendingPhoto = null;
+      try { pendingPhoto = localStorage.getItem('munch_pending_rider_photo'); } catch (e) {}
+      if (pendingPhoto) {
+        return completeRiderSignup().then(function () {
+          return SupaRiders.getMine();
+        }).then(function (fresh) {
+          if (fresh && fresh.status === 'approved') renderRiderApproved(fresh);
+          else renderRiderPending();
+          return true;
+        });
+      }
+      if (rider.status === 'approved') renderRiderApproved(rider);
+      else renderRiderPending();
+      return true;
+    });
   }).catch(function (err) {
     console.warn('[Munch rider] Route check failed:', err);
     return false;
@@ -178,7 +207,7 @@ function renderRiderPending() {
         'Your application has been received and is being reviewed.' +
       '</p>' +
       '<p style="font-size:13px;color:var(--muted);line-height:1.5;">' +
-        'I\'ll message you on WhatsApp within 24 hours.' +
+        'I will message you on WhatsApp within 24 hours.' +
       '</p>' +
       '<button class="btn btn-outline btn-block" style="margin-top:24px;" onclick="openHome()">Browse as customer</button>' +
     '</div>';
@@ -193,16 +222,33 @@ function renderRiderApproved(rider) {
       '<div style="width:80px;height:80px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 20px;">' +
         '<svg viewBox="0 0 16 16" width="40" height="40"><path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</div>' +
-      '<h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">You\'re approved 🎉</h2>' +
+      '<h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">You are approved</h2>' +
       '<p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:16px;">' +
-        'Welcome aboard, ' + esc(rider.name.split(' ')[0]) + '. Your rider dashboard is coming soon — I\'ll notify you on WhatsApp when the first orders are ready.' +
+        'Welcome aboard, ' + esc(String(rider.name || '').split(' ')[0]) + '. Your rider dashboard is coming soon. I will notify you on WhatsApp when the first orders are ready.' +
       '</p>' +
       '<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:20px;text-align:left;">' +
         '<div class="row-between"><span class="rs">Status</span><span class="rt" style="color:#3E8B5F;font-weight:800;">Approved</span></div>' +
         '<div class="row-between"><span class="rs">Vehicle</span><span class="rt">' + esc(rider.vehicle_type || 'bike') + '</span></div>' +
-        '<div class="row-between"><span class="rs">Phone</span><span class="rt">' + esc(rider.phone) + '</span></div>' +
+        '<div class="row-between"><span class="rs">Phone</span><span class="rt">' + esc(rider.phone || '') + '</span></div>' +
       '</div>' +
       '<button class="btn btn-outline btn-block" onclick="openHome()">Browse as customer</button>' +
     '</div>';
   showScreen('rider-pending');
 }
+
+function checkRiderDeepLink() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has('rider')) return false;
+    openRiderSignup();
+    return true;
+  } catch (e) {
+    console.warn('[Munch rider] URL check failed:', e);
+    return false;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.getElementById('riderForm');
+  if (form) form.addEventListener('submit', handleRiderSubmit);
+});
