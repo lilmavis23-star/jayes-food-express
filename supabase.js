@@ -50,6 +50,7 @@ function rFromDB(row) {
     featuredUntil: row.featured_until || null,
     city: row.city || 'Ijebu Ode',
     approved: row.approved === true
+    ntfy_topic: row.ntfy_topic || '',
   };
 }
 function rToDB(r) {
@@ -78,6 +79,7 @@ function rToDB(r) {
   if (r.featuredUntil !== undefined) out.featured_until = r.featuredUntil;
   if (r.city          !== undefined) out.city           = r.city;
   if (r.approved      !== undefined) out.approved       = r.approved;
+  if (r.ntfy_topic !== undefined) out.ntfy_topic = r.ntfy_topic;
   return out;
 }
 function pFromDB(row) {
