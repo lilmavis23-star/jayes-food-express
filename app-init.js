@@ -107,8 +107,21 @@ async function init() {
 
   try {
     await refreshVendorContext();
+    if (currentVendorRestaurant && typeof ensureOrdersRealtime === 'function') {
+      ensureOrdersRealtime();
+    }
   } catch (err) {
-    console.warn('[Jaye] Session restore failed:', err);
+    console.warn('[Munch] Session restore failed:', err);
+  }
+
+  /* If the signed-in user is a rider, route them to their status screen */
+  try {
+    if (typeof routeRiderIfApplicable === 'function') {
+      var handled = await routeRiderIfApplicable();
+      if (handled) return;
+    }
+  } catch (e) {
+    console.warn('[Munch] Rider route skipped', e);
   }
 
 updateCartBadge();
@@ -147,6 +160,20 @@ try {
 
   SupaAuth.onAuthChange(function (event) {
     if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      /* Check if this is a rider */
+      if (typeof routeRiderIfApplicable === 'function') {
+        routeRiderIfApplicable().then(function (handled) {
+          if (handled) return;
+          refreshVendorContext().then(function () {
+            if (currentScreenIsDashboard()) showVendorDashboard();
+          });
+        }).catch(function () {
+          refreshVendorContext().then(function () {
+            if (currentScreenIsDashboard()) showVendorDashboard();
+          });
+        });
+        return;
+      }
       refreshVendorContext().then(function () {
         if (currentScreenIsDashboard()) showVendorDashboard();
       });
@@ -156,7 +183,6 @@ try {
       currentVendorRestaurant = null;
     }
   });
-
   /* Admin deep-link: if ?admin is in URL, route to admin */
   try {
     if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
