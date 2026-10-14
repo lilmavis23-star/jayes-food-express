@@ -21,6 +21,12 @@ function renderAdminScreen() {
   h += '<h2>Admin</h2>';
   h += '<p>All restaurants and fees owed</p>';
   h += '</div>';
+  h += '<div style="padding:0 16px 14px;">';
+  h += '<button onclick="openAdminRiders()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;">';
+  h += '<span>\ud83d\udef5 Riders</span>';
+  h += '<span id="riders-pending-count" style="background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;min-width:24px;text-align:center;">0</span>';
+  h += '</button>';
+  h += '</div>';
   h += '<div id="admin-body" style="padding:0 16px 24px;">';
   h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading...</p>';
   h += '</div>';
@@ -118,6 +124,15 @@ for (var x = 0; x < approved.length; x++) {
   }
 
   body.innerHTML = html;
+
+  /* Update rider pending count badge */
+  SupaRiders.listPending().then(function (riders) {
+    var el = document.getElementById('riders-pending-count');
+    if (!el) return;
+    el.textContent = riders.length;
+    if (riders.length === 0) el.style.background = 'var(--border)';
+    else el.style.background = 'var(--orange)';
+  }).catch(function () {});
 }
 
 function buildPendingCard(r) {
@@ -302,4 +317,154 @@ function normalizePhoneForWA(phone) {
   if (d.indexOf('234') === 0) return d;
   if (d.length >= 10) return '234' + d;
   return d;
+}
+
+/* ============ Admin Riders ============ */
+function openAdminRiders() {
+  if (!currentVendorUser || currentVendorUser.email !== ADMIN_EMAIL) {
+    toast('Access denied.');
+    return;
+  }
+  renderAdminRiders();
+  showScreen('admin-riders');
+}
+
+function renderAdminRiders() {
+  var el = document.getElementById('screen-admin-riders');
+  if (!el) return;
+  el.innerHTML =
+    '<div class="dash-head">' +
+      '<button class="back-btn" onclick="renderAdminScreen();showScreen(\'admin\')">\u2190 Back</button>' +
+      '<h2>Riders</h2>' +
+      '<p>Applications awaiting review</p>' +
+    '</div>' +
+    '<div id="admin-riders-body" style="padding:0 16px 24px;">' +
+      '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading...</p>' +
+    '</div>';
+
+  Promise.all([SupaRiders.listPending(), SupaRiders.listApproved()])
+    .then(function (results) {
+      renderAdminRidersBody(results[0], results[1]);
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Riders load failed:', err);
+      var body = document.getElementById('admin-riders-body');
+      if (body) body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px 0;">Could not load riders.</p>';
+    });
+}
+
+function renderAdminRidersBody(pending, approved) {
+  var body = document.getElementById('admin-riders-body');
+  if (!body) return;
+
+  var html = '';
+
+  if (pending.length) {
+    html += '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:14px;padding:16px;margin-bottom:18px;">';
+    html += '<p style="font-size:12px;font-weight:800;color:#C66436;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px;">' + pending.length + ' Pending</p>';
+    for (var i = 0; i < pending.length; i++) {
+      html += buildRiderCard(pending[i], 'pending');
+    }
+    html += '</div>';
+  }
+
+  if (approved.length) {
+    html += '<p style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 12px;">' + approved.length + ' Approved</p>';
+    for (var j = 0; j < approved.length; j++) {
+      html += buildRiderCard(approved[j], 'approved');
+    }
+  }
+
+  if (!pending.length && !approved.length) {
+    html = '<p style="text-align:center;color:var(--muted);padding:40px 0;">No riders yet.</p>';
+  }
+
+  body.innerHTML = html;
+
+  /* Load photos via signed URLs */
+  var all = pending.concat(approved);
+  for (var k = 0; k < all.length; k++) {
+    (function (r) {
+      if (!r.photo_url) return;
+      sb.storage.from('munch-rider-docs').createSignedUrl(r.photo_url, 3600).then(function (res) {
+        if (res.error || !res.data) return;
+        var img = document.getElementById('rider-photo-' + r.id);
+        if (img) img.src = res.data.signedUrl;
+      }).catch(function () {});
+    })(all[k]);
+  }
+}
+
+function buildRiderCard(r, kind) {
+  var waNumber = normalizePhoneForWA(r.phone);
+  var waMessage = 'Hi \ud83d\udc4b I\u2019m Ola, founder of Munch Express. Thanks for applying to be a rider!';
+  var waUrl = waNumber ? ('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(waMessage)) : '';
+
+  var c = '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;">';
+
+  /* Header row: photo + name + phone */
+  c += '<div style="display:flex;gap:12px;margin-bottom:12px;">';
+  c += '<div style="flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--border);">';
+  c += '<img id="rider-photo-' + esc(r.id) + '" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">';
+  c += '</div>';
+  c += '<div style="flex:1;min-width:0;">';
+  c += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0 0 4px;">' + esc(r.name) + '</p>';
+  c += '<p style="font-size:12px;color:var(--muted);margin:0;">' + esc(r.phone) + '</p>';
+  c += '<p style="font-size:11px;color:var(--muted);margin:2px 0 0;">' + esc(r.email || '') + '</p>';
+  c += '</div>';
+  c += '</div>';
+
+  /* Details */
+  c += '<div class="row-between"><span class="rs">Address</span><span class="rt" style="text-align:right;max-width:60%;">' + esc(r.address || '-') + '</span></div>';
+  c += '<div class="row-between"><span class="rs">NIN</span><span class="rt" style="font-family:monospace;">' + esc(maskNin(r.nin)) + '</span></div>';
+  c += '<div class="row-between"><span class="rs">Vehicle</span><span class="rt">' + esc(r.vehicle_type || 'bike') + '</span></div>';
+
+  /* Actions */
+  c += '<div style="display:flex;gap:8px;margin-top:14px;">';
+  if (waUrl) {
+    c += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:#25D366;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;">\ud83d\udcac Chat</a>';
+  }
+  if (kind === 'pending') {
+    c += '<button onclick="adminApproveRider(\'' + esc(r.id) + '\')" style="flex:1;background:#3E8B5F;color:#fff;border:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Approve</button>';
+    c += '<button onclick="adminRejectRider(\'' + esc(r.id) + '\')" style="background:#B85A5A;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Reject</button>';
+  } else {
+    c += '<button onclick="adminRejectRider(\'' + esc(r.id) + '\')" style="background:#fff;color:#B85A5A;border:1px solid #F3D5BE;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Remove</button>';
+  }
+  c += '</div>';
+
+  c += '</div>';
+  return c;
+}
+
+function maskNin(nin) {
+  if (!nin) return '-';
+  var s = String(nin);
+  if (s.length < 6) return s;
+  return s.slice(0, 3) + ' **** ' + s.slice(-3);
+}
+
+function adminApproveRider(id) {
+  if (!confirm('Approve this rider?')) return;
+  SupaRiders.approve(id)
+    .then(function () {
+      toast('Rider approved');
+      renderAdminRiders();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Approve rider failed:', err);
+      toast('Could not approve.');
+    });
+}
+
+function adminRejectRider(id) {
+  if (!confirm('Reject and permanently delete this rider? This cannot be undone.')) return;
+  SupaRiders.reject(id)
+    .then(function () {
+      toast('Rider rejected');
+      renderAdminRiders();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Reject rider failed:', err);
+      toast('Could not reject.');
+    });
 }
