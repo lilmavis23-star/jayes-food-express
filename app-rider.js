@@ -145,3 +145,64 @@ document.addEventListener('DOMContentLoaded', function () {
   var form = document.getElementById('riderForm');
   if (form) form.addEventListener('submit', handleRiderSubmit);
 });
+
+/* Show the rider's status screen if they're logged in as a rider */
+function routeRiderIfApplicable() {
+  return SupaRiders.getMine().then(function (rider) {
+    if (!rider) return false;
+    if (rider.status === 'approved') {
+      renderRiderApproved(rider);
+    } else {
+      renderRiderPending();
+    }
+    return true;
+  }).catch(function (err) {
+    console.warn('[Munch rider] Route check failed:', err);
+    return false;
+  });
+}
+
+function renderRiderPending() {
+  var el = document.getElementById('screen-rider-pending');
+  if (!el) return;
+  el.innerHTML =
+    '<div style="padding:60px 24px;text-align:center;">' +
+      '<div style="width:80px;height:80px;border-radius:50%;background:var(--orange-soft);display:grid;place-items:center;margin:0 auto 20px;">' +
+        '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#E07845" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="12" cy="12" r="10"/>' +
+          '<polyline points="12 6 12 12 16 14"/>' +
+        '</svg>' +
+      '</div>' +
+      '<h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">Waiting for approval</h2>' +
+      '<p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:6px;">' +
+        'Your application has been received and is being reviewed.' +
+      '</p>' +
+      '<p style="font-size:13px;color:var(--muted);line-height:1.5;">' +
+        'I\'ll message you on WhatsApp within 24 hours.' +
+      '</p>' +
+      '<button class="btn btn-outline btn-block" style="margin-top:24px;" onclick="openHome()">Browse as customer</button>' +
+    '</div>';
+  showScreen('rider-pending');
+}
+
+function renderRiderApproved(rider) {
+  var el = document.getElementById('screen-rider-pending');
+  if (!el) return;
+  el.innerHTML =
+    '<div style="padding:60px 24px;text-align:center;">' +
+      '<div style="width:80px;height:80px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 20px;">' +
+        '<svg viewBox="0 0 16 16" width="40" height="40"><path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</div>' +
+      '<h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">You\'re approved 🎉</h2>' +
+      '<p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:16px;">' +
+        'Welcome aboard, ' + esc(rider.name.split(' ')[0]) + '. Your rider dashboard is coming soon — I\'ll notify you on WhatsApp when the first orders are ready.' +
+      '</p>' +
+      '<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:20px;text-align:left;">' +
+        '<div class="row-between"><span class="rs">Status</span><span class="rt" style="color:#3E8B5F;font-weight:800;">Approved</span></div>' +
+        '<div class="row-between"><span class="rs">Vehicle</span><span class="rt">' + esc(rider.vehicle_type || 'bike') + '</span></div>' +
+        '<div class="row-between"><span class="rs">Phone</span><span class="rt">' + esc(rider.phone) + '</span></div>' +
+      '</div>' +
+      '<button class="btn btn-outline btn-block" onclick="openHome()">Browse as customer</button>' +
+    '</div>';
+  showScreen('rider-pending');
+}
