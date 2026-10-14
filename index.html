@@ -161,6 +161,68 @@
     <section id="screen-whatsapp-settings" class="screen"></section>
     <!-- ============ VENDOR ORDERS ============ -->
     <section id="screen-vendor-orders" class="screen"></section>
+    <!-- ============ RIDER SIGNUP ============ -->
+    <section id="screen-rider-signup" class="screen">
+      <div class="screen-head">
+        <button class="back-btn" onclick="openHome()">←</button>
+        <h2>Become a Rider</h2>
+      </div>
+      <div class="form-body">
+        <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">
+          Join the Munch Express rider team. Deliver food, earn per trip. We'll review your application and get back to you within 24 hours.
+        </p>
+        <form id="riderForm" novalidate>
+          <div class="field"><label for="rd-name">Full name *</label>
+            <input id="rd-name" placeholder="e.g. John Adeyemi"></div>
+          <div class="field"><label for="rd-phone">Phone / WhatsApp number *</label>
+            <input id="rd-phone" type="tel" placeholder="080XXXXXXXX"></div>
+          <div class="field"><label for="rd-email">Email *</label>
+            <input id="rd-email" type="email" placeholder="you@example.com"></div>
+          <div class="field"><label for="rd-address">Home address *</label>
+            <input id="rd-address" placeholder="Street, area, city"></div>
+          <div class="field"><label for="rd-nin">NIN (National ID number) *</label>
+            <input id="rd-nin" inputmode="numeric" placeholder="11-digit NIN"></div>
+          <div class="field"><label for="rd-vehicle">Vehicle type</label>
+            <select id="rd-vehicle">
+              <option value="bike">Motorcycle / Bike</option>
+              <option value="tricycle">Tricycle / Keke</option>
+              <option value="car">Car</option>
+            </select></div>
+          <div class="field"><label for="rd-pass">Password *</label>
+            <input id="rd-pass" type="password" placeholder="Minimum 6 characters">
+            <p class="hint">You'll use this to log in to your rider dashboard.</p></div>
+          <div class="field"><label>Your photo *</label>
+            <input type="file" id="rd-photo" accept="image/*" style="display:none" onchange="handleRiderPhoto(this)">
+            <div id="rd-photo-preview" onclick="document.getElementById('rd-photo').click()"
+              style="border:2px dashed var(--border);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--bg);">
+              <p style="font-size:14px;color:var(--muted);margin:0;">Tap to upload a clear selfie</p>
+            </div>
+            <p class="hint">Clear face, good lighting. This is kept private and only seen by Munch Express admins.</p>
+          </div>
+          <button type="submit" class="btn btn-orange btn-block" style="margin-top:14px;">Submit Application</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ RIDER PENDING ============ -->
+    <section id="screen-rider-pending" class="screen">
+      <div style="padding:60px 24px;text-align:center;">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 20px;">
+          <svg viewBox="0 0 16 16" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">Application received</h2>
+        <p style="font-size:14px;color:var(--muted);line-height:1.5;">
+          Thank you for applying to be a Munch Express rider.<br><br>
+          I'll review your details and reach out on WhatsApp within 24 hours.
+        </p>
+        <button class="btn btn-outline btn-block" style="margin-top:24px;" onclick="openHome()">Back to site</button>
+      </div>
+    </section>
+
+    <!-- ============ ADMIN LOGIN ============ -->
+    <section id="screen-admin-login" class="screen">
     <!-- ============ ADMIN LOGIN ============ -->
     <section id="screen-admin-login" class="screen">
       <div class="auth-wrap">
