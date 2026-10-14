@@ -165,6 +165,15 @@ try {
   } catch (e) {
     console.warn('[Munch] admin check skipped', e);
   }
+
+  /* Rider deep-link: if ?rider is in URL, route to rider signup */
+  try {
+    if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) {
+      return;
+    }
+  } catch (e) {
+    console.warn('[Munch] rider check skipped', e);
+  }
 }
 
 if (document.readyState === 'loading') {
