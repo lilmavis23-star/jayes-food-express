@@ -430,6 +430,21 @@ function openRestaurantSettings() {
         '<div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px;">' +
           '<p style="font-size:13px;font-weight:800;color:var(--teal);margin-bottom:4px;">Bank Details</p>' +
           '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Customers will see these at checkout to pay you directly.</p>' +
+          // In vendor-app.js, inside openRestaurantSettings, after the bank details block
+
+        '<div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px;">' +
+          '<p style="font-size:13px;font-weight:800;color:var(--teal);margin-bottom:4px;">Order Notifications</p>' +
+          '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Get an instant alert on your phone when a new order arrives.</p>' +
+          '<div class="field"><label>Step 1: Install the free "ntfy" app</label>' +
+            '<p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Download "ntfy" from the App Store or Google Play Store.</p></div>' +
+          '<div class="field"><label>Step 2: Subscribe to your unique topic</label>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<input id="rs-ntfy-topic" readonly value="' + esc(r.ntfy_topic || 'Not set up yet') + '" style="flex:1;background:var(--bg);font-family:monospace;font-size:13px;">' +
+              '<button type="button" class="btn btn-teal" style="padding:10px 14px;flex:none;" onclick="copyNtfyTopic()">Copy</button>' +
+            '</div>' +
+            '<p class="hint">In the ntfy app, tap "+" and paste this topic name.</p>' +
+          '</div>' +
+        '</div>' +
           '<div class="field"><label for="rs-bank-name">Bank name</label>' +
             '<input id="rs-bank-name" placeholder="e.g. GTBank" value="' + esc(r.bankName || '') + '"></div>' +
           '<div class="field"><label for="rs-account-name">Account name</label>' +
@@ -507,6 +522,13 @@ function saveRestaurantSettings() {
       console.error('[Jaye] Settings save failed:', err);
       toast(err.message || 'Could not save.');
     });
+    // In vendor-app.js, at the end of saveRestaurantSettings function
+
+  // Generate an ntfy topic if one doesn't exist yet
+  if (!r.ntfy_topic) {
+    var newTopic = 'munch-' + slugify(name) + '-' + Math.random().toString(36).slice(2, 8);
+    patch.ntfy_topic = newTopic;
+  }
 }
 
 /* ============ Opening hours ============ */
@@ -690,4 +712,22 @@ function openShareModal() {
       { label: 'Close', className: 'btn-outline' }
     ]
   });
+}
+// At the very bottom of vendor-app.js
+
+function copyNtfyTopic() {
+  var input = document.getElementById('rs-ntfy-topic');
+  if (!input || !input.value || input.value === 'Not set up yet') {
+    toast('Topic not ready yet. Please save your settings first.');
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(function () {
+      toast('Topic copied. Paste it into the ntfy app.');
+    }).catch(function () {
+      toast('Copy failed. Long-press the topic to copy it manually.');
+    });
+  } else {
+    toast('Long-press the topic to copy it manually.');
+  }
 }
