@@ -393,23 +393,50 @@ var menuHTML = groups.length ? groups.map(function (cat) {
     '</div>';
 }
 
+function setMenuCategory(cat) {
+  _menuCategory = cat || 'All';
+  var chips = document.querySelectorAll('#menu-category-chips .chip');
+  for (var i = 0; i < chips.length; i++) {
+    var c = chips[i];
+    c.classList.toggle('active', c.getAttribute('data-cat') === _menuCategory);
+  }
+  applyMenuFilters();
+}
+
 function filterRestaurantMenu(value) {
-  var q = String(value || '').trim().toLowerCase();
-  var items = document.querySelectorAll('#screen-restaurant-page .menu-item');
-  var visibleCount = 0;
-  for (var i = 0; i < items.length; i++) {
-    var it = items[i];
-    var hay = it.getAttribute('data-search') || '';
-    var match = !q || hay.indexOf(q) !== -1;
-    it.classList.toggle('filtered-out', !match);
-    if (match) visibleCount++;
-  }
+  applyMenuFilters();
+}
+
+function applyMenuFilters() {
+  var q = '';
+  var si = document.getElementById('menu-search-input');
+  if (si) q = String(si.value || '').trim().toLowerCase();
+
   var groups = document.querySelectorAll('#screen-restaurant-page .menu-group');
-  for (var j = 0; j < groups.length; j++) {
-    var g = groups[j];
-    var visibleInGroup = g.querySelectorAll('.menu-item:not(.filtered-out)').length;
+  var totalVisible = 0;
+
+  for (var i = 0; i < groups.length; i++) {
+    var g = groups[i];
+    var gcat = g.getAttribute('data-category') || '';
+    var matchCat = (_menuCategory === 'All' || gcat === _menuCategory);
+
+    var items = g.querySelectorAll('.menu-item');
+    var visibleInGroup = 0;
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      var hay = it.getAttribute('data-search') || '';
+      var matchSearch = !q || hay.indexOf(q) !== -1;
+      var visible = matchCat && matchSearch;
+      it.classList.toggle('filtered-out', !visible);
+      if (visible) visibleInGroup++;
+    }
     g.classList.toggle('filtered-out', visibleInGroup === 0);
+    totalVisible += visibleInGroup;
   }
+
+  var noRes = document.getElementById('menu-no-results');
+  if (noRes) noRes.style.display = (totalVisible === 0) ? 'block' : 'none';
+}
   var noRes = document.getElementById('menu-no-results');
   if (noRes) noRes.style.display = (q && visibleCount === 0) ? 'block' : 'none';
 }
