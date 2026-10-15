@@ -489,3 +489,42 @@ function updateProductControl(productId) {
   var rightEl = itemEl.querySelector('.mi-right');
   if (rightEl) rightEl.innerHTML = control;
 }
+
+/* ============ City picker ============ */
+function openCityPicker() {
+  var list = document.getElementById('city-list');
+  if (list) {
+    list.innerHTML =
+      '<div class="city-skeleton"></div>' +
+      '<div class="city-skeleton"></div>' +
+      '<div class="city-skeleton"></div>';
+  }
+  showScreen('city-picker');
+  setTimeout(renderCityPicker, 320);
+}
+
+function renderCityPicker() {
+  var el = document.getElementById('city-list');
+  if (!el) return;
+  el.innerHTML = CITIES.map(function (c) {
+    var selected = getSelectedCity() === c;
+    var style = 'display:flex;justify-content:space-between;align-items:center;' +
+      'width:100%;background:' + (selected ? 'var(--teal-soft)' : '#fff') + ';' +
+      'border:1.5px solid ' + (selected ? 'var(--teal)' : 'var(--border)') + ';' +
+      'border-radius:14px;padding:16px 18px;margin-bottom:10px;' +
+      'font-size:15px;font-weight:700;color:' + (selected ? 'var(--teal)' : 'var(--text)') + ';' +
+      'cursor:pointer;font-family:inherit;text-align:left;';
+    var tick = selected
+      ? '<span style="color:var(--teal);font-weight:900;">\u2713</span>'
+      : '<span style="color:var(--muted);">\u203a</span>';
+    return '<button style="' + style + '" onclick="chooseCity(\'' + esc(c) + '\')">' +
+      '<span>' + esc(c) + '</span>' + tick + '</button>';
+  }).join('');
+}
+
+function chooseCity(city) {
+  setSelectedCity(city);
+  renderRestaurantList();
+  showScreen('customer-app');
+  toast('Showing restaurants in ' + city);
+}
