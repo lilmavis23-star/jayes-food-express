@@ -1,4 +1,6 @@
 'use strict';
+
+var _menuCategory = 'All';
 /* Munch Express — customer UI: home, restaurant page, cart. */
 
 function addToCart(productId) {
