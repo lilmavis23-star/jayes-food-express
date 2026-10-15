@@ -326,8 +326,8 @@ function renderRestaurantPage() {
     map[cat].push(p);
   });
 
-  var menuHTML = groups.length ? groups.map(function (cat) {
-    return '<div class="menu-group"><h3>' + esc(cat) + '</h3>' + map[cat].map(function (p) {
+var menuHTML = groups.length ? groups.map(function (cat) {
+    return '<div class="menu-group" data-category="' + esc(cat) + '"><h3>' + esc(cat) + '</h3>' + map[cat].map(function (p) {
       var canOrder = open && p.available !== false;
       var qty = cartQty(p.id);
       var control;
