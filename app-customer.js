@@ -349,11 +349,25 @@ var menuHTML = groups.length ? groups.map(function (cat) {
     }).join('') + '</div>';
   }).join('') : '<div class="empty-state"><div class="big">\ud83c\udf7d\ufe0f</div><p>Menu coming soon.</p></div>';
 
-  var searchHTML = prods.length ?
-    '<div class="menu-search">' +
-      '<input type="search" id="menu-search-input" placeholder="Search this menu\u2026" oninput="filterRestaurantMenu(this.value)">' +
-    '</div>' :
-    '';
+  var searchHTML = '';
+  if (prods.length) {
+    var chipsHTML = '';
+    if (groups.length > 1) {
+      var allCats = ['All'].concat(groups);
+      chipsHTML = '<div class="filter-chips" id="menu-category-chips" style="margin:0 -16px 8px;padding:0 16px;">';
+      for (var ci = 0; ci < allCats.length; ci++) {
+        var cc = allCats[ci];
+        var act = (_menuCategory === cc) ? ' active' : '';
+        chipsHTML += '<button class="chip' + act + '" data-cat="' + esc(cc) + '" onclick="setMenuCategory(this.dataset.cat)">' + esc(cc) + '</button>';
+      }
+      chipsHTML += '</div>';
+    }
+    searchHTML =
+      '<div class="menu-search">' +
+        chipsHTML +
+        '<input type="search" id="menu-search-input" placeholder="Search this menu…" oninput="filterRestaurantMenu(this.value)">' +
+      '</div>';
+  }
 
   el.innerHTML =
     '<div class="rest-hero">' +
