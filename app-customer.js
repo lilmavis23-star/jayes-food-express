@@ -301,6 +301,7 @@ function openRestaurantPage(id) {
   if (!r) { toast('Restaurant not found.'); return; }
   if (!isRestaurantOpen(r)) { toast(r.name + ' is currently closed.'); return; }
   state.currentRestaurantId = id;
+  _menuCategory = 'All';
   renderRestaurantPage();
   showScreen('restaurant-page');
   try {
