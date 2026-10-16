@@ -379,37 +379,77 @@ function categoryIcon(name) {
   if (n === 'all') {
     return s + '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' + e;
   }
-  if (n.indexOf('rice') !== -1 || n.indexOf('meal') !== -1 || n.indexOf('nigerian') !== -1) {
+  if (n.indexOf('swallow') !== -1 || n.indexOf('fufu') !== -1 || n.indexOf('eba') !== -1 || n.indexOf('amala') !== -1 || n.indexOf('semo') !== -1 || n.indexOf('pounded') !== -1 || n.indexOf('wheat') !== -1) {
+    return s + '<path d="M3 13h18"/><path d="M5 13c0 4 3 7 7 7s7-3 7-7"/><path d="M8 13c0-3 1.5-4 4-4s4 1 4 4"/>' + e;
+  }
+  if (n.indexOf('soup') !== -1 || n.indexOf('stew') !== -1 || n.indexOf('pepper') !== -1 || n.indexOf('ogbono') !== -1 || n.indexOf('egusi') !== -1 || n.indexOf('efo') !== -1) {
+    return s + '<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M6 11V8"/><path d="M10 11V6"/><path d="M14 11V7"/><path d="M18 11V9"/>' + e;
+  }
+  if (n.indexOf('rice') !== -1 || n.indexOf('meal') !== -1 || n.indexOf('nigerian') !== -1 || n.indexOf('local') !== -1 || n.indexOf('african') !== -1) {
     return s + '<path d="M3 12h18"/><path d="M5 12c0 4 3 8 7 8s7-4 7-8"/><path d="M9 4v3"/><path d="M12 3v4"/><path d="M15 4v3"/>' + e;
   }
-  if (n.indexOf('fast') !== -1 || n.indexOf('burger') !== -1) {
+  if (n.indexOf('shawarma') !== -1 || n.indexOf('wrap') !== -1 || n.indexOf('roll') !== -1) {
+    return s + '<path d="M5 6c0-1 1-2 2-2h10c1 0 2 1 2 2v12c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h8"/>' + e;
+  }
+  if (n.indexOf('suya') !== -1 || n.indexOf('grill') !== -1 || n.indexOf('bbq') !== -1 || n.indexOf('barbecue') !== -1 || n.indexOf('kebab') !== -1 || n.indexOf('roast') !== -1) {
+    return s + '<path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="17" r="2"/>' + e;
+  }
+  if (n.indexOf('pizza') !== -1) {
+    return s + '<path d="M12 3 3 20l18-8z"/><circle cx="9" cy="14" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="12" cy="17" r="1"/>' + e;
+  }
+  if (n.indexOf('fast') !== -1 || n.indexOf('burger') !== -1 || n.indexOf('sandwich') !== -1) {
     return s + '<path d="M4 11h16"/><path d="M5 11a7 7 0 0 1 14 0"/><path d="M4 15h16"/><path d="M4 19h16"/>' + e;
   }
-  if (n.indexOf('pastr') !== -1 || n.indexOf('cake') !== -1 || n.indexOf('bakery') !== -1) {
-    return s + '<path d="M5 12h14l-1.5 7h-11z"/><path d="M8 12V9a4 4 0 0 1 8 0v3"/><circle cx="12" cy="4.5" r="1.2"/>' + e;
+  if (n.indexOf('chicken') !== -1 || n.indexOf('turkey') !== -1 || n.indexOf('wing') !== -1 || n.indexOf('protein') !== -1 || n.indexOf('drumstick') !== -1) {
+    return s + '<path d="M15 3c3 0 5 2 5 5 0 2-1 3-2 4l-4 4c-1 1-2 2-4 2s-3-2-3-4c0-2 1-3 2-4l4-4c1-1 2-2 2-3z"/><circle cx="17" cy="8" r="1"/>' + e;
   }
-  if (n.indexOf('drink') !== -1 || n.indexOf('bever') !== -1) {
-    return s + '<path d="M6 5h12l-1.5 14h-9z"/><path d="M5 9h14"/>' + e;
-  }
-  if (n.indexOf('groc') !== -1 || n.indexOf('foodstuff') !== -1 || n.indexOf('essent') !== -1) {
-    return s + '<path d="M4 8h16l-1.5 12h-13z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' + e;
-  }
-  if (n.indexOf('chicken') !== -1 || n.indexOf('turkey') !== -1) {
-    return s + '<path d="M15 3c3 0 5 2 5 5 0 2-1 3-2 4l-4 4c-1 1-2 2-4 2s-3-2-3-4c0-2 1-3 2-4l4-4c1-1 2-2 2-3z"/>' + e;
-  }
-  if (n.indexOf('beef') !== -1 || n.indexOf('meat') !== -1) {
+  if (n.indexOf('beef') !== -1 || n.indexOf('meat') !== -1 || n.indexOf('goat') !== -1 || n.indexOf('steak') !== -1 || n.indexOf('assorted') !== -1 || n.indexOf('shaki') !== -1) {
     return s + '<path d="M4 9c0-2 2-4 5-4h6c3 0 5 2 5 4v6c0 2-2 4-5 4H9c-3 0-5-2-5-4z"/><circle cx="10" cy="12" r="1.8"/>' + e;
   }
-  if (n.indexOf('noodle') !== -1 || n.indexOf('pasta') !== -1) {
+  if (n.indexOf('fish') !== -1 || n.indexOf('sea') !== -1 || n.indexOf('prawn') !== -1 || n.indexOf('shrimp') !== -1 || n.indexOf('catfish') !== -1 || n.indexOf('tilapia') !== -1) {
+    return s + '<path d="M3 12s4-6 10-6c4 0 7 3 8 6-1 3-4 6-8 6-6 0-10-6-10-6z"/><circle cx="8" cy="12" r="1"/>' + e;
+  }
+  if (n.indexOf('noodle') !== -1 || n.indexOf('pasta') !== -1 || n.indexOf('spaghetti') !== -1 || n.indexOf('indomie') !== -1) {
     return s + '<path d="M7 5v14"/><path d="M10 5v14"/><path d="M13 5v14"/><path d="M16 5v14"/><path d="M5 8h14"/>' + e;
   }
-  if (n.indexOf('snack') !== -1) {
-    return s + '<circle cx="7" cy="9" r="2.8"/><circle cx="17" cy="9" r="2.8"/><circle cx="12" cy="16" r="2.8"/>' + e;
-  }
-  if (n.indexOf('side') !== -1) {
+  if (n.indexOf('side') !== -1 || n.indexOf('fries') !== -1 || n.indexOf('chips') !== -1 || n.indexOf('plantain') !== -1 || n.indexOf('dodo') !== -1) {
     return s + '<path d="M5 11h14l-1 9H6z"/><path d="M8 11V6"/><path d="M12 11V5"/><path d="M16 11V6"/>' + e;
   }
-  return s + '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/>' + e;
+  if (n.indexOf('snack') !== -1 || n.indexOf('small') !== -1 || n.indexOf('bite') !== -1) {
+    return s + '<circle cx="7" cy="9" r="2.8"/><circle cx="17" cy="9" r="2.8"/><circle cx="12" cy="16" r="2.8"/>' + e;
+  }
+  if (n.indexOf('ice') !== -1 || n.indexOf('cream') !== -1 || n.indexOf('parfait') !== -1) {
+    return s + '<path d="M8 9a4 4 0 0 1 8 0"/><path d="M8 9h8l-4 11z"/>' + e;
+  }
+  if (n.indexOf('pastr') !== -1 || n.indexOf('cake') !== -1 || n.indexOf('bakery') !== -1 || n.indexOf('dessert') !== -1 || n.indexOf('bake') !== -1) {
+    return s + '<path d="M5 12h14l-1.5 7h-11z"/><path d="M8 12V9a4 4 0 0 1 8 0v3"/><circle cx="12" cy="4.5" r="1.2"/>' + e;
+  }
+  if (n.indexOf('coffee') !== -1 || n.indexOf('tea') !== -1) {
+    return s + '<path d="M4 9h14v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M18 11h2a2 2 0 0 1 0 4h-2"/>' + e;
+  }
+  if (n.indexOf('beer') !== -1 || n.indexOf('wine') !== -1 || n.indexOf('spirit') !== -1 || n.indexOf('alcohol') !== -1 || n.indexOf('bar') !== -1 || n.indexOf('cocktail') !== -1) {
+    return s + '<path d="M8 3h8l-1 6a3 3 0 0 1-3 3 3 3 0 0 1-3-3z"/><path d="M12 12v6"/><path d="M8 21h8"/>' + e;
+  }
+  if (n.indexOf('drink') !== -1 || n.indexOf('bever') !== -1 || n.indexOf('juice') !== -1 || n.indexOf('water') !== -1 || n.indexOf('smoothie') !== -1 || n.indexOf('yoghurt') !== -1) {
+    return s + '<path d="M6 5h12l-1.5 14h-9z"/><path d="M5 9h14"/>' + e;
+  }
+  if (n.indexOf('groc') !== -1 || n.indexOf('foodstuff') !== -1 || n.indexOf('essent') !== -1 || n.indexOf('market') !== -1) {
+    return s + '<path d="M4 8h16l-1.5 12h-13z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' + e;
+  }
+  if (n.indexOf('breakfast') !== -1 || n.indexOf('morning') !== -1) {
+    return s + '<circle cx="12" cy="12" r="7"/><path d="M12 9a3 3 0 0 1 3 3"/>' + e;
+  }
+  if (n.indexOf('salad') !== -1 || n.indexOf('veg') !== -1 || n.indexOf('fruit') !== -1) {
+    return s + '<path d="M11 20s-6-2-6-8c0-4 4-8 7-8s6 4 6 8c0 6-7 8-7 8z"/><path d="M11 20V8"/>' + e;
+  }
+  if (n.indexOf('combo') !== -1 || n.indexOf('pack') !== -1) {
+    return s + '<rect x="3" y="4" width="8" height="8" rx="1.5"/><rect x="13" y="4" width="8" height="8" rx="1.5"/><rect x="3" y="14" width="8" height="8" rx="1.5"/><rect x="13" y="14" width="8" height="8" rx="1.5"/>' + e;
+  }
+  if (n.indexOf('extra') !== -1 || n.indexOf('add') !== -1) {
+    return s + '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>' + e;
+  }
+
+  return s + '<path d="M4 3v7"/><path d="M7 3v7"/><path d="M5.5 10v11"/><circle cx="14" cy="12" r="5"/><path d="M21 3v18"/>' + e;
 }
 
 /* ============ Soft tap feedback ============ */
