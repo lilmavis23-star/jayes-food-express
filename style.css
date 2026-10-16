@@ -615,3 +615,19 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   margin-bottom: 10px;
   border: 1px solid var(--border);
 }
+
+/* ============ Chip icons ============ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: block;
+}
+.chip.active .chip-ico {
+  opacity: 0.95;
+}
