@@ -621,20 +621,20 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px 8px 10px;
+  padding: 8px 16px 8px 8px;
   font-size: 13.5px;
 }
 .chip-ico {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   flex: none;
   display: block;
-  padding: 2px;
+  padding: 4px;
   background: var(--orange-soft);
   color: var(--orange-dark);
   border-radius: 8px;
   box-sizing: content-box;
-  stroke-width: 2.4;
+  stroke-width: 2.6;
   transition: background .15s ease, color .15s ease;
 }
 .chip.active .chip-ico {
