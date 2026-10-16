@@ -305,7 +305,49 @@ function renderRestaurantPage() {
       '</div>';
     }).join('') + '</div>';
   }).join('') : '<div class="empty-state"><div class="big">\ud83c\udf7d\ufe0f</div><p>Menu coming soon.</p></div>';
+/* Chat button */
+  var chatHTML = '';
+  var waNum = normalizeWhatsApp(r.whatsapp);
+  if (waNum) {
+    var waMsg = 'Hi ' + r.name + ' \ud83d\udc4b I saw your restaurant on Munch Express. I have a question before I order:';
+    chatHTML = '<div style="padding:12px 16px 0;">' +
+      '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" rel="noopener" ' +
+      'style="display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#fff;' +
+      'text-decoration:none;padding:13px 18px;border-radius:12px;font-weight:700;font-size:14px;font-family:inherit;">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+        '</svg>' +
+        'Chat with ' + esc(r.name) +
+      '</a>' +
+    '</div>';
+  }
 
+  /* Location card */
+  var locationHTML = '';
+  if (r.address || (r.lat && r.lng)) {
+    locationHTML = '<div style="padding:12px 16px 0;">';
+    locationHTML += '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;">';
+    locationHTML += '<p style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">Location</p>';
+    if (r.address) {
+      locationHTML += '<div style="display:flex;gap:8px;margin-bottom:10px;">';
+      locationHTML += '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px;">' +
+        '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
+        '<circle cx="12" cy="10" r="3"/></svg>';
+      locationHTML += '<p style="font-size:14px;color:var(--text);margin:0;line-height:1.4;font-weight:600;">' +
+        esc(r.address) + (r.city ? ', ' + esc(r.city) : '') + '</p>';
+      locationHTML += '</div>';
+    }
+    if (r.lat && r.lng) {
+      locationHTML += '<div id="rest-mini-map" style="width:100%;height:160px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;background:#EFEDEA;"></div>';
+      var gmapUrl = 'https://maps.google.com/maps?q=' + r.lat + ',' + r.lng;
+      locationHTML += '<a href="' + gmapUrl + '" target="_blank" rel="noopener" style="display:block;text-align:center;background:var(--teal-soft);color:var(--teal);text-decoration:none;padding:11px;border-radius:10px;font-size:13px;font-weight:800;font-family:inherit;">Open in Google Maps</a>';
+    }
+    locationHTML += '</div>';
+    locationHTML += '</div>';
+  }
+
+  var searchHTML = '';
+  if (prods.length) {
   var searchHTML = '';
   if (prods.length) {
     var chipsHTML = '';
@@ -339,15 +381,46 @@ function renderRestaurantPage() {
       (r.description ? '<p class="desc">"' + esc(r.description) + '"</p>' : '') +
       (open ? '' : '<div class="closed-banner">This restaurant is closed and cannot take orders right now.</div>') +
     '</div>' +
+    chatHTML +
+    locationHTML +
     searchHTML +
     menuHTML +
     '<div id="menu-no-results" class="empty-state" style="display:none;margin:12px 16px;">' +
       '<div class="big">\ud83d\udd0d</div>' +
       '<p>No dishes match your search.</p>' +
     '</div>' +
-    '<div style="padding:10px 16px">' +
+  '<div style="padding:10px 16px">' +
       '<button class="btn btn-teal btn-block" onclick="openCart()">View Cart \ud83d\uded2</button>' +
     '</div>';
+
+  if (r.lat && r.lng && typeof L !== 'undefined') {
+    setTimeout(function () { initRestaurantMiniMap(r.lat, r.lng); }, 120);
+  }
+}
+
+function initRestaurantMiniMap(lat, lng) {
+  var el = document.getElementById('rest-mini-map');
+  if (!el) return;
+  try {
+    var m = L.map(el, {
+      center: [lat, lng],
+      zoom: 15,
+      zoomControl: false,
+      dragging: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      touchZoom: false,
+      keyboard: false,
+      attributionControl: false,
+      tap: false
+    });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
+    L.marker([lat, lng]).addTo(m);
+    setTimeout(function () { m.invalidateSize(); }, 200);
+  } catch (e) {
+    console.warn('[Munch] Mini map failed:', e);
+  }
+}
 }
 
 function setMenuCategory(cat) {
