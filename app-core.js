@@ -369,3 +369,62 @@ function sortRestaurantsForDisplay(list) {
 
   return featured.concat(regular);
 }
+
+/* ============ Category icons ============ */
+function categoryIcon(name) {
+  var n = String(name || '').toLowerCase();
+  var s = '<svg class="chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var e = '</svg>';
+
+  if (n === 'all') {
+    return s + '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' + e;
+  }
+  if (n.indexOf('rice') !== -1 || n.indexOf('meal') !== -1 || n.indexOf('nigerian') !== -1) {
+    return s + '<path d="M3 12h18"/><path d="M5 12c0 4 3 8 7 8s7-4 7-8"/><path d="M9 4v3"/><path d="M12 3v4"/><path d="M15 4v3"/>' + e;
+  }
+  if (n.indexOf('fast') !== -1 || n.indexOf('burger') !== -1) {
+    return s + '<path d="M4 11h16"/><path d="M5 11a7 7 0 0 1 14 0"/><path d="M4 15h16"/><path d="M4 19h16"/>' + e;
+  }
+  if (n.indexOf('pastr') !== -1 || n.indexOf('cake') !== -1 || n.indexOf('bakery') !== -1) {
+    return s + '<path d="M5 12h14l-1.5 7h-11z"/><path d="M8 12V9a4 4 0 0 1 8 0v3"/><circle cx="12" cy="4.5" r="1.2"/>' + e;
+  }
+  if (n.indexOf('drink') !== -1 || n.indexOf('bever') !== -1) {
+    return s + '<path d="M6 5h12l-1.5 14h-9z"/><path d="M5 9h14"/>' + e;
+  }
+  if (n.indexOf('groc') !== -1 || n.indexOf('foodstuff') !== -1 || n.indexOf('essent') !== -1) {
+    return s + '<path d="M4 8h16l-1.5 12h-13z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' + e;
+  }
+  if (n.indexOf('chicken') !== -1 || n.indexOf('turkey') !== -1) {
+    return s + '<path d="M15 3c3 0 5 2 5 5 0 2-1 3-2 4l-4 4c-1 1-2 2-4 2s-3-2-3-4c0-2 1-3 2-4l4-4c1-1 2-2 2-3z"/>' + e;
+  }
+  if (n.indexOf('beef') !== -1 || n.indexOf('meat') !== -1) {
+    return s + '<path d="M4 9c0-2 2-4 5-4h6c3 0 5 2 5 4v6c0 2-2 4-5 4H9c-3 0-5-2-5-4z"/><circle cx="10" cy="12" r="1.8"/>' + e;
+  }
+  if (n.indexOf('noodle') !== -1 || n.indexOf('pasta') !== -1) {
+    return s + '<path d="M7 5v14"/><path d="M10 5v14"/><path d="M13 5v14"/><path d="M16 5v14"/><path d="M5 8h14"/>' + e;
+  }
+  if (n.indexOf('snack') !== -1) {
+    return s + '<circle cx="7" cy="9" r="2.8"/><circle cx="17" cy="9" r="2.8"/><circle cx="12" cy="16" r="2.8"/>' + e;
+  }
+  if (n.indexOf('side') !== -1) {
+    return s + '<path d="M5 11h14l-1 9H6z"/><path d="M8 11V6"/><path d="M12 11V5"/><path d="M16 11V6"/>' + e;
+  }
+  return s + '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/>' + e;
+}
+
+/* ============ Soft tap feedback ============ */
+function softTap(element, ms, callback) {
+  if (!element || element._tapping) return;
+  if (typeof callback !== 'function') return;
+  element._tapping = true;
+  var prevOpacity = element.style.opacity || '';
+  element.style.transition = 'opacity .15s ease';
+  element.style.opacity = '0.55';
+  element.style.pointerEvents = 'none';
+  setTimeout(function () {
+    element._tapping = false;
+    element.style.opacity = prevOpacity;
+    element.style.pointerEvents = '';
+    callback();
+  }, ms || 200);
+}
