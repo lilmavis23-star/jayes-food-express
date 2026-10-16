@@ -211,7 +211,7 @@ function buildRestaurantCard(r) {
   var dtime = esc(r.deliveryTime || '30\u201345 min');
   var cat = esc(r.category || 'Food');
 
-  var s = '<article class="rest-card' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  var s = '<article class="rest-card' + (open ? '' : ' closed') + '" onclick="tapRestaurantCard(this, \'' + esc(r.id) + '\')">';
   s += '<div class="rest-card-cover">' + cover + '</div>';
   s += '<div class="rest-card-body">';
   s += '<div class="rest-card-head">';
@@ -225,6 +225,10 @@ function buildRestaurantCard(r) {
   s += '</article>';
   return s;
 }
+function tapRestaurantCard(cardEl, id) {
+  if (cardEl && cardEl._tapping) return;
+  softTap(cardEl, 220, function () { openRestaurantPage(id); });
+}
 
 function renderFilterChips(allRestaurants) {
   var wrap = document.getElementById('filter-chips');
@@ -235,7 +239,7 @@ function renderFilterChips(allRestaurants) {
   if (cats.indexOf(state.filter) === -1) state.filter = 'All';
   wrap.innerHTML = cats.map(function (c) {
     var active = state.filter === c ? ' active' : '';
-    return '<button class="chip' + active + '" data-cat="' + esc(c) + '" onclick="setFilter(this.dataset.cat)">' + esc(c) + '</button>';
+    return '<button class="chip' + active + '" data-cat="' + esc(c) + '" onclick="setFilter(this.dataset.cat)">' + categoryIcon(c) + '<span>' + esc(c) + '</span></button>';
   }).join('');
 }
 
@@ -311,7 +315,7 @@ function renderRestaurantPage() {
       for (var ci = 0; ci < allCats.length; ci++) {
         var cc = allCats[ci];
         var act = (_menuCategory === cc) ? ' active' : '';
-        chipsHTML += '<button class="chip' + act + '" data-cat="' + esc(cc) + '" onclick="setMenuCategory(this.dataset.cat)">' + esc(cc) + '</button>';
+     chipsHTML += '<button class="chip' + act + '" data-cat="' + esc(cc) + '" onclick="setMenuCategory(this.dataset.cat)">' + categoryIcon(cc) + '<span>' + esc(cc) + '</span></button>';
       }
       chipsHTML += '</div>';
     }
@@ -431,7 +435,7 @@ function renderCart() {
     '</div>' +
     '<div class="btn-row">' +
       '<button class="btn btn-outline" onclick="clearCartWithConfirm()">Clear</button>' +
-      '<button class="btn btn-orange" onclick="openCheckout()">Checkout \u2192</button>' +
+      '<button class="btn btn-orange" onclick="softTap(this, 220, openCheckout)">Checkout \u2192</button>' +
     '</div>' +
     '<p class="mt14" style="text-align:center"><button class="btn-ghost" onclick="closeCart()">Continue shopping</button></p>';
 }
