@@ -311,11 +311,10 @@ function showScreen(name) {
   supportBtn.target = '_blank';
   supportBtn.rel = 'noopener';
   
-  /* 3. Set the new cloche icon */
-  supportBtn.innerHTML = '<svg viewBox="0 0 40 40" width="32" height="32" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M20 11 C13 11 8.5 16 8.5 22 L31.5 22 C31.5 16 27 11 20 11 Z" stroke="currentColor" stroke-width="2.5" fill="none"/>' +
-    '<circle cx="20" cy="10.5" r="1.5" fill="currentColor"/>' +
-    '<rect x="6.5" y="22.5" width="27" height="2.5" rx="1.25" fill="currentColor"/>' +
+  /* 3. Set the new double chevron icon */
+  supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M13 17l5-5-5-5"/>' +
+    '<path d="M6 17l5-5-5-5"/>' +
   '</svg>';
   
   /* 4. Append to the page */
