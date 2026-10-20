@@ -22,6 +22,9 @@ function renderAdminScreen() {
   h += '<p>All restaurants and fees owed</p>';
   h += '</div>';
   h += '<div style="padding:0 16px 14px;">';
+  h += '<button onclick="openAdminSupport()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;margin-bottom:10px;">';
+h += '<span>🎧 Support Tickets</span>';
+h += '</button>';
   h += '<button onclick="openAdminRiders()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;">';
   h += '<span>\ud83d\udef5 Riders</span>';
   h += '<span id="riders-pending-count" style="background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;min-width:24px;text-align:center;">0</span>';
@@ -467,4 +470,34 @@ function adminRejectRider(id) {
       console.error('[Munch admin] Reject rider failed:', err);
       toast('Could not reject.');
     });
+}
+function openAdminSupport() {
+  var el = document.getElementById('screen-admin');
+  el.innerHTML = 
+    '<div class="dash-head"><button class="back-btn" onclick="renderAdminScreen()">← Back</button><h2>Support Tickets</h2></div>' +
+    '<div id="admin-support-body" style="padding:0 16px 24px;"><p style="text-align:center;padding:30px;">Loading...</p></div>';
+  
+  sb.from('support_tickets').select('*').order('created_at', { ascending: false }).then(function(res) {
+    var body = document.getElementById('admin-support-body');
+    if (res.error || !res.data.length) {
+      body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px;">No tickets yet.</p>';
+      return;
+    }
+    
+    var html = '';
+    res.data.forEach(function(t) {
+      var date = new Date(t.created_at).toLocaleDateString();
+      var color = t.status === 'open' ? 'var(--orange)' : 'var(--green)';
+      html += '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;">';
+      html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
+      html += '<strong style="color:var(--text);">' + esc(t.customer_name) + '</strong>';
+      html += '<span style="font-size:11px;font-weight:800;color:' + color + ';text-transform:uppercase;">' + t.status + '</span>';
+      html += '</div>';
+      html += '<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">' + esc(t.customer_phone) + ' · ' + date + '</p>';
+      html += '<p style="font-size:14px;color:var(--text);line-height:1.5;margin-bottom:12px;">' + esc(t.message) + '</p>';
+      html += '<a href="https://wa.me/234' + t.customer_phone.replace(/^0/, '') + '" target="_blank" style="display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;">Reply via WhatsApp</a>';
+      html += '</div>';
+    });
+    body.innerHTML = html;
+  });
 }
