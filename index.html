@@ -338,7 +338,36 @@
     <div id="checkout-body"></div>
   </div>
 </div>
-
+<!-- ============ SUPPORT OVERLAY ============ -->
+<div id="support-overlay" class="overlay" onclick="overlayBackdropClick(event,'support-overlay')">
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="panel-head">
+      <h2>Help & Support</h2>
+      <button class="panel-close" onclick="closeSupport()" aria-label="Close">✕</button>
+    </div>
+    <div class="overlay-body">
+      <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">
+        Having an issue with an order, your account, or a restaurant? Send us a message and we'll get back to you ASAP.
+      </p>
+      <form id="support-form">
+        <div class="field">
+          <label for="sup-name">Your name *</label>
+          <input id="sup-name" placeholder="e.g. John Ade" required>
+        </div>
+        <div class="field">
+          <label for="sup-phone">Phone number *</label>
+          <input id="sup-phone" type="tel" placeholder="080XXXXXXXX" required>
+        </div>
+        <div class="field">
+          <label for="sup-msg">How can we help? *</label>
+          <textarea id="sup-msg" rows="4" placeholder="Describe the issue..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-orange btn-block" style="margin-top:10px;">Send Message</button>
+      </form>
+    </div>
+  </div>
+</div>
 <div id="map-overlay" class="overlay" style="z-index:120;">
   <div class="panel">
     <div class="panel-head" style="padding-bottom:10px;">
