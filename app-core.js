@@ -307,7 +307,8 @@ function showScreen(name) {
   /* 2. Create a fresh new button */
   var supportBtn = document.createElement('a');
   supportBtn.id = 'floating-support-btn';
-  supportBtn.href = 'https://wa.me/2349037126496?text=Hello%20Munch%20Express%20Support%2C%20I%20need%20help%20with...';
+  supportBtn.href = 'javascript:void(0);';
+supportBtn.onclick = function() { openSupport(); };
   supportBtn.target = '_blank';
   supportBtn.rel = 'noopener';
   
