@@ -372,7 +372,7 @@ function renderRestaurantPage() {
     '<div class="rest-hero">' +
       '<button class="back-btn" onclick="openHome()">\u2190 Restaurants</button>' +
       '<div class="rest-hero-main">' + imageHTML(r.image, 'rest-thumb') +
-        '<div><h2>' + esc(r.name) + '</h2>' +
+        '<div style="flex:1;min-width:0;"><h2>' + esc(r.name) + '</h2>' +
           '<p class="muted"><span class="star">\u2605</span> ' + toNum(r.rating).toFixed(1) + ' \u00b7 ' + esc(r.category) + '</p>' +
           '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + ' \u00b7 Delivery ' + money(r.deliveryFee) + '</p>' +
           statusPill(open) +
@@ -380,9 +380,14 @@ function renderRestaurantPage() {
       '</div>' +
       (r.description ? '<p class="desc">"' + esc(r.description) + '"</p>' : '') +
       (open ? '' : '<div class="closed-banner">This restaurant is closed and cannot take orders right now.</div>') +
-    '</div>' +
-    chatHTML +
-    locationHTML +
+      statusPill(open) +
+        '</div>' +
+        '<button onclick="toggleRestaurantInfo()" style="flex:none; width:38px; height:38px; border-radius:12px; background:var(--orange-soft); border:none; display:flex; align-items:center; justify-content:center; color:var(--orange-dark); cursor:pointer; margin-left:8px;">' +
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' +
+        '</button>' +
+      '</div>' +
+  '</div>' +
+    '<div id="restaurant-info-panel" style="display:none; border-bottom:1px solid var(--border);">' + chatHTML + locationHTML + '</div>' +
     searchHTML +
     menuHTML +
     '<div id="menu-no-results" class="empty-state" style="display:none;margin:12px 16px;">' +
@@ -398,11 +403,12 @@ function renderRestaurantPage() {
   }
 }
 
+var _miniMap = null;
 function initRestaurantMiniMap(lat, lng) {
   var el = document.getElementById('rest-mini-map');
   if (!el) return;
   try {
-    var m = L.map(el, {
+    _miniMap = L.map(el, {
       center: [lat, lng],
       zoom: 15,
       zoomControl: false,
@@ -414,13 +420,24 @@ function initRestaurantMiniMap(lat, lng) {
       attributionControl: false,
       tap: false
     });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
-    L.marker([lat, lng]).addTo(m);
-    setTimeout(function () { m.invalidateSize(); }, 200);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(_miniMap);
+    L.marker([lat, lng]).addTo(_miniMap);
+    setTimeout(function () { _miniMap.invalidateSize(); }, 200);
   } catch (e) {
     console.warn('[Munch] Mini map failed:', e);
   }
 }
+
+function toggleRestaurantInfo() {
+  var panel = document.getElementById('restaurant-info-panel');
+  if (!panel) return;
+  var isHidden = panel.style.display === 'none';
+  panel.style.display = isHidden ? 'block' : 'none';
+  
+  /* Fix Leaflet rendering when unhidden */
+  if (isHidden && _miniMap) {
+    setTimeout(function() { _miniMap.invalidateSize(); }, 150);
+  }
 }
 
 function setMenuCategory(cat) {
