@@ -301,15 +301,18 @@ function showScreen(name) {
   /* ============ Floating Support Button ============ */
   var supportBtn = document.getElementById('floating-support-btn');
   
-  /* Create the button if it doesn't exist in the HTML */
   if (!supportBtn) {
     supportBtn = document.createElement('a');
     supportBtn.id = 'floating-support-btn';
     supportBtn.href = 'https://wa.me/2349037126496?text=Hello%20Munch%20Express%20Support%2C%20I%20need%20help%20with...';
     supportBtn.target = '_blank';
     supportBtn.rel = 'noopener';
-    supportBtn.style.cssText = 'position: fixed; bottom: 96px; right: 16px; width: 54px; height: 54px; background: #25D366; color: #fff; border-radius: 50%; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4); z-index: 90; align-items: center; justify-content: center; text-decoration: none; transition: transform 0.2s ease;';
-    supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+    // The Munch Express cloche logo, colored by the CSS
+    supportBtn.innerHTML = '<svg viewBox="0 0 40 40" width="32" height="32" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M20 11 C13 11 8.5 16 8.5 22 L31.5 22 C31.5 16 27 11 20 11 Z" stroke="currentColor" stroke-width="2.5" fill="none"/>' +
+      '<circle cx="20" cy="10.5" r="1.5" fill="currentColor"/>' +
+      '<rect x="6.5" y="22.5" width="27" height="2.5" rx="1.25" fill="currentColor"/>' +
+    '</svg>';
     document.body.appendChild(supportBtn);
   }
 
