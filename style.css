@@ -648,30 +648,28 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   right: 16px;
   width: 56px;
   height: 56px;
-  background: #ffffff;
-  color: var(--orange);
+  background: var(--orange);
+  color: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
   z-index: 90;
   display: none;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   animation: float-bounce 2.5s infinite ease-in-out;
-  border: 2px solid var(--orange-soft);
+  border: 2px solid #ffffff;
 }
 
-/* The bouncing motion */
 @keyframes float-bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
 
-/* The radar ring of light */
 #floating-support-btn::before {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: -4px;
   border-radius: 50%;
   border: 2px solid var(--orange);
   opacity: 0;
@@ -679,6 +677,6 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(0.9); opacity: 0.6; }
+  0% { transform: scale(0.9); opacity: 0.8; }
   100% { transform: scale(1.6); opacity: 0; }
 }
