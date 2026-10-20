@@ -299,24 +299,29 @@ function showScreen(name) {
   if (footer) footer.style.display = (name === 'city-picker') ? 'none' : '';
 
   /* ============ Floating Support Button ============ */
-  var supportBtn = document.getElementById('floating-support-btn');
   
-  if (!supportBtn) {
-    supportBtn = document.createElement('a');
-    supportBtn.id = 'floating-support-btn';
-    supportBtn.href = 'https://wa.me/2349037126496?text=Hello%20Munch%20Express%20Support%2C%20I%20need%20help%20with...';
-    supportBtn.target = '_blank';
-    supportBtn.rel = 'noopener';
-    // The Munch Express cloche logo, colored by the CSS
-    supportBtn.innerHTML = '<svg viewBox="0 0 40 40" width="32" height="32" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M20 11 C13 11 8.5 16 8.5 22 L31.5 22 C31.5 16 27 11 20 11 Z" stroke="currentColor" stroke-width="2.5" fill="none"/>' +
-      '<circle cx="20" cy="10.5" r="1.5" fill="currentColor"/>' +
-      '<rect x="6.5" y="22.5" width="27" height="2.5" rx="1.25" fill="currentColor"/>' +
-    '</svg>';
-    document.body.appendChild(supportBtn);
-  }
+  /* 1. Delete any existing button to wipe old styles/DOM */
+  var oldBtn = document.getElementById('floating-support-btn');
+  if (oldBtn) { oldBtn.remove(); }
 
-  /* Show only on customer screens */
+  /* 2. Create a fresh new button */
+  var supportBtn = document.createElement('a');
+  supportBtn.id = 'floating-support-btn';
+  supportBtn.href = 'https://wa.me/2349037126496?text=Hello%20Munch%20Express%20Support%2C%20I%20need%20help%20with...';
+  supportBtn.target = '_blank';
+  supportBtn.rel = 'noopener';
+  
+  /* 3. Set the new cloche icon */
+  supportBtn.innerHTML = '<svg viewBox="0 0 40 40" width="32" height="32" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M20 11 C13 11 8.5 16 8.5 22 L31.5 22 C31.5 16 27 11 20 11 Z" stroke="currentColor" stroke-width="2.5" fill="none"/>' +
+    '<circle cx="20" cy="10.5" r="1.5" fill="currentColor"/>' +
+    '<rect x="6.5" y="22.5" width="27" height="2.5" rx="1.25" fill="currentColor"/>' +
+  '</svg>';
+  
+  /* 4. Append to the page */
+  document.body.appendChild(supportBtn);
+
+  /* 5. Show only on customer screens */
   if (name === 'customer-app' || name === 'restaurant-page') {
     supportBtn.style.display = 'flex';
   } else {
