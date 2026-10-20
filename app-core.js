@@ -519,3 +519,12 @@ function softTap(element, ms, callback) {
     callback();
   }, ms || 200);
 }
+/* Toggle floating support button */
+  var supportBtn = document.getElementById('floating-support-btn');
+  if (supportBtn) {
+    if (name === 'customer-app' || name === 'restaurant-page') {
+      supportBtn.style.display = 'flex';
+    } else {
+      supportBtn.style.display = 'none';
+    }
+  }
