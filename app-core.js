@@ -307,8 +307,15 @@ function showScreen(name) {
   /* 2. Create a fresh new button */
   var supportBtn = document.createElement('a');
   supportBtn.id = 'floating-support-btn';
-  supportBtn.href = 'javascript:void(0);';
-supportBtn.onclick = function() { openSupport(); };
+  supportBtn.href = '#';
+  supportBtn.onclick = function(e) {
+    e.preventDefault(); /* Stops the browser from jumping to the top */
+    if (typeof openSupport === 'function') {
+      openSupport();
+    } else {
+      console.error('openSupport function is missing!');
+    }
+  };
   supportBtn.target = '_blank';
   supportBtn.rel = 'noopener';
   
