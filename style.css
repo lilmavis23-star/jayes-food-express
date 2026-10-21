@@ -687,9 +687,11 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   0% { transform: scale(0.9); opacity: 0.8; }
   100% { transform: scale(1.6); opacity: 0; }
 }
+/* Button Loading Spinner */
 .btn-loading {
   position: relative;
   color: transparent !important;
+  pointer-events: none;
 }
 .btn-loading::after {
   content: '';
@@ -703,3 +705,13 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   animation: spin 0.6s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Page Fade Transition */
+.screen.active {
+  display: block;
+  animation: fadeIn 0.25s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}}
