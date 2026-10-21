@@ -159,7 +159,13 @@ try {
   });
 
   SupaAuth.onAuthChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY') {
+      showScreen('reset-password');
+      return;
+    }
+    
     if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+    
       /* Check if this is a rider */
       if (typeof routeRiderIfApplicable === 'function') {
         routeRiderIfApplicable().then(function (handled) {
