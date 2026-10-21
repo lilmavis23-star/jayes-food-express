@@ -247,5 +247,48 @@ function openResendConfirm() {
     ]
   });
 }
+/* ============ Forgot & Reset Password ============ */
+function openForgotPassword() {
+  showModal({
+    title: 'Reset Password',
+    body: '<p style="margin-bottom:14px;font-size:14px;">Enter the email you signed up with. We will send you a link to reset your password.</p>' +
+          '<div class="field"><label>Email</label><input id="reset-email" type="email" placeholder="you@example.com"></div>',
+    actions: [
+      { label: 'Cancel', className: 'btn-outline' },
+      { label: 'Send Link', className: 'btn-orange', keepOpen: true, onClick: function() {
+        var email = document.getElementById('reset-email').value.trim();
+        if (!email) { toast('Please enter your email.'); return; }
+        
+        sb.auth.resetPasswordForEmail(email, {
+          redirectTo: 'https://munchxpress.com.ng/?type=recovery'
+        }).then(function(res) {
+          if (res.error) throw res.error;
+          closeModal();
+          toast('Check your email for the reset link.');
+        }).catch(function(err) {
+          toast(err.message || 'Could not send reset link.');
+        });
+      }}
+    ]
+  });
+}
 
+function handlePasswordReset(e) {
+  e.preventDefault();
+  var newPass = document.getElementById('reset-pass').value;
+  if (newPass.length < 6) { toast('Password must be at least 6 characters.'); return false; }
+  
+  var btn = e.target.querySelector('button[type="submit"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+
+  sb.auth.updateUser({ password: newPass }).then(function(res) {
+    if (res.error) throw res.error;
+    toast('Password updated successfully!');
+    setTimeout(function() { openVendorLogin(); }, 1500);
+  }).catch(function(err) {
+    toast(err.message || 'Error updating password.');
+    if (btn) { btn.disabled = false; btn.textContent = 'Update Password'; }
+  });
+  return false;
+}
 
