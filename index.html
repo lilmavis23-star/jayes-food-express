@@ -130,6 +130,9 @@
             <div class="field"><label for="vl-pass">Password</label>
               <input id="vl-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
             <button class="btn btn-orange btn-block" type="submit">Login</button>
+            <p class="auth-switch" style="margin-top:8px;">
+  <button onclick="openForgotPassword()">Forgot password?</button>
+</p>
           </form>
          <p class="auth-switch">New vendor? <button onclick="openVendorRegister()">Create a vendor account</button></p>
         
@@ -137,6 +140,21 @@
         </div>
       </div>
     </section>
+    <section id="screen-reset-password" class="screen">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Set New Password</h2>
+      <p class="sub">Enter a new password for your account.</p>
+      <form onsubmit="return handlePasswordReset(event)">
+        <div class="field">
+          <label for="reset-pass">New Password</label>
+          <input id="reset-pass" type="password" placeholder="Minimum 6 characters" required>
+        </div>
+        <button class="btn btn-orange btn-block" type="submit">Update Password</button>
+      </form>
+    </div>
+  </div>
+</section>
 
     <!-- ============ VENDOR REGISTER ============ -->
     <section id="screen-vendor-register" class="screen">
