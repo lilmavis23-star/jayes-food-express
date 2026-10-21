@@ -278,7 +278,7 @@ function compressImageToBlob(file, maxDim, quality) {
 /* ============ Screen manager ============ */
 var SCREENS = ['customer-app', 'restaurant-page', 'track-order', 'city-picker', 'vendor-login', 'vendor-register', 'vendor-dashboard',
   'menu-manager', 'food-form', 'restaurant-settings', 'opening-hours', 'whatsapp-settings', 'vendor-orders',
-  'admin-login', 'admin', 'admin-riders', 'rider-signup', 'rider-pending'];
+  'admin-login', 'admin', 'admin-riders', 'rider-signup', 'rider-pending', 'reset-password'];
 function showScreen(name) {
   SCREENS.forEach(function (s) {
     var el = document.getElementById('screen-' + s);
