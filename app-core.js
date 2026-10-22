@@ -320,9 +320,12 @@ function showScreen(name) {
   supportBtn.rel = 'noopener';
   
   /* 3. Set the new double chevron icon */
+  /* 3. Set the Headset with Mic icon */
   supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>' +
-    '<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>' +
+    '<path d="M3 11a9 9 0 0 1 18 0" />' +
+    '<path d="M3 11v5a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H3z" />' +
+    '<path d="M21 11v5a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3z" />' +
+    '<path d="M21 16v2a4 4 0 0 1-4 4h-5" />' +
   '</svg>';
   
   /* 4. Append to the page */
