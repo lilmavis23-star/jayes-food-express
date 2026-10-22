@@ -656,7 +656,7 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   width: 56px;
   height: 56px;
   background: var(--orange);
-  color: #ffffff;
+  color: #008080;
   border-radius: 50%;
   box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
   z-index: 90;
@@ -664,8 +664,8 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  animation: float-bounce 2.5s infinite ease-in-out;
-  border: 2px solid #ffffff;
+  animation: float-bounce 1.5s infinite ease-in-out;
+  border: 2px solid #008080;
 }
 
 @keyframes float-bounce {
@@ -680,7 +680,7 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   border-radius: 50%;
   border: 2px solid var(--teal);
   opacity: 0;
-  animation: pulse-ring 4.5s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+  animation: pulse-ring 1.5s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 
 @keyframes pulse-ring {
