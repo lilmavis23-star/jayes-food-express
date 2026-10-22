@@ -664,7 +664,7 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  animation: float-bounce 1.5s infinite ease-in-out;
+  animation: float-bounce 3.5s infinite ease-in-out;
   border: 2px solid #008080;
 }
 
@@ -678,7 +678,7 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px solid var(--teal);
+  border: 2px solid var(--orange);
   opacity: 0;
   animation: pulse-ring 1.5s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
 }
