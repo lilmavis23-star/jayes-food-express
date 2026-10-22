@@ -207,10 +207,20 @@ function toMin(t) {
 }
 function isRestaurantOpen(r) {
   if (!r || r.active === false) return false;
+  
   var open = toMin(r.openingTime), close = toMin(r.closingTime);
   if (open === null || close === null) return true;
+  
+  /* Force calculation to Lagos, Nigeria time (WAT = UTC+1) 
+     regardless of where the customer's device is located. */
   var now = new Date();
-  var nowM = now.getHours() * 60 + now.getMinutes();
+  var utcHours = now.getUTCHours();
+  var utcMins = now.getUTCMinutes();
+  
+  // Add 1 hour to UTC to get Nigeria time
+  var nigeriaHours = (utcHours + 1) % 24; 
+  var nowM = (nigeriaHours * 60) + utcMins;
+  
   if (close <= open) return nowM >= open || nowM < close;
   return nowM >= open && nowM < close;
 }
