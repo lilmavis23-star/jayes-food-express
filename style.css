@@ -655,7 +655,7 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   right: 16px;
   width: 56px;
   height: 56px;
-  background: var(--teal);
+  background: var(--orange);
   color: #ffffff;
   border-radius: 50%;
   box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
@@ -678,7 +678,7 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 2px solid var(--tewl);
+  border: 2px solid var(--teal);
   opacity: 0;
   animation: pulse-ring 4.5s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
 }
