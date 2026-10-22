@@ -320,9 +320,9 @@ function showScreen(name) {
   supportBtn.rel = 'noopener';
   
   /* 3. Set the new double chevron icon */
-  supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M13 17l5-5-5-5"/>' +
-    '<path d="M6 17l5-5-5-5"/>' +
+  supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>' +
+    '<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>' +
   '</svg>';
   
   /* 4. Append to the page */
