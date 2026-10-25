@@ -715,3 +715,29 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }}
+#floating-support-btn {
+  position: fixed;
+  bottom: 96px;
+  right: 16px;
+  width: 56px;
+  height: 56px;
+  background: var(--teal);
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.4);
+  z-index: 9999; /* Higher z-index to sit above everything */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  animation: float-bounce 2.5s infinite ease-in-out;
+  border: 2px solid #ffffff;
+  cursor: grab;
+  touch-action: none; /* Prevents scrolling while dragging on mobile */
+  user-select: none;
+}
+
+#floating-support-btn:active {
+  cursor: grabbing;
+  animation: none; /* Stop bounce while dragging */
+}
