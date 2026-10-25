@@ -52,3 +52,92 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 });
+/* ============ Make Support Button Draggable ============ */
+document.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('floating-support-btn');
+  if (!btn) return;
+
+  var isDragging = false;
+  var hasMoved = false;
+  var startX, startY, initialX, initialY;
+
+  btn.addEventListener('touchstart', dragStart, { passive: false });
+  btn.addEventListener('touchend', dragEnd);
+  btn.addEventListener('mousedown', dragStart);
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('mouseup', dragEnd);
+
+  function dragStart(e) {
+    if (e.type === 'mousedown' && e.button !== 0) return;
+    isDragging = true;
+    hasMoved = false;
+    
+    var clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+    var clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+    startX = clientX;
+    startY = clientY;
+    initialX = btn.getBoundingClientRect().left;
+    initialY = btn.getBoundingClientRect().top;
+
+    btn.style.animation = 'none'; // Pause bounce while interacting
+    btn.style.transition = 'none';
+  }
+
+  function drag(e) {
+    if (!isDragging) return;
+    e.preventDefault(); // Prevent scrolling
+
+    var clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+    var clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+
+    var dx = clientX - startX;
+    var dy = clientY - startY;
+
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+
+    var newX = initialX + dx;
+    var newY = initialY + dy;
+
+    // Keep inside screen bounds
+    var maxX = window.innerWidth - btn.offsetWidth - 10;
+    var maxY = window.innerHeight - btn.offsetHeight - 10;
+    
+    newX = Math.max(10, Math.min(newX, maxX));
+    newY = Math.max(10, Math.min(newY, maxY));
+
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.style.right = 'auto';
+    btn.style.bottom = 'auto';
+  }
+
+  function dragEnd(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    
+    // Resume bounce animation
+    btn.style.animation = 'float-bounce 2.5s infinite ease-in-out';
+    btn.style.transition = 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)'; // Smooth snap
+
+    // Snap to nearest side (left or right)
+    var rect = btn.getBoundingClientRect();
+    var screenWidth = window.innerWidth;
+    
+    if (rect.left < screenWidth / 2) {
+      btn.style.left = '16px';
+    } else {
+      btn.style.left = (screenWidth - btn.offsetWidth - 16) + 'px';
+    }
+    
+    // Keep vertical position but snap slightly away from bottom nav
+    if (rect.top > window.innerHeight - 100) {
+      btn.style.top = (window.innerHeight - btn.offsetHeight - 100) + 'px';
+    }
+
+    // If it was a tap (not a drag), open the modal
+    if (!hasMoved) {
+      if (typeof openSupport === 'function') openSupport();
+    }
+  }
+});
