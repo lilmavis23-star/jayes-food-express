@@ -340,6 +340,8 @@ function showScreen(name) {
   
   /* 4. Append to the page */
   document.body.appendChild(supportBtn);
+  /* Make the newly created button draggable */
+  makeSupportBtnDraggable(supportBtn);
 
   /* 5. Show only on customer screens */
   if (name === 'customer-app' || name === 'restaurant-page') {
@@ -598,4 +600,76 @@ function initTapFeedback() {
       el.style.transform = '';
     }, 150);
   }, true);
+}
+/* ============ Draggable Support Button Logic ============ */
+function makeSupportBtnDraggable(btn) {
+  var isDragging = false;
+  var hasMoved = false;
+  var startX, startY, initialLeft, initialTop;
+
+  btn.addEventListener('click', function(e) {
+    if (hasMoved) {
+      e.preventDefault();
+      e.stopPropagation();
+      hasMoved = false;
+    } else if (!isDragging) {
+      e.preventDefault();
+      if (typeof openSupport === 'function') openSupport();
+    }
+  });
+
+  btn.addEventListener('touchstart', function(e) {
+    isDragging = true;
+    hasMoved = false;
+    var touch = e.touches[0];
+    startX = touch.clientX;
+    startY = touch.clientY;
+    
+    var rect = btn.getBoundingClientRect();
+    initialLeft = rect.left;
+    initialTop = rect.top;
+    
+    btn.style.animation = 'none';
+    btn.style.transition = 'none';
+  }, { passive: true });
+
+  btn.addEventListener('touchmove', function(e) {
+    if (!isDragging) return;
+    e.preventDefault(); // Stops page scroll
+    
+    var touch = e.touches[0];
+    var dx = touch.clientX - startX;
+    var dy = touch.clientY - startY;
+
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+
+    var newX = initialLeft + dx;
+    var newY = initialTop + dy;
+
+    var maxX = window.innerWidth - btn.offsetWidth - 10;
+    var maxY = window.innerHeight - btn.offsetHeight - 10;
+    newX = Math.max(10, Math.min(newX, maxX));
+    newY = Math.max(10, Math.min(newY, maxY));
+
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.style.right = 'auto';
+    btn.style.bottom = 'auto';
+  }, { passive: false });
+
+  btn.addEventListener('touchend', function() {
+    isDragging = false;
+    btn.style.animation = 'float-bounce 2.5s infinite ease-in-out';
+    btn.style.transition = 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    
+    var rect = btn.getBoundingClientRect();
+    if (rect.left < window.innerWidth / 2) {
+      btn.style.left = '16px';
+    } else {
+      btn.style.left = (window.innerWidth - btn.offsetWidth - 16) + 'px';
+    }
+    if (rect.top > window.innerHeight - 100) {
+      btn.style.top = (window.innerHeight - btn.offsetHeight - 100) + 'px';
+    }
+  });
 }
