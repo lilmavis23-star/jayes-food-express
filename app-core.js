@@ -579,37 +579,23 @@ function softTap(element, ms, callback) {
     }
   }
   
-/* ============ Global tap feedback ============ */
-/* Adds a brief dim to any button or link the user taps, so every tap feels
-   intentional. Skips inputs, forms, and elements already handling their own
-   feedback so nothing double-fires. */
 function initTapFeedback() {
   document.addEventListener('click', function (e) {
     var el = e.target.closest('button, a');
     if (!el) return;
-    if (el._tapFeedback) return;
     if (el.disabled) return;
     if (el.classList.contains('chip')) return;
     if (el.closest('#bottom-nav')) return;
-    if (el.closest('#floating-support-btn')) return; // Skip support button
+    if (el.closest('#floating-support-btn')) return; // Handled by app-support.js
 
-    // Prevent the click from firing immediately
-    e.preventDefault();
-    e.stopPropagation();
-
-    el._tapFeedback = true;
-    var prevOpacity = el.style.opacity || '';
-    el.style.transition = 'opacity 0.15s ease, transform 0.15s ease';
+    // Visual feedback only, don't block the click
+    el.style.transition = 'transform 0.1s ease, opacity 0.1s ease';
     el.style.opacity = '0.6';
-    el.style.transform = 'scale(0.97)';
+    el.style.transform = 'scale(0.96)';
 
     setTimeout(function () {
-      el._tapFeedback = false;
-      el.style.opacity = prevOpacity;
+      el.style.opacity = '';
       el.style.transform = '';
-      
-      // Manually trigger the click after the visual delay
-      el.click();
-    }, 300); // 300ms delay
+    }, 150);
   }, true);
 }
