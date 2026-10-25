@@ -610,6 +610,6 @@ function initTapFeedback() {
       
       // Manually trigger the click after the visual delay
       el.click();
-    }, 700); // 700ms delay
+    }, 300); // 300ms delay
   }, true);
 }
