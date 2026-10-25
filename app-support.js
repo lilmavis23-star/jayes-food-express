@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var btn = form.querySelector('button[type="submit"]');
       var originalText = btn.textContent;
       btn.disabled = true;
+      btn.classList.add('btn-loading');
       btn.textContent = 'Sending...';
 
       var name = document.getElementById('sup-name').value.trim();
@@ -33,111 +34,101 @@ document.addEventListener('DOMContentLoaded', function() {
       }).then(function(res) {
         if (res.error) throw res.error;
         
-        // Success state
         document.getElementById('support-overlay').querySelector('.overlay-body').innerHTML = 
           '<div style="text-align:center;padding:40px 0;">' +
             '<div style="width:64px;height:64px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 16px;color:#3E8B5F;">' +
               '<svg viewBox="0 0 16 16" width="32" height="32"><path d="M4 8.5l3 3 5-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
             '</div>' +
             '<h2 style="font-size:20px;margin-bottom:8px;">Message Sent</h2>' +
-            '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\' changell get back to you shortly via WhatsApp or phone call.</p>' +
+            '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\'ll get back to you shortly via WhatsApp or phone call.</p>' +
             '<button class="btn btn-outline btn-block" onclick="closeSupport(); location.reload();">Close</button>' +
           '</div>';
       }).catch(function(err) {
         console.error(err);
         toast('Could not send message. Please try again.');
         btn.disabled = false;
+        btn.classList.remove('btn-loading');
         btn.textContent = originalText;
       });
     });
   }
-});
-/* ============ Make Support Button Draggable ============ */
-document.addEventListener('DOMContentLoaded', function() {
-  var btn = document.getElementById('floating-support-btn');
-  if (!btn) return;
 
-  var isDragging = false;
-  var hasMoved = false;
-  var startX, startY, initialX, initialY;
+  /* ============ Draggable Support Button Logic ============ */
+  setTimeout(function() {
+    var btn = document.getElementById('floating-support-btn');
+    if (!btn) return;
 
-  btn.addEventListener('touchstart', dragStart, { passive: false });
-  btn.addEventListener('touchend', dragEnd);
-  btn.addEventListener('mousedown', dragStart);
-  document.addEventListener('mousemove', drag);
-  document.addEventListener('mouseup', dragEnd);
+    var isDragging = false;
+    var hasMoved = false;
+    var startX, startY, initialLeft, initialTop;
 
-  function dragStart(e) {
-    if (e.type === 'mousedown' && e.button !== 0) return;
-    isDragging = true;
-    hasMoved = false;
-    
-    var clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
-    var clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+    // Prevent the browser's default click from firing immediately
+    btn.addEventListener('click', function(e) {
+      if (hasMoved) {
+        e.preventDefault();
+        e.stopPropagation();
+        hasMoved = false; // Reset for next tap
+      } else if (!isDragging) {
+        // It's a genuine tap
+        e.preventDefault();
+        openSupport();
+      }
+    });
 
-    startX = clientX;
-    startY = clientY;
-    initialX = btn.getBoundingClientRect().left;
-    initialY = btn.getBoundingClientRect().top;
+    btn.addEventListener('touchstart', function(e) {
+      isDragging = true;
+      hasMoved = false;
+      var touch = e.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      
+      var rect = btn.getBoundingClientRect();
+      initialLeft = rect.left;
+      initialTop = rect.top;
+      
+      btn.style.animation = 'none';
+      btn.style.transition = 'none';
+    }, { passive: true });
 
-    btn.style.animation = 'none'; // Pause bounce while interacting
-    btn.style.transition = 'none';
-  }
+    btn.addEventListener('touchmove', function(e) {
+      if (!isDragging) return;
+      e.preventDefault(); // Stop scrolling
+      
+      var touch = e.touches[0];
+      var dx = touch.clientX - startX;
+      var dy = touch.clientY - startY;
 
-  function drag(e) {
-    if (!isDragging) return;
-    e.preventDefault(); // Prevent scrolling
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
 
-    var clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
-    var clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+      var newX = initialLeft + dx;
+      var newY = initialTop + dy;
 
-    var dx = clientX - startX;
-    var dy = clientY - startY;
+      var maxX = window.innerWidth - btn.offsetWidth - 10;
+      var maxY = window.innerHeight - btn.offsetHeight - 10;
+      newX = Math.max(10, Math.min(newX, maxX));
+      newY = Math.max(10, Math.min(newY, maxY));
 
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+      btn.style.left = newX + 'px';
+      btn.style.top = newY + 'px';
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+    }, { passive: false });
 
-    var newX = initialX + dx;
-    var newY = initialY + dy;
-
-    // Keep inside screen bounds
-    var maxX = window.innerWidth - btn.offsetWidth - 10;
-    var maxY = window.innerHeight - btn.offsetHeight - 10;
-    
-    newX = Math.max(10, Math.min(newX, maxX));
-    newY = Math.max(10, Math.min(newY, maxY));
-
-    btn.style.left = newX + 'px';
-    btn.style.top = newY + 'px';
-    btn.style.right = 'auto';
-    btn.style.bottom = 'auto';
-  }
-
-  function dragEnd(e) {
-    if (!isDragging) return;
-    isDragging = false;
-    
-    // Resume bounce animation
-    btn.style.animation = 'float-bounce 2.5s infinite ease-in-out';
-    btn.style.transition = 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)'; // Smooth snap
-
-    // Snap to nearest side (left or right)
-    var rect = btn.getBoundingClientRect();
-    var screenWidth = window.innerWidth;
-    
-    if (rect.left < screenWidth / 2) {
-      btn.style.left = '16px';
-    } else {
-      btn.style.left = (screenWidth - btn.offsetWidth - 16) + 'px';
-    }
-    
-    // Keep vertical position but snap slightly away from bottom nav
-    if (rect.top > window.innerHeight - 100) {
-      btn.style.top = (window.innerHeight - btn.offsetHeight - 100) + 'px';
-    }
-
-    // If it was a tap (not a drag), open the modal
-    if (!hasMoved) {
-      if (typeof openSupport === 'function') openSupport();
-    }
-  }
+    btn.addEventListener('touchend', function() {
+      isDragging = false;
+      btn.style.animation = 'float-bounce 2.5s infinite ease-in-out';
+      btn.style.transition = 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      
+      // Snap to closest side
+      var rect = btn.getBoundingClientRect();
+      if (rect.left < window.innerWidth / 2) {
+        btn.style.left = '16px';
+      } else {
+        btn.style.left = (window.innerWidth - btn.offsetWidth - 16) + 'px';
+      }
+      if (rect.top > window.innerHeight - 100) {
+        btn.style.top = (window.innerHeight - btn.offsetHeight - 100) + 'px';
+      }
+    });
+  }, 1000); // Wait 1s for the button to be created by app-core.js
 });
