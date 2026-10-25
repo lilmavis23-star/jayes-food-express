@@ -176,7 +176,11 @@ function submitCheckout() {
   if (!pendingReceiptBlob) { toast('Please upload your payment receipt.'); return; }
 
   var btn = document.getElementById('checkout-submit-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Placing order…'; }
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add('btn-loading');
+    btn.textContent = 'Placing order...';
+  }
 
   var grand = data.foodTotal + data.deliveryFee + data.disposableFee + (data.serviceFee || 0);
 
@@ -210,7 +214,11 @@ function submitCheckout() {
     .catch(function (err) {
       console.error('[Munch] Order failed:', err);
       toast(err.message || 'Could not place order.');
-      if (btn) { btn.disabled = false; btn.textContent = 'Place Order'; }
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('btn-loading');
+        btn.textContent = 'Place Order';
+      }
     });
 }
 
