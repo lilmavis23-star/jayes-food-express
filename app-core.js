@@ -590,25 +590,26 @@ function initTapFeedback() {
     if (el._tapFeedback) return;
     if (el.disabled) return;
     if (el.classList.contains('chip')) return;
-    if (el.classList.contains('filtered-out')) return;
     if (el.closest('#bottom-nav')) return;
-    if (el.tagName === 'A' && el.target === '_blank') {
-      /* External links — dim briefly, let browser open */
-      el.style.transition = 'opacity .15s ease';
-      el.style.opacity = '0.6';
-      setTimeout(function () { el.style.opacity = ''; }, 200);
-      return;
-    }
+    if (el.closest('#floating-support-btn')) return; // Skip support button
+
+    // Prevent the click from firing immediately
+    e.preventDefault();
+    e.stopPropagation();
 
     el._tapFeedback = true;
     var prevOpacity = el.style.opacity || '';
-    var prevPointer = el.style.pointerEvents || '';
-    el.style.transition = 'opacity .15s ease';
+    el.style.transition = 'opacity 0.15s ease, transform 0.15s ease';
     el.style.opacity = '0.6';
+    el.style.transform = 'scale(0.97)';
+
     setTimeout(function () {
       el._tapFeedback = false;
       el.style.opacity = prevOpacity;
-      el.style.pointerEvents = prevPointer;
-    }, 180);
+      el.style.transform = '';
+      
+      // Manually trigger the click after the visual delay
+      el.click();
+    }, 700); // 700ms delay
   }, true);
 }
