@@ -206,6 +206,9 @@ try {
   } catch (e) {
     console.warn('[Munch] rider check skipped', e);
   }
+
+  /* Global tap feedback for every button and link */
+  if (typeof initTapFeedback === 'function') initTapFeedback();
 }
 
 if (document.readyState === 'loading') {
