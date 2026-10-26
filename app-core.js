@@ -313,8 +313,7 @@ function showScreen(name) {
   var footer = document.querySelector('footer');
   if (footer) footer.style.display = (name === 'city-picker') ? 'none' : '';
 
-  /* ============ Floating Support Button ============ */
-  
+
   /* ============ Support Button Logic ============ */
   // We now show support in the header instead of a floating button.
   // The header button is hardcoded in index.html and only shows on customer screens.
@@ -348,13 +347,12 @@ function showScreen(name) {
   }
   
 var cartBtn = document.querySelector('.cart-btn');
-  if (cartBtn) {
-    if (name === 'admin' || name === 'admin-login' || name === 'admin-riders') {
-      cartBtn.style.display = 'none';
-    } else {
-      cartBtn.style.display = 'flex';
-    }
-  }
+  var headerSupport = document.getElementById('header-support-btn');
+  var isAdmin = (name === 'admin' || name === 'admin-login' || name === 'admin-riders');
+  var isCustomer = (name === 'customer-app' || name === 'restaurant-page');
+
+  if (cartBtn) cartBtn.style.display = isAdmin ? 'none' : 'flex';
+  if (headerSupport) headerSupport.style.display = isCustomer ? 'flex' : 'none';
   window.scrollTo(0, 0);
 }
 
