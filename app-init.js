@@ -89,24 +89,26 @@ function currentScreenIsDashboard() {
   return el && el.classList.contains('active');
 }
 
-/* ============ Init ============ */
 async function init() {
-  /* 1. Paint skeletons immediately */
+  /* 1. Show the home screen immediately with skeletons */
   updateCartBadge();
   renderRestaurantList();
-  
+  showScreen('customer-app');
+
+  /* 2. Fetch data from Supabase */
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
   } catch (err) {
     console.error('[Munch] Initial load failed:', err);
     state.dataLoadFailed = true;
-    var errBar = document.createElement('div');
-    errBar.style.cssText = 'position:fixed;top:60px;left:0;right:0;background:red;color:white;padding:16px;font-size:13px;z-index:99999;word-break:break-all;font-family:monospace;';
-    errBar.textContent = 'DB ERROR: ' + (err.message || err);
-    document.body.appendChild(errBar);
+    toast('Could not load data. Check your connection.');
   }
-  
+
+  /* 3. Refresh the screen with the new data */
+  renderRestaurantList();
+
+  /* 4. Restore vendor session if they are logged in */
   try {
     await refreshVendorContext();
     if (currentVendorRestaurant && typeof ensureOrdersRealtime === 'function') {
@@ -116,20 +118,6 @@ async function init() {
     console.warn('[Munch] Session restore failed:', err);
   }
 
-  /* 3. If the signed-in user is a rider, route them to their status screen */
-  try {
-    if (typeof routeRiderIfApplicable === 'function') {
-      var handled = await routeRiderIfApplicable();
-      if (handled) return;
-    }
-  } catch (e) {
-    console.warn('[Munch] Rider route skipped', e);
-  }
-
-  /* 4. Always start at the customer home — the city picker is optional */
-  renderRestaurantList();
-  showScreen('customer-app');
-
   /* 5. Start realtime updates */
   SupaRealtime.start(function () {
     if (typeof scheduleRender === 'function') scheduleRender();
@@ -138,9 +126,6 @@ async function init() {
   /* 6. Admin/Rider deep links */
   try {
     if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) return;
-  } catch (e) {}
-  
-  try {
     if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) return;
   } catch (e) {}
 
