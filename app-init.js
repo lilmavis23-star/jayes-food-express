@@ -102,36 +102,25 @@ async function init() {
   } catch (err) {
     console.error('[Munch] DB Error:', err);
     state.dataLoadFailed = true;
-    toast('Could not load data. Check connection.');
+    toast('Could not load data.');
   }
 
-  /* 3. FORCE the re-render. Even if DB fails, this clears the skeletons. */
+  /* 3. Force the screen to update */
   renderRestaurantList();
 
   /* 4. Restore vendor session */
   try {
     await refreshVendorContext();
-  } catch (err) {
-    console.warn('[Munch] Session failed:', err);
-  }
+  } catch (err) {}
 
-  /* 5. Start realtime */
+  /* 5. Realtime */
   try {
     SupaRealtime.start(function () {
       if (typeof scheduleRender === 'function') scheduleRender();
     });
   } catch (e) {}
-
-  /* 6. Deep links */
-  try {
-    if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) return;
-  } catch (e) {}
   
-  try {
-    if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) return;
-  } catch (e) {}
-
-  /* 7. Tap feedback */
+  /* 6. Tap feedback */
   if (typeof initTapFeedback === 'function') initTapFeedback();
 }
 
