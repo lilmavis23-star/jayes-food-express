@@ -65,7 +65,7 @@ function handleVendorRegister(e) {
   ok = markInvalid('vr-oname', !oname) && ok;
   ok = markInvalid('vr-email', !/^\S+@\S+\.\S+$/.test(email)) && ok;
   ok = markInvalid('vr-phone', phone.replace(/\D/g, '').length < 7) && ok;
-  ok = markInvalid('vr-pass', pass.length < 6) && ok;
+  ok = markInvalid('vr-pass', pass.length < 8) && ok;
   if (!ok) { toast('Please complete all fields correctly.'); return false; }
 
   var btn = e.target.querySelector('button[type=submit]');
