@@ -276,13 +276,18 @@ function openCityPicker() {
 function renderCityPicker() {
   var el = document.getElementById('city-list');
   if (!el) return;
-  
-  /* If the database hasn't finished loading yet, wait and try again */
+
+  /* If data hasn't loaded, show skeletons and try again */
   if (!state.dataLoaded) {
+    el.innerHTML = 
+      '<div class="city-skeleton"></div>' +
+      '<div class="city-skeleton"></div>' +
+      '<div class="city-skeleton"></div>';
     setTimeout(renderCityPicker, 200);
     return;
   }
 
+  /* Draw the actual city buttons */
   el.innerHTML = CITIES.map(function (c) {
     var selected = getSelectedCity() === c;
     var style = 'display:flex;justify-content:space-between;align-items:center;' +
