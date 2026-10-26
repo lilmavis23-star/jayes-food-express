@@ -96,15 +96,17 @@ async function init() {
   renderRestaurantList();
   
   try {
-    /* 2. Fetch data from Supabase */
     await SupaData.loadAll();
     state.dataLoaded = true;
   } catch (err) {
     console.error('[Munch] Initial load failed:', err);
     state.dataLoadFailed = true;
-    toast('Could not load data. Check your connection.');
+    var errBar = document.createElement('div');
+    errBar.style.cssText = 'position:fixed;top:60px;left:0;right:0;background:red;color:white;padding:16px;font-size:13px;z-index:99999;word-break:break-all;font-family:monospace;';
+    errBar.textContent = 'DB ERROR: ' + (err.message || err);
+    document.body.appendChild(errBar);
   }
-
+  
   try {
     await refreshVendorContext();
     if (currentVendorRestaurant && typeof ensureOrdersRealtime === 'function') {
