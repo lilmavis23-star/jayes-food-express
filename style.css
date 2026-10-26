@@ -849,3 +849,43 @@ body {
   text-align: center;
   font-size: 14px;
 }
+
+/* ============ Force Stepper Visibility ============ */
+.stepper {
+  display: flex !important;
+  align-items: center !important;
+  background: var(--orange-btn) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  min-width: 92px !important; /* Force minimum width */
+  height: 36px !important;
+}
+
+.stepper button {
+  background: transparent !important;
+  color: #ffffff !important;
+  width: 32px !important;
+  height: 36px !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+
+.stepper button:active {
+  background: rgba(0, 0, 0, 0.15) !important;
+}
+
+.stepper .qty {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  min-width: 28px !important;
+  text-align: center !important;
+  display: block !important;
+}
