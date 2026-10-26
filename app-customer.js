@@ -207,7 +207,8 @@ function buildRestaurantCard(r) {
   s += '<div class="rest-card-body">';
   s += '<div class="rest-card-head">';
   s += '<h3>' + esc(r.name) + '</h3>';
-  s += '<span class="rest-card-rating"><span class="star">\u2605</span> ' + rating + '</span>';
+  var ratingText = rating === '5.0' ? '<span style="font-size:11px; font-weight:800; background:var(--teal-soft); color:var(--teal); padding:2px 6px; border-radius:6px; letter-spacing:0.5px;">NEW</span>' : '<span class="star">\u2605</span> ' + rating;
+  s += '<span class="rest-card-rating">' + ratingText + '</span>';
   s += '</div>';
   s += '<p class="rest-card-line">' + cat + ' \u00b7 ' + dtime + '</p>';
   s += '<p class="rest-card-line">' + deliveryText + '</p>';
