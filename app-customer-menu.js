@@ -258,6 +258,7 @@ function overlayBackdropClick(e, overlayId) {
     else if (overlayId === 'checkout-overlay') closeCheckout();
   }
 }
+
 function updateProductControl(productId) {
   var itemEl = document.querySelector('[data-product-id="' + productId + '"]');
   if (!itemEl) return;
