@@ -2,10 +2,12 @@
 /* Munch Express — startup. */
 
 async function init() {
+  /* 1. Initial render */
   updateCartBadge();
   renderRestaurantList();
   showScreen('customer-app');
 
+  /* 2. Fetch data */
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
@@ -15,19 +17,37 @@ async function init() {
     toast('Could not load data.');
   }
 
+  /* 3. Re-render with data */
   renderRestaurantList();
 
+  /* 4. Restore vendor session */
   try {
     await refreshVendorContext();
   } catch (err) {}
 
+  /* 5. Start realtime */
   try {
     SupaRealtime.start(function () {
       if (typeof scheduleRender === 'function') scheduleRender();
     });
   } catch (e) {}
-  
-  if (typeof initTapFeedback === 'function') initTapFeedback();
+
+  /* 6. Deep links (?admin and ?rider) */
+  try {
+    if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
+      return; /* Stop here if admin route was triggered */
+    }
+  } catch (e) {
+    console.warn('[Munch] admin check skipped', e);
+  }
+
+  try {
+    if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) {
+      return; /* Stop here if rider route was triggered */
+    }
+  } catch (e) {
+    console.warn('[Munch] rider check skipped', e);
+  }
 }
 
 window.scheduleRender = function() {
