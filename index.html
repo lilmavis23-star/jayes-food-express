@@ -117,9 +117,11 @@
           <p class="sub">Manage your restaurant on Munch Express.</p>
           <form onsubmit="return handleVendorLogin(event)">
             <div class="field"><label for="vl-email">Email</label>
-              <input id="vl-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
-            <div class="field"><label for="vl-pass">Password</label>
-              <input id="vl-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
+        <input id="vl-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field">
+        <label for="vl-pass">Password</label>
+        <input id="vl-pass" type="password" autocomplete="current-password" placeholder="Your password">
+      </div>
             <button class="btn btn-orange btn-block" type="submit">Login</button>
             <p class="auth-switch" style="margin-top:8px;">
   <button onclick="openForgotPassword()">Forgot password?</button>
@@ -164,13 +166,15 @@
               </select></div>
             <div class="field"><label for="vr-oname">Owner name</label>
               <input id="vr-oname" placeholder="Your full name"></div>
-            <div class="field"><label for="vr-email">Email</label>
+           q class="field"><label for="vr-email">Email</label>
               <input id="vr-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
-            <div class="field"><label for="vr-phone">Phone / WhatsApp number</label>
-              <input id="vr-phone" type="tel" placeholder="080XXXXXXXX"></div>
-            <div class="field"><label for="vr-pass">Password</label>
-              <input id="vr-pass" type="password" autocomplete="new-password" placeholder="Minimum 6 characters">
-              </div>
+           <div class="field"><label for="vr-phone">Phone / WhatsApp number</label>
+        <input id="vr-phone" type="tel" inputmode="tel" placeholder="080XXXXXXXX"></div>
+            <div class="field">
+        <label for="vr-pass">Password</label>
+        <input id="vr-pass" type="password" autocomplete="new-password" placeholder="Minimum 8 characters">
+        <p class="hint" style="cursor:pointer; color:var(--teal); font-weight:700; margin-top:6px;" onclick="var p=document.getElementById('vr-pass'); p.type=p.type==='password'?'text':'password'; this.textContent=p.type==='password'?'Show password':'Hide password';">Show password</p>
+      </div>
             <button class="btn btn-orange btn-block" type="submit">Create Account</button>
           </form>
          <p class="auth-switch">Already registered? <button onclick="openVendorLogin()">Login</button></p>
