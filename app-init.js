@@ -91,20 +91,15 @@ function currentScreenIsDashboard() {
 
 /* ============ Init ============ */
 async function init() {
-  /* Paint skeletons immediately so the page doesn't look empty */
+  /* 1. Paint skeletons immediately */
   updateCartBadge();
   renderRestaurantList();
-  showScreen('customer-app');
-
   
   try {
+    /* 2. Fetch data from Supabase */
     await SupaData.loadAll();
     state.dataLoaded = true;
   } catch (err) {
-    var bar = document.createElement('div');
-    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:red;color:white;padding:20px;z-index:99999;font-size:14px;word-break:break-all;';
-    bar.textContent = 'DB ERROR: ' + (err.message || err);
-    document.body.appendChild(bar);
     console.error('[Munch] Initial load failed:', err);
     state.dataLoadFailed = true;
     toast('Could not load data. Check your connection.');
@@ -119,7 +114,7 @@ async function init() {
     console.warn('[Munch] Session restore failed:', err);
   }
 
-  /* If the signed-in user is a rider, route them to their status screen */
+  /* 3. If the signed-in user is a rider, route them to their status screen */
   try {
     if (typeof routeRiderIfApplicable === 'function') {
       var handled = await routeRiderIfApplicable();
@@ -129,90 +124,30 @@ async function init() {
     console.warn('[Munch] Rider route skipped', e);
   }
 
-updateCartBadge();
-  renderRestaurantList();
-
-  /* Route to city picker on first visit */
+  /* 4. Route based on city */
   if (getSelectedCity()) {
+    renderRestaurantList();
     showScreen('customer-app');
   } else {
     showScreen('city-picker');
     setTimeout(renderCityPicker, 320);
   }
-  /* Deep-link: URL like ?r=RESTAURANT_ID opens that restaurant's menu */
-try {
-    var params = new URLSearchParams(window.location.search);
-    var deepLink = params.get('r');
-    if (deepLink) {
-      /* First try as UUID (backwards compatibility) */
-      var match = getRestaurant(deepLink);
-      if (match) {
-        openRestaurantPage(match.id);
-      } else {
-        /* Not a UUID in cache — try as slug via Supabase */
-        SupaData.getRestaurantBySlug(deepLink).then(function (r) {
-          if (r) openRestaurantPage(r.id);
-        }).catch(function () {});
-      }
-    }
-  } catch (e) {
-    console.warn('[Munch] Deep link failed:', e);
-  }
 
+  /* 5. Start realtime updates */
   SupaRealtime.start(function () {
-    scheduleRender();
+    if (typeof scheduleRender === 'function') scheduleRender();
   });
 
-  SupaAuth.onAuthChange(function (event) {
-    if (event === 'PASSWORD_RECOVERY') {
-      showScreen('reset-password');
-      return;
-    }
-    
-    if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-    
-      /* Check if this is a rider */
-      if (typeof routeRiderIfApplicable === 'function') {
-        routeRiderIfApplicable().then(function (handled) {
-          if (handled) return;
-          refreshVendorContext().then(function () {
-            if (currentScreenIsDashboard()) showVendorDashboard();
-          });
-        }).catch(function () {
-          refreshVendorContext().then(function () {
-            if (currentScreenIsDashboard()) showVendorDashboard();
-          });
-        });
-        return;
-      }
-      refreshVendorContext().then(function () {
-        if (currentScreenIsDashboard()) showVendorDashboard();
-      });
-    }
-    if (event === 'SIGNED_OUT') {
-      currentVendorUser = null;
-      currentVendorRestaurant = null;
-    }
-  });
-  /* Admin deep-link: if ?admin is in URL, route to admin */
+  /* 6. Admin/Rider deep links */
   try {
-    if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
-      return;
-    }
-  } catch (e) {
-    console.warn('[Munch] admin check skipped', e);
-  }
-
-  /* Rider deep-link: if ?rider is in URL, route to rider signup */
+    if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) return;
+  } catch (e) {}
+  
   try {
-    if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) {
-      return;
-    }
-  } catch (e) {
-    console.warn('[Munch] rider check skipped', e);
-  }
+    if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) return;
+  } catch (e) {}
 
-  /* Global tap feedback for every button and link */
+  /* 7. Global tap feedback */
   if (typeof initTapFeedback === 'function') initTapFeedback();
 }
 
