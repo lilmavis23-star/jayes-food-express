@@ -16,23 +16,27 @@ function renderAdminScreen() {
   var el = document.getElementById('screen-admin');
   if (!el) return;
 
-  var h = '<div class="dash-head">';
+  var h = '';
+  h += '<div class="dash-head">';
   h += '<button class="back-btn" onclick="adminLogout()">Log out</button>';
   h += '<h2>Admin</h2>';
   h += '<p>All restaurants and fees owed</p>';
   h += '</div>';
+
   h += '<div style="padding:0 16px 14px;">';
   h += '<button onclick="openAdminSupport()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;margin-bottom:10px;">';
-h += '<span>🎧 Support Tickets</span>';
-h += '</button>';
+  h += '<span>🎧 Support Tickets</span>';
+  h += '</button>';
   h += '<button onclick="openAdminRiders()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;">';
-  h += '<span>\ud83d\udef5 Riders</span>';
+  h += '<span>🛵 Riders</span>';
   h += '<span id="riders-pending-count" style="background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;min-width:24px;text-align:center;">0</span>';
   h += '</button>';
   h += '</div>';
+
   h += '<div id="admin-body" style="padding:0 16px 24px;">';
   h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading...</p>';
   h += '</div>';
+  
   el.innerHTML = h;
 
   Promise.all([
@@ -47,11 +51,11 @@ h += '</button>';
     if (body) body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px 0;">Could not load data.</p>';
   });
 }
+
 function renderAdminBody(orders, restaurants, products) {
   var body = document.getElementById('admin-body');
   if (!body) return;
-  
-  /* Split into pending and approved */
+
   var pending = [];
   var approved = [];
   for (var p = 0; p < restaurants.length; p++) {
@@ -59,7 +63,6 @@ function renderAdminBody(orders, restaurants, products) {
     else pending.push(restaurants[p]);
   }
 
-  /* Build order stats per restaurant */
   var stats = {};
   for (var i = 0; i < orders.length; i++) {
     var o = orders[i];
@@ -70,7 +73,6 @@ function renderAdminBody(orders, restaurants, products) {
     stats[key].fees += Number(o.service_fee) || 0;
   }
 
-  /* Build dish count per restaurant */
   var dishCount = {};
   for (var j = 0; j < products.length; j++) {
     var rid = products[j].restaurant_id;
@@ -83,17 +85,15 @@ function renderAdminBody(orders, restaurants, products) {
     return;
   }
 
-  /* Totals */
   var totalFees = 0;
-  var totalOrders = 0;
+  var feeOrders = 0;
   for (var k in stats) {
     if (stats.hasOwnProperty(k)) {
       totalFees += stats[k].fees;
-      totalOrders += stats[k].orders;
+      if (stats[k].fees > 0) feeOrders += stats[k].orders;
     }
   }
 
-  /* Sort: highest fees first, then newest */
   approved.sort(function (a, b) {
     var fa = stats[a.id] ? stats[a.id].fees : 0;
     var fb = stats[b.id] ? stats[b.id].fees : 0;
@@ -101,9 +101,8 @@ function renderAdminBody(orders, restaurants, products) {
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
-var html = '';
+  var html = '';
 
-  /* Pending approval section */
   if (pending.length) {
     html += '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:14px;padding:16px;margin-bottom:18px;">';
     html += '<p style="font-size:12px;font-weight:800;color:#C66436;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;">Pending Approval</p>';
@@ -117,11 +116,10 @@ var html = '';
   html += '<div style="background:var(--teal-soft);border-radius:14px;padding:18px;margin-bottom:18px;">';
   html += '<p style="font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:4px;">Total Service Fees Owed</p>';
   html += '<p style="font-size:28px;font-weight:900;color:var(--teal);margin:0;">' + money(totalFees) + '</p>';
-  var feeOrders = orders.filter(function(o) { return (o.service_fee || 0) > 0; }).length;
-    html += '<p style="font-size:12px;color:var(--muted);margin-top:6px;">Unpaid fees from ' + feeOrders + ' order' + (feeOrders === 1 ? '' : 's') + '</p>';
+  html += '<p style="font-size:12px;color:var(--muted);margin-top:6px;">Unpaid fees from ' + feeOrders + ' order' + (feeOrders === 1 ? '' : 's') + '</p>';
   html += '</div>';
 
-for (var x = 0; x < approved.length; x++) {
+  for (var x = 0; x < approved.length; x++) {
     var r = approved[x];
     var stat = stats[r.id] || { orders: 0, sales: 0, fees: 0 };
     html += buildAdminRestaurantCard(r, stat, dishCount[r.id] || 0);
@@ -129,7 +127,6 @@ for (var x = 0; x < approved.length; x++) {
 
   body.innerHTML = html;
 
-  /* Update rider pending count badge */
   SupaRiders.listPending().then(function (riders) {
     var el = document.getElementById('riders-pending-count');
     if (!el) return;
@@ -148,7 +145,6 @@ function buildPendingCard(r) {
   var c = '<div style="background:#fff;border:1px solid #F3D5BE;border-radius:14px;padding:14px;margin-bottom:10px;">';
   c += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0 0 2px;">' + esc(r.name || 'Unnamed') + '</p>';
   c += '<p style="font-size:11px;color:var(--muted);margin:0 0 12px;">' + esc(r.city || '') + ' \u00b7 ' + esc(phone || 'No phone') + '</p>';
-
   c += '<div style="display:flex;gap:8px;">';
   if (waUrl) {
     c += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:#25D366;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;">\uD83D\uDCAC Chat</a>';
@@ -160,116 +156,6 @@ function buildPendingCard(r) {
   return c;
 }
 
-function adminApproveRestaurant(id) {
-  if (!confirm('Approve this restaurant? They will become visible to customers.')) return;
-  SupaAdmin.approveRestaurant(id)
-    .then(function () {
-      return SupaData.reloadRestaurants();
-    })
-    .then(function () {
-      toast('Restaurant approved');
-      renderAdminScreen();
-      if (typeof renderRestaurantList === 'function') renderRestaurantList();
-    })
-    .catch(function (err) {
-      console.error('[Munch admin] Approve failed:', err);
-      toast('Could not approve.');
-    });
-}
-
-function adminRejectRestaurant(id) {
-  if (!confirm('Reject and permanently delete this restaurant? This cannot be undone.')) return;
-  SupaAdmin.rejectRestaurant(id)
-    .then(function () {
-      return SupaData.reloadRestaurants();
-    })
-    .then(function () {
-      toast('Restaurant rejected and deleted');
-      renderAdminScreen();
-      if (typeof renderRestaurantList === 'function') renderRestaurantList();
-    })
-    .catch(function (err) {
-      console.error('[Munch admin] Reject failed:', err);
-      toast('Could not reject.');
-    });
-}
-
-function adminLogout() {
-  SupaAuth.signOut().then(function () {
-    currentVendorUser = null;
-    currentVendorRestaurant = null;
-    toast('Logged out.');
-    showScreen('customer-app');
-  });
-}
-
-/* ============ Admin login & deep link ============ */
-function openAdminLogin() {
-  showScreen('admin-login');
-}
-
-function handleAdminLogin(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  var email = fieldVal('al-email').toLowerCase();
-  var passEl = document.getElementById('al-pass');
-  var pass = passEl ? passEl.value : '';
-  if (!email || !pass) { toast('Enter email and password.'); return false; }
-
-  if (email !== ADMIN_EMAIL.toLowerCase()) {
-    toast('Access denied.');
-    return false;
-  }
-
-  var btn = e.target.querySelector('button[type=submit]');
-  if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
-
-  SupaAuth.signIn(email, pass)
-    .then(function () { return SupaAuth.getUser(); })
-    .then(function (user) {
-      if (!user || user.email !== ADMIN_EMAIL) {
-        toast('Access denied.');
-        return SupaAuth.signOut();
-      }
-      currentVendorUser = user;
-      openAdminPanel();
-    })
-    .catch(function (err) {
-      console.error('[Munch admin] Login failed:', err);
-      var msg = err.message || 'Login failed.';
-      if (/invalid login credentials/i.test(msg)) msg = 'Incorrect email or password.';
-      if (/email not confirmed/i.test(msg)) msg = 'Please confirm your email first.';
-      toast(msg);
-    })
-    .then(function () {
-      if (btn) { btn.disabled = false; btn.textContent = 'Enter'; }
-    });
-
-  return false;
-}
-
-/* Returns true if the URL has ?admin and we routed to admin */
-function checkAdminDeepLink() {
-  try {
-    var params = new URLSearchParams(window.location.search);
-    if (!params.has('admin')) return false;
-
-    SupaAuth.getUser().then(function (user) {
-      if (user && user.email === ADMIN_EMAIL) {
-        currentVendorUser = user;
-        openAdminPanel();
-      } else {
-        openAdminLogin();
-      }
-    }).catch(function () {
-      openAdminLogin();
-    });
-    return true;
-  } catch (e) {
-    console.warn('[Munch admin] URL check failed:', e);
-    return false;
-  }
-}
-
 function buildAdminRestaurantCard(r, stat, dishCount) {
   var isNew = stat.orders === 0;
   var phone = r.whatsapp || r.phone || '';
@@ -278,8 +164,6 @@ function buildAdminRestaurantCard(r, stat, dishCount) {
   var waUrl = waNumber ? ('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(waMessage)) : '';
 
   var card = '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;">';
-
-  /* Header: name + WhatsApp chat button */
   card += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">';
   card += '<div style="min-width:0;flex:1;">';
   card += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0;">' + esc(r.name || 'Unnamed') + '</p>';
@@ -290,7 +174,6 @@ function buildAdminRestaurantCard(r, stat, dishCount) {
   }
   card += '</div>';
 
-  /* Badges */
   if (isNew) {
     card += '<div style="margin-bottom:10px;"><span style="display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#FBEEE5;color:#C66436;letter-spacing:.04em;">NEW \u00b7 NO ORDERS YET</span></div>';
   }
@@ -298,7 +181,6 @@ function buildAdminRestaurantCard(r, stat, dishCount) {
     card += '<div style="margin-bottom:10px;"><span style="display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#FDECEC;color:#B85A5A;letter-spacing:.04em;">NO MENU YET</span></div>';
   }
 
-  /* Stats */
   if (!isNew) {
     card += '<div class="row-between"><span class="rs">Orders</span><span class="rt">' + stat.orders + '</span></div>';
     card += '<div class="row-between"><span class="rs">Total Sales</span><span class="rt">' + money(stat.sales) + '</span></div>';
@@ -321,6 +203,68 @@ function normalizePhoneForWA(phone) {
   if (d.indexOf('234') === 0) return d;
   if (d.length >= 10) return '234' + d;
   return d;
+}
+
+function adminApproveRestaurant(id) {
+  if (!confirm('Approve this restaurant? They will become visible to customers.')) return;
+  SupaAdmin.approveRestaurant(id)
+    .then(function () { return SupaData.reloadRestaurants(); })
+    .then(function () {
+      toast('Restaurant approved');
+      renderAdminScreen();
+      if (typeof renderRestaurantList === 'function') renderRestaurantList();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Approve failed:', err);
+      toast('Could not approve.');
+    });
+}
+
+function adminRejectRestaurant(id) {
+  if (!confirm('Reject and permanently delete this restaurant? This cannot be undone.')) return;
+  SupaAdmin.rejectRestaurant(id)
+    .then(function () { return SupaData.reloadRestaurants(); })
+    .then(function () {
+      toast('Restaurant rejected and deleted');
+      renderAdminScreen();
+      if (typeof renderRestaurantList === 'function') renderRestaurantList();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Reject failed:', err);
+      toast('Could not reject.');
+    });
+}
+
+function openAdminSupport() {
+  var el = document.getElementById('screen-admin');
+  el.innerHTML = 
+    '<div class="dash-head"><button class="back-btn" onclick="renderAdminScreen()">\u2190 Back</button><h2>Support Tickets</h2></div>' +
+    '<div id="admin-support-body" style="padding:0 16px 24px;"><p style="text-align:center;padding:30px;">Loading...</p></div>';
+  
+  sb.from('support_tickets').select('*').order('created_at', { ascending: false }).then(function(res) {
+    var body = document.getElementById('admin-support-body');
+    if (!body) return;
+    if (res.error || !res.data.length) {
+      body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px;">No tickets yet.</p>';
+      return;
+    }
+    
+    var html = '';
+    res.data.forEach(function(t) {
+      var date = new Date(t.created_at).toLocaleDateString();
+      var color = t.status === 'open' ? 'var(--orange)' : 'var(--green)';
+      html += '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;">';
+      html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
+      html += '<strong style="color:var(--text);">' + esc(t.customer_name) + '</strong>';
+      html += '<span style="font-size:11px;font-weight:800;color:' + color + ';text-transform:uppercase;">' + t.status + '</span>';
+      html += '</div>';
+      html += '<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">' + esc(t.customer_phone) + ' · ' + date + '</p>';
+      html += '<p style="font-size:14px;color:var(--text);line-height:1.5;margin-bottom:12px;">' + esc(t.message) + '</p>';
+      html += '<a href="https://wa.me/234' + t.customer_phone.replace(/^0/, '') + '" target="_blank" style="display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;">Reply via WhatsApp</a>';
+      html += '</div>';
+    });
+    body.innerHTML = html;
+  });
 }
 
 /* ============ Admin Riders ============ */
@@ -385,7 +329,6 @@ function renderAdminRidersBody(pending, approved) {
 
   body.innerHTML = html;
 
-  /* Load photos via signed URLs */
   var all = pending.concat(approved);
   for (var k = 0; k < all.length; k++) {
     (function (r) {
@@ -405,8 +348,6 @@ function buildRiderCard(r, kind) {
   var waUrl = waNumber ? ('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(waMessage)) : '';
 
   var c = '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;">';
-
-  /* Header row: photo + name + phone */
   c += '<div style="display:flex;gap:12px;margin-bottom:12px;">';
   c += '<div style="flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--border);">';
   c += '<img id="rider-photo-' + esc(r.id) + '" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">';
@@ -418,12 +359,10 @@ function buildRiderCard(r, kind) {
   c += '</div>';
   c += '</div>';
 
-  /* Details */
   c += '<div class="row-between"><span class="rs">Address</span><span class="rt" style="text-align:right;max-width:60%;">' + esc(r.address || '-') + '</span></div>';
   c += '<div class="row-between"><span class="rs">NIN</span><span class="rt" style="font-family:monospace;">' + esc(maskNin(r.nin)) + '</span></div>';
   c += '<div class="row-between"><span class="rs">Vehicle</span><span class="rt">' + esc(r.vehicle_type || 'bike') + '</span></div>';
 
-  /* Actions */
   c += '<div style="display:flex;gap:8px;margin-top:14px;">';
   if (waUrl) {
     c += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:#25D366;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;">\ud83d\udcac Chat</a>';
@@ -435,7 +374,6 @@ function buildRiderCard(r, kind) {
     c += '<button onclick="adminRejectRider(\'' + esc(r.id) + '\')" style="background:#fff;color:#B85A5A;border:1px solid #F3D5BE;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Remove</button>';
   }
   c += '</div>';
-
   c += '</div>';
   return c;
 }
@@ -472,33 +410,78 @@ function adminRejectRider(id) {
       toast('Could not reject.');
     });
 }
-function openAdminSupport() {
-  var el = document.getElementById('screen-admin');
-  el.innerHTML = 
-    '<div class="dash-head"><button class="back-btn" onclick="renderAdminScreen()">← Back</button><h2>Support Tickets</h2></div>' +
-    '<div id="admin-support-body" style="padding:0 16px 24px;"><p style="text-align:center;padding:30px;">Loading...</p></div>';
-  
-  sb.from('support_tickets').select('*').order('created_at', { ascending: false }).then(function(res) {
-    var body = document.getElementById('admin-support-body');
-    if (res.error || !res.data.length) {
-      body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px;">No tickets yet.</p>';
-      return;
-    }
-    
-    var html = '';
-    res.data.forEach(function(t) {
-      var date = new Date(t.created_at).toLocaleDateString();
-      var color = t.status === 'open' ? 'var(--orange)' : 'var(--green)';
-      html += '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;">';
-      html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
-      html += '<strong style="color:var(--text);">' + esc(t.customer_name) + '</strong>';
-      html += '<span style="font-size:11px;font-weight:800;color:' + color + ';text-transform:uppercase;">' + t.status + '</span>';
-      html += '</div>';
-      html += '<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">' + esc(t.customer_phone) + ' · ' + date + '</p>';
-      html += '<p style="font-size:14px;color:var(--text);line-height:1.5;margin-bottom:12px;">' + esc(t.message) + '</p>';
-      html += '<a href="https://wa.me/234' + t.customer_phone.replace(/^0/, '') + '" target="_blank" style="display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;">Reply via WhatsApp</a>';
-      html += '</div>';
-    });
-    body.innerHTML = html;
+
+function adminLogout() {
+  SupaAuth.signOut().then(function () {
+    currentVendorUser = null;
+    currentVendorRestaurant = null;
+    toast('Logged out.');
+    showScreen('customer-app');
   });
+}
+
+/* ============ Admin login & deep link ============ */
+function openAdminLogin() {
+  showScreen('admin-login');
+}
+
+function handleAdminLogin(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var email = fieldVal('al-email').toLowerCase();
+  var passEl = document.getElementById('al-pass');
+  var pass = passEl ? passEl.value : '';
+  if (!email || !pass) { toast('Enter email and password.'); return false; }
+
+  if (email !== ADMIN_EMAIL.toLowerCase()) {
+    toast('Access denied.');
+    return false;
+  }
+
+  var btn = e.target.querySelector('button[type=submit]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+
+  SupaAuth.signIn(email, pass)
+    .then(function () { return SupaAuth.getUser(); })
+    .then(function (user) {
+      if (!user || user.email !== ADMIN_EMAIL) {
+        toast('Access denied.');
+        return SupaAuth.signOut();
+      }
+      currentVendorUser = user;
+      openAdminPanel();
+    })
+    .catch(function (err) {
+      console.error('[Munch admin] Login failed:', err);
+      var msg = err.message || 'Login failed.';
+      if (/invalid login credentials/i.test(msg)) msg = 'Incorrect email or password.';
+      if (/email not confirmed/i.test(msg)) msg = 'Please confirm your email first.';
+      toast(msg);
+    })
+    .then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = 'Enter'; }
+    });
+
+  return false;
+}
+
+function checkAdminDeepLink() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has('admin')) return false;
+
+    SupaAuth.getUser().then(function (user) {
+      if (user && user.email === ADMIN_EMAIL) {
+        currentVendorUser = user;
+        openAdminPanel();
+      } else {
+        openAdminLogin();
+      }
+    }).catch(function () {
+      openAdminLogin();
+    });
+    return true;
+  } catch (e) {
+    console.warn('[Munch admin] URL check failed:', e);
+    return false;
+  }
 }
