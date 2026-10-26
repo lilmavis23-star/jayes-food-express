@@ -270,8 +270,7 @@ function openCityPicker() {
 function renderCityPicker() {
   var el = document.getElementById('city-list');
   if (!el) return;
-  
-  /* The data is guaranteed to be loaded by the time the user taps the button */
+
   el.innerHTML = CITIES.map(function (c) {
     var selected = getSelectedCity() === c;
     var style = 'display:flex;justify-content:space-between;align-items:center;' +
