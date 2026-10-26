@@ -96,10 +96,15 @@ async function init() {
   renderRestaurantList();
   showScreen('customer-app');
 
+  
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
   } catch (err) {
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:red;color:white;padding:20px;z-index:99999;font-size:14px;word-break:break-all;';
+    bar.textContent = 'DB ERROR: ' + (err.message || err);
+    document.body.appendChild(bar);
     console.error('[Munch] Initial load failed:', err);
     state.dataLoadFailed = true;
     toast('Could not load data. Check your connection.');
