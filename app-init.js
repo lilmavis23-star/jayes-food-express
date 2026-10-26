@@ -89,7 +89,7 @@ function currentScreenIsDashboard() {
   return el && el.classList.contains('active');
 }
 
-async function initaurants() {
+async function init() {
   /* 1. Draw the skeletons immediately */
   updateCartBadge();
   renderRestaurantList();
