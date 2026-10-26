@@ -816,3 +816,36 @@ body {
   font-weight: 800;
   padding: 0 4px;
 }
+
+/* ============ Stepper Fix ============ */
+.stepper {
+  display: flex;
+  align-items: center;
+  background: var(--orange-btn) !important; /* Force solid background */
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(217, 97, 36, 0.25);
+}
+
+.stepper button {
+  background: transparent !important;
+  color: #ffffff !important;
+  width: 32px !important;
+  height: 36px !important;
+  border: none;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stepper button:active {
+  background: rgba(0,0,0,0.1) !important;
+}
+
+.stepper .qty {
+  color: #ffffff !important;
+  font-weight: 800;
+  min-width: 24px;
+  text-align: center;
+  font-size: 14px;
+}
