@@ -89,47 +89,49 @@ function currentScreenIsDashboard() {
   return el && el.classList.contains('active');
 }
 
-async function init() {
-  /* 1. Show the home screen immediately with skeletons */
+async function initaurants() {
+  /* 1. Draw the skeletons immediately */
   updateCartBadge();
   renderRestaurantList();
   showScreen('customer-app');
 
-  /* 2. Fetch data from Supabase */
+  /* 2. Fetch data */
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
   } catch (err) {
-    console.error('[Munch] Initial load failed:', err);
+    console.error('[Munch] DB Error:', err);
     state.dataLoadFailed = true;
-    toast('Could not load data. Check your connection.');
+    toast('Could not load data. Check connection.');
   }
 
-  /* 3. Refresh the screen with the new data */
+  /* 3. FORCE the re-render. Even if DB fails, this clears the skeletons. */
   renderRestaurantList();
 
-  /* 4. Restore vendor session if they are logged in */
+  /* 4. Restore vendor session */
   try {
     await refreshVendorContext();
-    if (currentVendorRestaurant && typeof ensureOrdersRealtime === 'function') {
-      ensureOrdersRealtime();
-    }
   } catch (err) {
-    console.warn('[Munch] Session restore failed:', err);
+    console.warn('[Munch] Session failed:', err);
   }
 
-  /* 5. Start realtime updates */
-  SupaRealtime.start(function () {
-    if (typeof scheduleRender === 'function') scheduleRender();
-  });
+  /* 5. Start realtime */
+  try {
+    SupaRealtime.start(function () {
+      if (typeof scheduleRender === 'function') scheduleRender();
+    });
+  } catch (e) {}
 
-  /* 6. Admin/Rider deep links */
+  /* 6. Deep links */
   try {
     if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) return;
+  } catch (e) {}
+  
+  try {
     if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) return;
   } catch (e) {}
 
-  /* 7. Global tap feedback */
+  /* 7. Tap feedback */
   if (typeof initTapFeedback === 'function') initTapFeedback();
 }
 
