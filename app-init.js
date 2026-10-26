@@ -96,12 +96,7 @@ function showInfo(topic) {
       '<p><strong>Where we are</strong></p>' +
       '<p>We are starting in Ijebu Ode and growing one restaurant at a time. If you run a restaurant here and want to be listed, get in touch.</p>',
 
-    'Founder': '<p>I built Munch Express because I saw the same problem every day.</p>' +
-      '<p>Local restaurants in my city take orders by phone, by WhatsApp, or by customers walking in. It works — but it is messy. Orders get lost. Menus change and nobody knows. Customers can\'t find you online. And the big delivery apps charge commissions that would eat a small restaurant alive.</p>' +
-      '<p>So I built something different. A simple tool that gives any restaurant — from a home kitchen to a busy eatery — a proper online menu and order system, free, with no commission. Orders go straight to the restaurant. Payment goes straight to the restaurant. Delivery is arranged by the restaurant. I just built the software.</p>' +
-      '<p>It started in my bedroom, on my phone, at 1am. It is still early. There are bugs. There are things I haven\'t thought of yet. If you run a restaurant and want to try it, please reach out — I will set it up with you personally. If you order and something goes wrong, tell me and I will fix it.</p>' +
-      '<p>Thank you for being part of this.</p>' +
-      '<p>— <strong>Ola</strong>, Founder of Munch Express</p>'
+  
   }[topic] || '<p>Coming soon.</p>';
   
   showModal({
