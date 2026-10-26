@@ -444,7 +444,8 @@ function categoryIcon(name) {
 
   /* Swallow */
   if (n.indexOf('swallow') !== -1 || n.indexOf('fufu') !== -1 || n.indexOf('eba') !== -1 || n.indexOf('amala') !== -1 || n.indexOf('semo') !== -1 || n.indexOf('pounded') !== -1 || n.indexOf('wheat') !== -1) {
-    return s + '<path d="M3 13h18"/><path d="M5 13c0 4 3 7 7 7s7-3 7-7"/><path d="M8 13c0-3 1.5-4 4-4s4 1 4 4"/>' + e;
+    // Unique Swallow Icon (a rounded mound)
+    return s + '<circle cx="12" cy="15" r="6"/><path d="M7 12c0-3 2-6 5-6s5 3 5 6"/>' + e;
   }
 
   /* Soups & stews */
