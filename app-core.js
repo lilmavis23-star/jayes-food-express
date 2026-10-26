@@ -310,26 +310,18 @@ function showScreen(name) {
 
   /* ============ Floating Support Button ============ */
   
-  /* 1. Delete any existing button to wipe old styles/DOM */
-  var oldBtn = document.getElementById('floating-support-btn');
-  if (oldBtn) { oldBtn.remove(); }
-
-  /* 2. Create a fresh new button */
-  var supportBtn = document.createElement('a');
-  supportBtn.id = 'floating-support-btn';
-  supportBtn.href = '#';
-  supportBtn.onclick = function(e) {
-    e.preventDefault(); /* Stops the browser from jumping to the top */
-    if (typeof openSupport === 'function') {
-      openSupport();
+  /* ============ Support Button Logic ============ */
+  // We now show support in the header instead of a floating button.
+  // The header button is hardcoded in index.html and only shows on customer screens.
+  var headerSupport = document.getElementById('header-support-btn');
+  if (headerSupport) {
+    if (name === 'customer-app' || name === 'restaurant-page') {
+      headerSupport.style.display = 'flex';
     } else {
-      console.error('openSupport function is missing!');
+      headerSupport.style.display = 'none';
     }
-  };
-  supportBtn.target = '_blank';
-  supportBtn.rel = 'noopener';
+  }
   
-  /* 3. Set the new double chevron icon */
   /* 3. Set the Headset with Mic icon */
   supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M3 11a9 9 0 0 1 18 0" />' +
