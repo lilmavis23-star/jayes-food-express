@@ -295,6 +295,11 @@ function showScreen(name) {
     if (el) el.classList.toggle('active', s === name);
   });
   var showNav = (name === 'customer-app' || name === 'restaurant-page');
+  
+  // Admin screens have their own layout, so hide the customer nav
+  if (name === 'admin' || name === 'admin-login' || name === 'admin-riders') {
+    showNav = false;
+  }
   var nav = document.getElementById('bottom-nav');
   if (nav) nav.style.display = showNav ? 'flex' : 'none';
   ['nav-home', 'nav-rest', 'nav-cart', 'nav-vendor'].forEach(function (id) {
@@ -341,7 +346,15 @@ function showScreen(name) {
   } else {
     supportBtn.style.display = 'none';
   }
-
+  
+var cartBtn = document.querySelector('.cart-btn');
+  if (cartBtn) {
+    if (name === 'admin' || name === 'admin-login' || name === 'admin-riders') {
+      cartBtn.style.display = 'none';
+    } else {
+      cartBtn.style.display = 'flex';
+    }
+  }
   window.scrollTo(0, 0);
 }
 
