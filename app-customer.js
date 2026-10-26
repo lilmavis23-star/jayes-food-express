@@ -261,8 +261,6 @@ function handleSearchInput(val) {
 }
 
 function openCityPicker() {
-  var el = document.getElementById('city-list');
-  if (el) el.innerHTML = ''; /* Clear old skeletons */
   showScreen('city-picker');
   renderCityPicker();
 }
