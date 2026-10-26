@@ -136,18 +136,19 @@ function renderRestaurantList() {
   var el = document.getElementById('restaurant-list');
   if (!el) return;
 
-  if (!state.dataLoaded) {
+if (!state.dataLoaded) {
     if (state.dataLoadFailed) {
       el.innerHTML = '<div class="empty-state"><div class="big">\ud83d\udce1</div><p>Could not load restaurants.</p><p class="mt8" style="font-size:.82rem;">Check your connection and refresh.</p></div>';
     } else {
       var sk = '<div class="skeleton-card"><div class="skel-cover"></div><div class="skel-body"><div class="skel-line skel-title"></div><div class="skel-line skel-meta"></div><div class="skel-line skel-meta short"></div></div></div>';
       el.innerHTML = sk + sk + sk;
+      /* Try again in 300ms */
+      setTimeout(renderRestaurantList, 300);
     }
     var ctrl = document.getElementById('restaurant-controls');
     if (ctrl) ctrl.style.display = 'none';
     return;
   }
-
   var city = getSelectedCity();
   var allRestaurants = getVisibleRestaurants().filter(function (r) {
     return r.approved === true;
@@ -273,6 +274,13 @@ function openCityPicker() {
 function renderCityPicker() {
   var el = document.getElementById('city-list');
   if (!el) return;
+  
+  /* If the database hasn't finished loading yet, wait and try again */
+  if (!state.dataLoaded) {
+    setTimeout(renderCityPicker, 200);
+    return;
+  }
+
   el.innerHTML = CITIES.map(function (c) {
     var selected = getSelectedCity() === c;
     var style = 'display:flex;justify-content:space-between;align-items:center;' +
