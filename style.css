@@ -591,9 +591,13 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
 
 /* ============ Restaurant menu search ============ */
 .menu-search {
+  position: sticky;
+  top: 60; 
+  z-index: 10;
   padding: 12px 16px 8px;
   background: var(--card);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03); /* Subtle shadow when stuck */
 }
 .menu-search input {
   width: 100%;
@@ -740,4 +744,75 @@ footer .f-copy{font-size:.72rem;color:#9CA3AF}
 #floating-support-btn:active {
   cursor: grabbing;
   animation: none; /* Stop bounce while dragging */
+}
+/* ============ Typography Polish ============ */
+body {
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+/* Softer meta text (delivery time, categories) */
+.rest-card-line, 
+.mi-info .desc, 
+.muted {
+  font-weight: 500 !important;
+  color: #6B7280 !important;
+}
+
+/* Titles stay strong but not overwhelming */
+.rest-card-head h3, 
+.rh-name, 
+.mi-info h4 {
+  font-weight: 700 !important;
+  color: #1F2933 !important;
+}
+
+/* Prices pop with orange */
+.mi-info .price, 
+.rest-card-rating {
+  font-weight: 800 !important;
+  color: var(--orange-btn) !important;
+}
+
+/* Section headers get a bit more breathing room */
+.menu-group h3 {
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  margin-bottom: 12px;
+  color: var(--teal) !important;
+}
+
+/* Make the bottom nav labels slightly softer */
+.nav-item span {
+  font-weight: 600 !important;
+}
+/* ============ Add to Cart Button ============ */
+.add-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  font-size: 22px !important;
+  box-shadow: 0 2px 8px rgba(217, 97, 36, 0.25);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.add-btn:active {
+  transform: scale(0.9);
+  background: var(--orange-dark) !important;
+}
+
+/* Make the stepper (+ / -) look tighter */
+.stepper {
+  border-radius: 10px !important;
+  background: var(--orange-btn) !important;
+}
+
+.stepper button {
+  width: 32px !important;
+  height: 36px !important;
+}
+
+.stepper .qty {
+  font-weight: 800;
+  padding: 0 4px;
 }
