@@ -126,14 +126,9 @@ async function init() {
     console.warn('[Munch] Rider route skipped', e);
   }
 
-  /* 4. Route based on city */
-  if (getSelectedCity()) {
-    renderRestaurantList();
-    showScreen('customer-app');
-  } else {
-    showScreen('city-picker');
-    setTimeout(renderCityPicker, 320);
-  }
+  /* 4. Always start at the customer home — the city picker is optional */
+  renderRestaurantList();
+  showScreen('customer-app');
 
   /* 5. Start realtime updates */
   SupaRealtime.start(function () {
