@@ -260,34 +260,15 @@ function handleSearchInput(val) {
   renderRestaurantList();
 }
 
-/* ============ City Picker ============ */
 function openCityPicker() {
-  var list = document.getElementById('city-list');
-  if (list) {
-    list.innerHTML =
-      '<div class="city-skeleton"></div>' +
-      '<div class="city-skeleton"></div>' +
-      '<div class="city-skeleton"></div>';
-  }
   showScreen('city-picker');
-  setTimeout(renderCityPicker, 320);
+  renderCityPicker();
 }
 
 function renderCityPicker() {
   var el = document.getElementById('city-list');
   if (!el) return;
 
-  /* If data hasn't loaded, show skeletons and try again */
-  if (!state.dataLoaded) {
-    el.innerHTML = 
-      '<div class="city-skeleton"></div>' +
-      '<div class="city-skeleton"></div>' +
-      '<div class="city-skeleton"></div>';
-    setTimeout(renderCityPicker, 200);
-    return;
-  }
-
-  /* Draw the actual city buttons */
   el.innerHTML = CITIES.map(function (c) {
     var selected = getSelectedCity() === c;
     var style = 'display:flex;justify-content:space-between;align-items:center;' +
