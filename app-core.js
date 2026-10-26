@@ -315,17 +315,13 @@ function showScreen(name) {
 
 
   /* ============ Support Button Logic ============ */
-  // We now show support in the header instead of a floating button.
-  // The header button is hardcoded in index.html and only shows on customer screens.
   var headerSupport = document.getElementById('header-support-btn');
-  if (headerSupport) {
-    if (name === 'customer-app' || name === 'restaurant-page') {
-      headerSupport.style.display = 'flex';
-    } else {
-      headerSupport.style.display = 'none';
-    }
-  }
-  
+  var cartBtn = document.querySelector('.cart-btn');
+  var isAdmin = (name === 'admin' || name === 'admin-login' || name === 'admin-riders');
+  var isCustomer = (name === 'customer-app' || name === 'restaurant-page');
+
+  if (cartBtn) cartBtn.style.display = isAdmin ? 'none' : 'flex';
+  if (headerSupport) headerSupport.style.display = isCustomer ? 'flex' : 'none';
   /* 3. Set the Headset with Mic icon */
   supportBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M3 11a9 9 0 0 1 18 0" />' +
@@ -575,15 +571,7 @@ function softTap(element, ms, callback) {
     callback();
   }, ms || 200);
 }
-/* Toggle floating support button */
-  var supportBtn = document.getElementById('floating-support-btn');
-  if (supportBtn) {
-    if (name === 'customer-app' || name === 'restaurant-page') {
-      supportBtn.style.display = 'flex';
-    } else {
-      supportBtn.style.display = 'none';
-    }
-  }
+
   
 function initTapFeedback() {
   document.addEventListener('click', function (e) {
@@ -592,7 +580,7 @@ function initTapFeedback() {
     if (el.disabled) return;
     if (el.classList.contains('chip')) return;
     if (el.closest('#bottom-nav')) return;
-    if (el.closest('#floating-support-btn')) return; // Handled by app-support.js
+    
 
     // Visual feedback only, don't block the click
     el.style.transition = 'transform 0.1s ease, opacity 0.1s ease';
