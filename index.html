@@ -52,7 +52,17 @@
 <header>
     <button class="brand" onclick="openHome()" aria-label="Munch Express home">
       <span class="logo">
-        <svg viewBox="0 0 40 40" width="100%" height="100%"><!-- The chevron SVG --></svg>
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+          <defs>
+            <linearGradient id="munchGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FB923C"/>
+              <stop offset="100%" stop-color="#EA580C"/>
+            </linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="11" fill="url(#munchGrad)"/>
+          <path d="M13 12 L23 20 L13 28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 12 L32 20 L22 28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+        </svg>
       </span>
       <span><span class="name">Munch Express</span><br><span class="tag">Place your order now</span></span>
     </button>
