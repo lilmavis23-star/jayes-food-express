@@ -158,6 +158,8 @@ if (!state.dataLoaded) {
       return (r.city || 'Ijebu Ode') === city;
     });
   }
+  /* If no city is selected, `allRestaurants` still contains everything — 
+     the customer will see all restaurants until they pick a city. */
 
   var cityCurrent = document.getElementById('city-current');
   if (cityCurrent) {
