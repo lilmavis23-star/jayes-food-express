@@ -20,7 +20,6 @@ document.addEventListener('DOMContentLoaded', function() {
       var btn = form.querySelector('button[type="submit"]');
       var originalText = btn.textContent;
       btn.disabled = true;
-      btn.classList.add('btn-loading');
       btn.textContent = 'Sending...';
 
       var name = document.getElementById('sup-name').value.trim();
@@ -47,8 +46,8 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error(err);
         toast('Could not send message. Please try again.');
         btn.disabled = false;
-        btn.classList.remove('btn-loading');
         btn.textContent = originalText;
       });
     });
   }
+});
