@@ -127,17 +127,16 @@ function renderRestaurantPage() {
     '<div class="rest-hero">' +
       '<button class="back-btn" onclick="openHome()">\u2190 Restaurants</button>' +
       '<div class="rest-hero-main">' + imageHTML(r.image, 'rest-thumb') +
-        '<div style="flex:1;min-width:0;"><h2>' + esc(r.name) + '</h2>' +
+     '<div style="flex:1;min-width:0;"><h2>' + esc(r.name) + '</h2>' +
           '<p class="muted"><span class="star">\u2605</span> ' + toNum(r.rating).toFixed(1) + ' \u00b7 ' + esc(r.category) + '</p>' +
-          '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + ' \u00b7 Delivery ' + money(r.deliveryFee) + '</p>' +
-          statusPill(open) +
+          '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + ' \u00b7 ' + money(r.deliveryFee) + '</p>' +
         '</div>' +
         '<button onclick="toggleRestaurantInfo()" style="flex:none; width:38px; height:38px; border-radius:12px; background:var(--orange-soft); border:none; display:flex; align-items:center; justify-content:center; color:var(--orange-dark); cursor:pointer; margin-left:8px;">' +
           '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' +
         '</button>' +
       '</div>' +
-      (r.description ? '<p class="desc">"' + esc(r.description) + '"</p>' : '') +
-      (open ? '' : '<div class="closed-banner">This restaurant is closed.</div>') +
+      (r.description ? '<p class="desc" style="margin-top:10px;font-weight:500;">' + esc(r.description) + '</p>' : '') +
+      (open ? '' : '<div class="closed-banner" style="margin-top:10px;">This restaurant is closed.</div>') +
     '</div>' +
     '<div id="restaurant-info-panel" style="display:none; border-bottom:1px solid var(--border);">' + chatHTML + locationHTML + '</div>' +
     searchHTML +
