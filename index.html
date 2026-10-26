@@ -458,5 +458,20 @@ window.addEventListener('load', function () {
   document.body.appendChild(div);
 });
 </script>
+<script>
+setTimeout(function () {
+  var m = [];
+  if (typeof SupaData === 'undefined') m.push('SupaData');
+  if (typeof openHome === 'undefined') m.push('openHome');
+  if (typeof renderRestaurantList === 'undefined') m.push('renderRestaurantList');
+  if (typeof openSupport === 'undefined') m.push('openSupport');
+  if (typeof showScreen === 'undefined') m.push('showScreen');
+
+  var bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#1F2937;color:#fff;padding:14px;font:13px monospace;z-index:99999;text-align:center;word-break:break-all;';
+  bar.textContent = m.length ? 'MISSING: ' + m.join(', ') : 'All functions loaded OK';
+  document.body.appendChild(bar);
+}, 2500);
+</script>
 </body>
 </html>
