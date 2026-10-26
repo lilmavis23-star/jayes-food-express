@@ -326,27 +326,3 @@ function categoryIcon(name) {
   return s + '<path d="M4 3v7"/><path d="M7 3v7"/><path d="M5.5 10v11"/><circle cx="14" cy="12" r="5"/><path d="M21 3v18"/>' + e;
 }
 
-function initTapFeedback() {
-  document.addEventListener('click', function (e) {
-    var el = e.target.closest('button, a');
-    if (!el) return;
-    if (el._tapFeedback) return;
-    if (el.disabled) return;
-    if (el.classList.contains('chip')) return;
-    if (el.closest('#bottom-nav')) return;
-    if (el.closest('#header-support-btn')) return;
-
-    el._tapFeedback = true;
-    var prevOpacity = el.style.opacity || '';
-    el.style.transition = 'opacity 0.15s ease, transform 0.15s ease';
-    el.style.opacity = '0.6';
-    el.style.transform = 'scale(0.97)';
-
-    setTimeout(function () {
-      el._tapFeedback = false;
-      el.style.opacity = prevOpacity;
-      el.style.transform = '';
-      el.click();
-    }, 250);
-  }, true);
-}
