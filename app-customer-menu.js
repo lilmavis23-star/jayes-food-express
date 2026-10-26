@@ -127,16 +127,17 @@ function renderRestaurantPage() {
     '<div class="rest-hero">' +
       '<button class="back-btn" onclick="openHome()">\u2190 Restaurants</button>' +
       '<div class="rest-hero-main">' + imageHTML(r.image, 'rest-thumb') +
-     '<div style="flex:1;min-width:0;"><h2>' + esc(r.name) + '</h2>' +
+        '<div style="flex:1;min-width:0;"><h2>' + esc(r.name) + '</h2>' +
           '<p class="muted"><span class="star">\u2605</span> ' + toNum(r.rating).toFixed(1) + ' \u00b7 ' + esc(r.category) + '</p>' +
-          '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + ' \u00b7 ' + money(r.deliveryFee) + '</p>' +
+          '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + ' \u00b7 Delivery ' + money(r.deliveryFee) + '</p>' +
+          statusPill(open) +
         '</div>' +
         '<button onclick="toggleRestaurantInfo()" style="flex:none; width:38px; height:38px; border-radius:12px; background:var(--orange-soft); border:none; display:flex; align-items:center; justify-content:center; color:var(--orange-dark); cursor:pointer; margin-left:8px;">' +
           '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' +
         '</button>' +
       '</div>' +
-      (r.description ? '<p class="desc" style="margin-top:10px;font-weight:500;">' + esc(r.description) + '</p>' : '') +
-      (open ? '' : '<div class="closed-banner" style="margin-top:10px;">This restaurant is closed.</div>') +
+      (r.description ? '<p class="desc">"' + esc(r.description) + '"</p>' : '') +
+      (open ? '' : '<div class="closed-banner">This restaurant is closed.</div>') +
     '</div>' +
     '<div id="restaurant-info-panel" style="display:none; border-bottom:1px solid var(--border);">' + chatHTML + locationHTML + '</div>' +
     searchHTML +
@@ -258,7 +259,6 @@ function overlayBackdropClick(e, overlayId) {
     else if (overlayId === 'checkout-overlay') closeCheckout();
   }
 }
-
 function updateProductControl(productId) {
   var itemEl = document.querySelector('[data-product-id="' + productId + '"]');
   if (!itemEl) return;
@@ -270,19 +270,19 @@ function updateProductControl(productId) {
   var canOrder = open && p.available !== false;
   var qty = cartQty(productId);
   var control;
-  
   if (!canOrder) {
     control = '<span class="unavail-tag">Unavailable</span>';
   } else if (qty > 0) {
-    // Inline styles force the stepper to be visible regardless of CSS conflicts
-    control = '<div class="stepper" style="display:flex !important; align-items:center !important; background-color:var(--orange) !important; border-radius:10px !important; height:36px !important; min-width:90px !important;">' +
-                '<button onclick="changeQty(\'' + esc(p.id) + '\',-1)" style="background:transparent !important; color:#fff !important; border:none !important; width:30px !important; height:36px !important; font-size:20px !important; font-weight:800 !important; display:flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important;">\u2212</button>' +
-                '<span class="qty" style="color:#fff !important; font-weight:800 !important; font-size:14px !important; min-width:30px !important; text-align:center !important;">' + qty + '</span>' +
-                '<button onclick="addToCart(\'' + esc(p.id) + '\')" style="background:transparent !important; color:#fff !important; border:none !important; width:30px !important; height:36px !important; font-size:20px !important; font-weight:800 !important; display:flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important;">+</button>' +
-              '</div>';
+    control = '<div class="stepper"><button onclick="changeQty(\'' + esc(p.id) + '\',-1)">\u2212</button><span class="qty">' + qty + '</span><button onclick="addToCart(\'' + esc(p.id) + '\')">+</button></div>';
   } else {
     control = '<button class="add-btn" onclick="addToCart(\'' + esc(p.id) + '\')">+</button>';
   }
   var rightEl = itemEl.querySelector('.mi-right');
   if (rightEl) rightEl.innerHTML = control;
+}
+
+function statusPill(open) {
+  var iconOpen = '<svg class="pill-ico" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.18"/><path d="M4.75 8.25l2 2 4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  var iconClosed = '<svg class="pill-ico" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.15"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+  return '<span class="pill ' + (open ? 'pill-open' : 'pill-closed') + '">' + (open ? iconOpen + ' Open' : iconClosed + ' Closed') + '</span>';
 }
