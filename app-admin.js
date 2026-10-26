@@ -117,7 +117,8 @@ var html = '';
   html += '<div style="background:var(--teal-soft);border-radius:14px;padding:18px;margin-bottom:18px;">';
   html += '<p style="font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:4px;">Total Service Fees Owed</p>';
   html += '<p style="font-size:28px;font-weight:900;color:var(--teal);margin:0;">' + money(totalFees) + '</p>';
-  html += '<p style="font-size:12px;color:var(--muted);margin-top:6px;">' + totalOrders + ' order' + (totalOrders === 1 ? '' : 's') + ' \u00b7 ' + restaurants.length + ' restaurant' + (restaurants.length === 1 ? '' : 's') + '</p>';
+  var feeOrders = orders.filter(function(o) { return (o.service_fee || 0) > 0; }).length;
+    html += '<p style="font-size:12px;color:var(--muted);margin-top:6px;">Unpaid fees from ' + feeOrders + ' order' + (feeOrders === 1 ? '' : 's') + '</p>';
   html += '</div>';
 
 for (var x = 0; x < approved.length; x++) {
