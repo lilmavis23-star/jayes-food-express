@@ -4,7 +4,7 @@ var CART_KEY = 'jayes_cart';
 var SERVICE_FEE = 150;
 
 var STORE_CATEGORIES = ['Nigerian Food', 'Fast Food', 'Pastries & Cakes', 'Drinks', 'Groceries & Foodstuffs', 'Other'];
-var FOOD_CATEGORIES = ['Rice & Meals', 'Chicken', 'Beef', 'Turkey', 'Noodles', 'Pastries', 'Cakes', 'Snacks', 'Sides', 'Drinks', 'Groceries', 'Other'];
+var FOOD_CATEGORIES = ['Rice & Meals', 'Chicken', 'Beef', 'Turkey', 'Noodles', 'Pastries', 'Cakes', 'Snacks', 'Sides', 'Drinks', 'Coffee', 'Groceries', 'Other'];
 var CITIES = ['Ijebu Ode', 'Sagamu', 'Ago Iwoye'];
 var CITY_KEY = 'munch_city';
 
