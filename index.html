@@ -215,7 +215,52 @@
     <!-- ============ VENDOR ORDERS ============ -->
     <section id="screen-vendor-orders" class="screen"></section>
     
-    <!-- ============ RIDER SIGNUP ============ -->
+    <!-- ============ RIDER LOGIN ============ -->
+    <section id="screen-rider-login" class="screen">
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <h2>Rider Login</h2>
+          <p class="sub">Log in to see available delivery jobs.</p>
+          <form onsubmit="return handleRiderLogin(event)">
+            <div class="field">
+              <label for="rl-email">Email</label>
+              <input id="rl-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="rl-pass">Password</label>
+              <input id="rl-pass" type="password" autocomplete="current-password" placeholder="Your password" required>
+            </div>
+            <button class="btn btn-orange btn-block" type="submit">Login to Dashboard</button>
+          </form>
+          <p class="auth-switch" style="margin-top:16px;">
+            New rider? <button type="button" onclick="showScreen('rider-signup')">Create rider account</button>
+          </p>
+          <p class="auth-switch" style="margin-top:8px;">
+            <button type="button" onclick="openHome()" style="color:var(--muted);font-weight:600;">← Back to site</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ RIDER PENDING ============ -->
+    <section id="screen-rider-pending" class="screen">
+      <div style="padding:60px 24px;text-align:center;">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 20px;">
+          <svg viewBox="0 0 16 16" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">Application received</h2>
+        <p style="font-size:14px;color:var(--muted);line-height:1.5;">
+          Thank you for applying to be a Munch Express rider.<br><br>
+          I'll review your details and reach out on WhatsApp within 24 hours.
+        </p>
+        <button class="btn btn-outline btn-block" style="margin-top:24px;" onclick="openHome()">Back to site</button>
+      </div>
+    </section>
+    
+        <!-- ============ RIDER SIGNUP (RESTORED) ============ -->
     <section id="screen-rider-signup" class="screen">
       <div class="screen-head">
         <button class="back-btn" onclick="openHome()">←</button>
@@ -255,56 +300,9 @@
           </div>
           <button type="submit" class="btn btn-orange btn-block" style="margin-top:14px;">Submit Application</button>
         </form>
-      </div>
-      
-      <p class="auth-switch" style="margin-top:16px;">
-        Already registered? <button onclick="showScreen('rider-login')">Login here</button>
-      </p>
-    </section>
-
-    <!-- ============ RIDER PENDING ============ -->
-    <section id="screen-rider-pending" class="screen">
-      <div style="padding:60px 24px;text-align:center;">
-        <div style="width:80px;height:80px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 20px;">
-          <svg viewBox="0 0 16 16" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h2 style="font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px;">Application received</h2>
-        <p style="font-size:14px;color:var(--muted);line-height:1.5;">
-          Thank you for applying to be a Munch Express rider.<br><br>
-          I'll review your details and reach out on WhatsApp within 24 hours.
+        <p class="auth-switch" style="margin-top:16px;">
+          Already registered? <button type="button" onclick="showScreen('rider-login')">Login here</button>
         </p>
-        <button class="btn btn-outline btn-block" style="margin-top:24px;" onclick="openHome()">Back to site</button>
-      </div>
-    </section>
-    
-    <!-- ============ RIDER LOGIN ============ -->
-    <section id="screen-rider-login" class="screen" style="background:var(--bg); min-height:100vh;">
-      <div class="auth-wrap">
-        <div class="auth-card">
-          <h2>Rider Login</h2>
-          <p class="sub">Log in to see available delivery jobs.</p>
-          <form onsubmit="return handleRiderLogin(event)">
-            <div class="field">
-              <label for="rl-email">Email</label>
-              <input id="rl-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-            </div>
-            <div class="field">
-              <label for="rl-pass">Password</label>
-              <input id="rl-pass" type="password" autocomplete="current-password" placeholder="Your password" required>
-            </div>
-            <button class="btn btn-orange btn-block" type="submit">Login to Dashboard</button>
-          </form>
-          
-          <p class="auth-switch" style="margin-top:16px;">
-            New rider? <button onclick="showScreen('rider-signup')">Create rider account</button>
-          </p>
-
-          <p class="auth-switch" style="margin-top:8px;">
-            <button onclick="openHome()" style="color:var(--muted);font-weight:600;">← Back to site</button>
-          </p>
-        </div>
       </div>
     </section>
 
