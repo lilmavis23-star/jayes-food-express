@@ -798,3 +798,72 @@ body {
   text-align: center !important;
   display: block !important;
 }
+/* ============ Vendor Order Detail ============ */
+.vendor-order-screen {
+  padding-bottom: 90px !important; /* Space for the sticky footer */
+}
+
+/* Sticky action bar at the bottom */
+.sticky-vendor-footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 560px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  z-index: 50;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+}
+
+/* Status progress stepper */
+.status-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0;
+  position: relative;
+}
+.status-stepper::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 24px;
+  right: 24px;
+  height: 3px;
+  background: var(--border);
+  z-index: 1;
+}
+.status-stepper .step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--border);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: transparent;
+}
+.status-stepper .step-dot.active {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #fff;
+}
+.status-stepper .step-dot.done {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+.status-stepper .step-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+}
