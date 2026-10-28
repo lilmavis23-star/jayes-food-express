@@ -1,16 +1,21 @@
 'use strict';
-/* Munch Express — vendor order detail and status updates. */
+/* Munch Express — vendor order detail view. */
 
 function renderOrderDetail(el, orderId) {
-  var h = '<div class="dash-head">';
-  h += '<button class="back-btn" onclick="backToOrdersList()">All Orders</button>';
-  h += '<h2>Order Detail</h2></div>';
-  h += '<div id="order-detail-body" style="padding:0 16px 24px;">';
-  h += '<p style="text-align:center;padding:30px 0;color:var(--muted);">Loading...</p></div>';
-  el.innerHTML = h;
+  el.innerHTML =
+    '<div class="dash-head">' +
+      '<button class="back-btn" onclick="backToOrdersList()">\u2190 Orders</button>' +
+      '<h2>Order Detail</h2>' +
+    '</div>' +
+    '<div id="order-detail-body" class="vendor-order-screen" style="padding:0 16px;">' +
+      '<p style="text-align:center;padding:30px 0;color:var(--muted);">Loading...</p>' +
+    '</div>' +
+    '<div id="order-detail-footer" class="sticky-vendor-footer" style="display:none;"></div>';
 
   SupaOrders.getById(orderId)
-    .then(function (o) { renderOrderDetailBody(o); })
+    .then(function (o) {
+      renderOrderDetailBody(o);
+    })
     .catch(function (err) {
       console.error('[Munch] Order load failed:', err);
       var body = document.getElementById('order-detail-body');
@@ -20,107 +25,114 @@ function renderOrderDetail(el, orderId) {
 
 function renderOrderDetailBody(o) {
   var body = document.getElementById('order-detail-body');
-  if (!body) return;
+  var footer = document.getElementById('order-detail-footer');
+  if (!body || !footer) return;
+
   if (!o) {
     body.innerHTML = '<p style="text-align:center;padding:30px 0;color:var(--muted);">Order not found.</p>';
+    footer.style.display = 'none';
     return;
   }
 
   var status = o.status || 'awaiting';
-  var html = '';
+  var items = Array.isArray(o.items) ? o.items : [];
+  var isDel = o.order_option === 'Delivery';
 
-  /* Header */
-  html += '<div class="form-card">';
-  html += '<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;">';
-  html += '<div><p style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px;">Order Code</p>';
-  html += '<p style="font-family:monospace;font-size:20px;font-weight:900;color:var(--teal);margin:0;">' + esc(o.order_code || '----') + '</p></div>';
-  html += '<div>' + orderStatusPill(status) + '</div></div>';
-  html += '<p style="font-size:12px;color:var(--muted);margin:0;">Placed ' + timeAgo(new Date(o.created_at)) + '</p>';
-  html += '</div>';
+  /* --- 1. Status Stepper --- */
+  var steps = [
+    { key: 'awaiting', label: 'Placed' },
+    { key: 'accepted', label: 'Accepted' },
+    { key: 'ready', label: 'Ready' },
+    { key: 'delivered', label: 'Delivered' }
+  ];
+  var currentIndex = steps.findIndex(function(s) { return s.key === status; });
+  if (currentIndex === -1) currentIndex = 0;
 
-  /* Receipt */
-  /* Receipt */
-  html += '<div class="form-card"><h3>PAYMENT RECEIPT</h3>';
+  var stepperHTML = '<div class="status-stepper">';
+  steps.forEach(function(step, i) {
+    var dotClass = i < currentIndex ? 'done' : (i === currentIndex ? 'active' : '');
+    var icon = i < currentIndex ? '\u2713' : (i === currentIndex ? '\u2022' : '');
+    stepperHTML += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;">' +
+      '<div class="step-dot ' + dotClass + '">' + icon + '</div>' +
+      '<div class="step-label">' + step.label + '</div>' +
+    '</div>';
+  });
+  stepperHTML += '</div>';
+
+  /* --- 2. Order Summary Card --- */
+  var html = '<div class="form-card">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">' +
+      '<div><p style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:2px;">Order Code</p>' +
+        '<p style="font-family:monospace;font-size:20px;font-weight:900;color:var(--teal);margin:0;">' + esc(o.order_code || '----') + '</p>' +
+      '</div>' +
+      '<div style="text-align:right;"><p style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:2px;">Time</p>' +
+        '<p style="font-size:13px;font-weight:700;color:var(--text);margin:0;">' + new Date(o.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) + '</p>' +
+      '</div>' +
+    '</div>' +
+    stepperHTML +
+  '</div>';
+
+  /* --- 3. Customer Details --- */
+  html += '<div class="form-card">' +
+    '<h3>Customer</h3>' +
+    '<div class="row-between"><span class="rs">Name</span><span class="rt">' + esc(o.customer_name || '-') + '</span></div>' +
+    '<div class="row-between"><span class="rs">Phone</span><span class="rt"><a href="tel:' + esc(o.customer_phone || '') + '" style="color:var(--teal);text-decoration:none;">' + esc(o.customer_phone || '-') + '</a></span></div>' +
+    '<div class="row-between"><span class="rs">Option</span><span class="rt">' + esc(o.order_option || 'Delivery') + '</span></div>' +
+    (isDel ? '<div class="row-between"><span class="rs">Location</span><span class="rt" style="text-align:right;max-width:60%;">' + esc(o.delivery_location || '-') + '</span></div>' : '') +
+    (o.instructions ? '<div class="row-between"><span class="rs">Note</span><span class="rt" style="text-align:right;max-width:60%;font-style:italic;">"' + esc(o.instructions) + '"</span></div>' : '') +
+  '</div>';
+
+  /* --- 4. Receipt --- */
+  html += '<div class="form-card">' +
+    '<h3>Payment Receipt</h3>';
   if (o.receipt_url) {
-    html += '<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Loading receipt...</p>';
-    html += '<div id="receipt-slot-' + esc(o.id) + '"></div>';
+    html += '<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tap to view full size. Confirm the amount matches before accepting.</p>';
+    html += '<div id="receipt-slot-' + esc(o.id) + '" style="border:1px solid var(--border);border-radius:10px;overflow:hidden;height:200px;background:var(--bg);display:flex;align-items:center;justify-content:center;">' +
+      '<p style="font-size:12px;color:var(--muted);">Loading receipt...</p></div>';
   } else {
     html += '<p style="font-size:13px;color:var(--muted);">No receipt uploaded.</p>';
   }
   html += '</div>';
-  /* Customer */
-  html += '<div class="form-card"><h3>CUSTOMER</h3>';
-  html += detailRow('Name', esc(o.customer_name || '-'));
-  html += detailRow('Phone', esc(o.customer_phone || '-'));
-  html += detailRow('Option', esc(o.order_option || 'Delivery'));
-  if (o.delivery_location) html += detailRow('Address', esc(o.delivery_location));
-  if (o.instructions) html += detailRow('Note', esc(o.instructions));
-  html += '</div>';
 
-  /* Map / directions */
-  if (o.delivery_lat && o.delivery_lng) {
-    var dest = Number(o.delivery_lat) + ',' + Number(o.delivery_lng);
-
-    /* Get the restaurant's own coordinates from cache */
-    var rest = null;
-    try { rest = getRestaurant(o.restaurant_id); } catch (e) {}
-    var hasRest = rest && rest.lat && rest.lng;
-    var src = hasRest ? (Number(rest.lat) + ',' + Number(rest.lng)) : '';
-
-    var gmap = src
-      ? 'https://maps.google.com/maps?saddr=' + src + '&daddr=' + dest + '&directionsmode=driving'
-      : 'https://maps.google.com/maps?daddr=' + dest + '&directionsmode=driving';
-    var amap = src
-      ? 'https://maps.apple.com/?saddr=' + src + '&daddr=' + dest + '&dirflg=d'
-      : 'https://maps.apple.com/?daddr=' + dest + '&dirflg=d';
-
-    html += '<div class="form-card"><h3>LOCATION</h3>';
-    if (hasRest) {
-      html += '<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Directions from your restaurant to the customer\u2019s pinned spot.</p>';
-    } else {
-      html += '<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Customer pinned this spot. Set your restaurant location in Settings so riders get directions from you.</p>';
-    }
-    html += '<a href="' + gmap + '" target="_blank" rel="noopener" class="btn btn-teal btn-block" style="text-decoration:none;display:block;text-align:center;margin-bottom:8px;">Open in Google Maps</a>';
-    html += '<a href="' + amap + '" target="_blank" rel="noopener" class="btn btn-outline btn-block" style="text-decoration:none;display:block;text-align:center;">Open in Apple Maps</a>';
-    html += '<p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px;">Pin: ' + Number(o.delivery_lat).toFixed(5) + ', ' + Number(o.delivery_lng).toFixed(5) + '</p>';
-    html += '</div>';
-  }
-
-  /* Items */
-  html += '<div class="form-card"><h3>ITEMS</h3>';
-  var items = Array.isArray(o.items) ? o.items : [];
-  for (var i = 0; i < items.length; i++) {
-    html += '<div class="row-between"><span class="rt">' + esc(items[i].name || 'Item') + ' x ' + (items[i].qty || 1) + '</span>';
-    html += '<span class="rt">' + money(items[i].line || 0) + '</span></div>';
-  }
+  /* --- 5. Items --- */
+  html += '<div class="form-card">' +
+    '<h3>Items</h3>';
+  items.forEach(function (i) {
+    html += '<div class="row-between"><span class="rt">' + esc(i.name || 'Item') + ' × ' + (i.qty || 1) + '</span>' +
+      '<span class="rt">' + money(i.line || 0) + '</span></div>';
+  });
+  
   var dFee = Number(o.delivery_fee) || 0;
   var fTot = Number(o.food_total) || 0;
   var gTot = Number(o.grand_total) || 0;
   var pack = gTot - fTot - dFee;
+
   html += '<div class="row-between mt8"><span class="rs">Food Total</span><span class="rt">' + money(fTot) + '</span></div>';
   html += '<div class="row-between"><span class="rs">Delivery</span><span class="rt">' + money(dFee) + '</span></div>';
   if (pack > 0) html += '<div class="row-between"><span class="rs">Disposable Pack</span><span class="rt">' + money(pack) + '</span></div>';
-  html += '<div class="row-between"><span class="rt">Total</span><span class="rt" style="color:var(--teal);font-weight:800;">' + money(gTot) + '</span></div>';
+  html += '<div class="row-between" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:6px;">' +
+    '<span class="rt" style="font-weight:800;font-size:16px;">Total</span>' +
+    '<span class="rt" style="color:var(--teal);font-weight:900;font-size:18px;">' + money(gTot) + '</span></div>';
   html += '</div>';
-
-  /* Action */
-  if (status === 'awaiting') {
-    html += '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'accepted\')">Accept Order</button>';
-    html += '<p style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">Verify receipt, then tap Accept.</p>';
-  } else if (status === 'accepted') {
-    html += '<button class="btn btn-teal btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'ready\')">Mark Ready for Pickup</button>';
-    html += '<p style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">Tap when food is cooked and packed.</p>';
-  } else if (status === 'ready') {
-    html += '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'delivered\')">Mark Delivered</button>';
-    html += '<p style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">Tap when rider collects or customer picks up.</p>';
-  } else if (status === 'delivered') {
-    html += '<div style="background:var(--green-bg);border-radius:12px;padding:14px;text-align:center;">';
-    html += '<p style="font-size:13px;color:#3E8B5F;font-weight:700;margin:0;">This order was delivered.</p></div>';
-  }
 
   body.innerHTML = html;
 
-  /* Load receipt via signed URL (private bucket) */
+  /* --- 6. Sticky Footer Actions --- */
+  var actionHTML = '';
+  if (status === 'awaiting') {
+    actionHTML = '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'accepted\')" style="height:50px;font-size:16px;">Accept Order</button>';
+  } else if (status === 'accepted') {
+    actionHTML = '<button class="btn btn-teal btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'ready\')" style="height:50px;font-size:16px;">Mark as Ready for Pickup</button>';
+  } else if (status === 'ready') {
+    actionHTML = '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + o.id + '\',\'delivered\')" style="height:50px;font-size:16px;background:#3E8B5F;">Mark as Delivered</button>';
+  } else if (status === 'delivered') {
+    actionHTML = '<div style="text-align:center;padding:10px;background:var(--green-bg);border-radius:12px;color:#3E8B5F;font-weight:800;">Order Delivered \u2713</div>';
+  }
+
+  footer.innerHTML = actionHTML;
+  footer.style.display = actionHTML ? 'block' : 'none';
+
+  /* --- 7. Load Receipt Image --- */
   if (o.receipt_url) {
     SupaImages.getReceiptUrl(o.receipt_url).then(function (url) {
       var slot = document.getElementById('receipt-slot-' + o.id);
@@ -129,18 +141,21 @@ function renderOrderDetailBody(o) {
         slot.innerHTML = '<p style="font-size:13px;color:var(--muted);">Could not load receipt.</p>';
         return;
       }
-      slot.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener">' +
-        '<img src="' + url + '" style="width:100%;border-radius:10px;border:1px solid var(--border);" alt="Receipt"></a>';
+      slot.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener" style="width:100%;height:100%;display:block;">' +
+        '<img src="' + url + '" style="width:100%;height:100%;object-fit:contain;" alt="Receipt"></a>';
     });
   }
 }
 
-function detailRow(label, value) {
-  return '<div class="row-between"><span class="rs">' + label + '</span><span class="rt" style="text-align:right;max-width:60%;">' + value + '</span></div>';
+function backToOrdersList() {
+  currentOrderId = null;
+  var footer = document.getElementById('order-detail-footer');
+  if (footer) footer.style.display = 'none';
+  renderVendorOrdersScreen();
 }
 
 function updateOrderStatus(orderId, status) {
-  var btn = document.querySelector('#order-detail-body .btn');
+  var btn = document.querySelector('.sticky-vendor-footer .btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
 
   SupaOrders.updateStatus(orderId, status)
