@@ -889,3 +889,67 @@ button.add-btn:active{background:var(--orange-dark);transform:scale(.95)}
   background-size:200% 100%;animation:shimmer 1.4s infinite;
   margin-bottom:10px;border:1px solid var(--border);
 }
+/* ============================================================
+   HOTFIX: Restore Checkout Spacing, Map Pin, and Dashboard Layout
+   ============================================================ */
+
+/* 1. Checkout Summary Rows (Fixes the mashed text) */
+.row-between {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 10px 0 !important;
+  border-bottom: 1px dashed var(--border);
+}
+.row-between:last-child { border-bottom: none; }
+.row-between .rt { font-weight: 700 !important; font-size: 14px; color: var(--text); }
+.row-between .rs { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+/* 2. Map Picker Location Row (Fixes the tiny Pin button) */
+.location-row {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  margin-bottom: 10px;
+}
+.location-row input { flex: 1 !important; margin-bottom: 0 !important; }
+.location-pin-btn {
+  flex: none !important;
+  padding: 0 16px !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: var(--teal) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 48px !important;
+  cursor: pointer;
+}
+.location-pin-btn.active { background: var(--teal) !important; color: #fff !important; border-color: var(--teal) !important; }
+
+/* 3. Checkout Layout Polish */
+.form-card { padding: 18px !important; margin-bottom: 16px !important; border-radius: 16px !important; }
+.form-card h3 { margin-bottom: 14px !important; font-size: 15px !important; }
+#checkoutStepper { margin-bottom: 16px !important; background: var(--card) !important; border-radius: 12px !important; padding: 14px 16px !important; }
+
+/* 4. Vendor Dashboard Grid (Fixes the raw text styling) */
+.vendor-stats-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; padding: 0 16px !important; margin-bottom: 16px !important; }
+.vendor-stat-card { background: #fff !important; border: 1px solid var(--border) !important; border-radius: 14px !important; padding: 16px !important; box-shadow: var(--shadow) !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }
+.vendor-stat-card .label { font-size: 11px !important; font-weight: 800 !important; color: var(--muted) !important; text-transform: uppercase !important; margin-bottom: 8px !important; }
+.vendor-stat-card .value { font-size: 22px !important; font-weight: 900 !important; color: var(--teal) !important; }
+
+.vendor-actions-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; padding: 0 16px !important; margin-bottom: 24px !important; }
+.vendor-action-btn { background: #fff !important; border: 1px solid var(--border) !important; border-radius: 14px !important; padding: 16px !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; box-shadow: var(--shadow) !important; text-align: left !important; }
+.vendor-action-btn .ico { width: 36px !important; height: 36px !important; border-radius: 10px !important; background: var(--teal-soft) !important; color: var(--teal) !important; display: grid !important; place-items: center !important; margin-bottom: 8px !important; }
+.vendor-action-btn .ttl { font-size: 14px !important; font-weight: 800 !important; color: var(--text) !important; }
+.vendor-action-btn .sub { font-size: 12px !important; color: var(--muted) !important; font-weight: 500 !important; margin-top: 2px !important; }
+
+/* 5. Vendor Dashboard Legacy Layout (Fixes the mashed list text) */
+.quick-item { display: flex !important; align-items: center !important; gap: 12px !important; padding: 15px 14px !important; background: #fff !important; border: 1px solid var(--border) !important; border-radius: 14px !important; margin-bottom: 10px !important; }
+.quick-item > div { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
+.quick-item .qi-ico { width: 40px !important; height: 40px !important; border-radius: 11px !important; background: var(--teal-soft) !important; color: var(--teal) !important; display: grid !important; place-items: center !important; flex: none !important; }
+.quick-item .sub { font-size: 12px !important; color: var(--muted) !important; margin-top: 2px !important; }
