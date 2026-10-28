@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F97316">
-<title> Munch Express | Online Food Ordering in Ogun State </title>
+<title>Munch Express | Online Food Ordering in Ogun State</title>
 <link rel="canonical" href="https://munchxpress.com.ng/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -17,34 +17,33 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- SEO Meta Tags -->
-    <meta name="description" content="Order food online from the best local restaurants in Ijebu Ode, Sagamu, and Ago Iwoye. Fast delivery, pay by transfer. Good food, delivered.">
-    <meta name="keywords" content="food delivery Ijebu Ode, order food online Nigeria, local restaurants, Sagamu food, Ago Iwoye food">
-    <link rel="canonical" href="https://munchxpress.com.ng/">
+<meta name="description" content="Order food online from the best local restaurants in Ijebu Ode, Sagamu, and Ago Iwoye. Fast delivery, pay by transfer. Good food, delivered.">
+<meta name="keywords" content="food delivery Ijebu Ode, order food online Nigeria, local restaurants, Sagamu food, Ago Iwoye food">
 
-    <!-- Social Media Previews (Open Graph) -->
-    <meta property="og:title" content="Munch Express — Good Food, Delivered">
-    <meta property="og:description" content="Order from local restaurants in Ijebu Ode. Fast delivery, pay by transfer.">
-    <meta property="og:image" content="https://munchxpress.com.ng/icon.svg">
-    <meta property="og:url" content="https://munchxpress.com.ng">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
+<!-- Social Media Previews (Open Graph) -->
+<meta property="og:title" content="Munch Express — Good Food, Delivered">
+<meta property="og:description" content="Order from local restaurants in Ijebu Ode. Fast delivery, pay by transfer.">
+<meta property="og:image" content="https://munchxpress.com.ng/icon.svg">
+<meta property="og:url" content="https://munchxpress.com.ng">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 
-    <!-- Structured Data for Google (Tells Google this is a business) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FoodEstablishment",
-      "name": "Munch Express",
-      "url": "https://munchxpress.com.ng",
-      "description": "Online food ordering platform connecting customers with local restaurants in Ijebu Ode, Sagamu, and Ago Iwoye.",
-      "areaServed": [
-        {"@type": "City", "name": "Ijebu Ode"},
-        {"@type": "City", "name": "Sagamu"},
-        {"@type": "City", "name": "Ago Iwoye"}
-      ],
-      "servesCuisine": ["Nigerian Food", "Fast Food", "Pastries", "Groceries"]
-    }
-    </script>
+<!-- Structured Data for Google (Tells Google this is a business) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FoodEstablishment",
+  "name": "Munch Express",
+  "url": "https://munchxpress.com.ng",
+  "description": "Online food ordering platform connecting customers with local restaurants in Ijebu Ode, Sagamu, and Ago Iwoye.",
+  "areaServed": [
+    {"@type": "City", "name": "Ijebu Ode"},
+    {"@type": "City", "name": "Sagamu"},
+    {"@type": "City", "name": "Ago Iwoye"}
+  ],
+  "servesCuisine": ["Nigerian Food", "Fast Food", "Pastries", "Groceries"]
+}
+</script>
 </head>
 <body>
 <div id="app">
@@ -79,7 +78,6 @@
 
   <main>
     <!-- ============ CITY PICKER ============ -->
-   <!-- ============ CITY PICKER ============ -->
     <section id="screen-city-picker" class="screen">
       <div style="padding:36px 20px 20px;text-align:center;">
         <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--orange-soft);display:grid;place-items:center;">
@@ -99,7 +97,7 @@
     </section>
     
     <!-- ============ CUSTOMER HOME ============ -->
-  <section id="screen-customer-app" class="screen active">
+    <section id="screen-customer-app" class="screen active">
       <div class="section" id="restaurant-section" style="padding-top:14px;">
        <div id="city-bar" style="padding:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div id="city-current" style="font-size:13px;font-weight:700;color:var(--muted);"></div>
@@ -119,6 +117,7 @@
     <section id="screen-restaurant-page" class="screen"></section>
     
     <section id="screen-track-order" class="screen"></section>
+    
     <!-- ============ VENDOR LOGIN ============ -->
     <section id="screen-vendor-login" class="screen">
       <div class="auth-wrap">
@@ -143,21 +142,22 @@
         </div>
       </div>
     </section>
+    
     <section id="screen-reset-password" class="screen">
-  <div class="auth-wrap">
-    <div class="auth-card">
-      <h2>Set New Password</h2>
-      <p class="sub">Enter a new password for your account.</p>
-      <form onsubmit="return handlePasswordReset(event)">
-        <div class="field">
-          <label for="reset-pass">New Password</label>
-          <input id="reset-pass" type="password" placeholder="Minimum 6 characters" required>
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <h2>Set New Password</h2>
+          <p class="sub">Enter a new password for your account.</p>
+          <form onsubmit="return handlePasswordReset(event)">
+            <div class="field">
+              <label for="reset-pass">New Password</label>
+              <input id="reset-pass" type="password" placeholder="Minimum 6 characters" required>
+            </div>
+            <button class="btn btn-orange btn-block" type="submit">Update Password</button>
+          </form>
         </div>
-        <button class="btn btn-orange btn-block" type="submit">Update Password</button>
-      </form>
-    </div>
-  </div>
-</section>
+      </div>
+    </section>
 
     <!-- ============ VENDOR REGISTER ============ -->
     <section id="screen-vendor-register" class="screen">
@@ -174,9 +174,9 @@
                 <option value="Sagamu">Sagamu</option>
                 <option value="Ago Iwoye">Ago Iwoye</option>
               </select></div>
-            <div class="field"><label for="vr-oname">Owner name</label>
-              <input id="vr-oname" placeholder="Your full name"></div>
-           <div class="field"><label for="vr-email">Email</label>
+            <div class="field MANAG"><label for="vr-oname">Owner name</ERlabel>
+              <input id="vr-oname" placeholder="Your = full name"></div>
+           <div class="========field"><label for="vr-email">Email</label===>
               <input id="vr-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
            <div class="field"><label for="vr-phone">Phone / WhatsApp number</label>
         <input id="vr-phone" type="tel" inputmode="tel" placeholder="080XXXXXXXX"></div>
@@ -197,7 +197,7 @@
     <!-- ============ VENDOR DASHBOARD ============ -->
     <section id="screen-vendor-dashboard" class="screen"></section>
 
-    <!-- ============ MENU MANAGER ============ -->
+    <!-- ============ MENU -->
     <section id="screen-menu-manager" class="screen"></section>
 
     <!-- ============ FOOD FORM ============ -->
@@ -211,8 +211,10 @@
 
     <!-- ============ WHATSAPP SETTINGS ============ -->
     <section id="screen-whatsapp-settings" class="screen"></section>
+    
     <!-- ============ VENDOR ORDERS ============ -->
     <section id="screen-vendor-orders" class="screen"></section>
+    
     <!-- ============ RIDER SIGNUP ============ -->
     <section id="screen-rider-signup" class="screen">
       <div class="screen-head">
@@ -290,6 +292,7 @@
         </div>
       </div>
     </section>
+    
     <!-- ============ ADMIN PANEL ============ -->
     <section id="screen-admin" class="screen"></section>
     <!-- ============ ADMIN RIDERS ============ -->
@@ -307,7 +310,8 @@
     </div>
     <div class="f-copy">© 2026 Munch Express.</div>
   </footer>
-<nav id="bottom-nav">
+  
+  <nav id="bottom-nav">
     <div class="nav-inner">
       <button class="nav-item active" id="nav-home" onclick="openHome()">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -323,8 +327,8 @@
         <span class="nav-badge" id="nav-cart-badge" style="display:none">0</span>
       </button>
       <button class="nav-item" id="nav-vendor" onclick="openVendorAccess()">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1-6h16l1 6"/><path d="M3 9v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path ** d="M3 9h18"/><path d="Mupdate9 22V12h6v**10"/></svg>
-        <span> theVendor</span>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1-6h16l1 6"/><path d="M3 9v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M3 9h18"/><path d="M9 22V12h6v10"/></svg>
+        <span>Vendor</span>
       </button>
     </div>
   </nav>
@@ -332,11 +336,11 @@
 </div>
 
 <!-- Floating Support Button -->
-  <a href="https://wa.me/2349037126496?text=Hello%20Munch%20Express%20Support%2C%20I%20need%20help%20with..." target="_blank" rel="noopener" id="floating-support-btn" style="display: none; position: fixed; bottom: 96px; right: 16px; width: 54px; height: 54px; background: #25D366; color: #fff; border-radius: 50%; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4); z-index: 90; align-items: center; justify-content: center; text-decoration: none; transition: transform 0.2s ease;">
+<a href="https://wa.me/2349037126496?text=Hello%20Munch%20Express%20Support%2C%20I%20need%20help%20with..." target="_blank" rel="noopener" id="floating-support-btn" style="display: none; position: fixed; bottom: 96px; right: 16px; width: 54px; height: 54px; background: #25D366; color: #fff; border-radius: 50%; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4); z-index: 90; align-items: center; justify-content: center; text-decoration: none; transition: transform 0.2s ease;">
     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
     </svg>
-  </a>
+</a>
 
 <!-- ============ CART OVERLAY ============ -->
 <div id="cart-overlay" class="overlay" onclick="overlayBackdropClick(event,'cart-overlay')">
@@ -351,21 +355,6 @@
 </div>
 
 <!-- ============ CHECKOUT OVERLAY ============ -->
-<div class="screen" id="checkout-screen">
-<nav id="checkoutStepper" aria-label="Checkout progress">
-  <div class="stepper__item is-active" data-step-num="1">
-    <span class="stepper__dot" aria-hidden="true">1</span>
-    <span class="stepper__label">Details</span>
-  </div>
-  <div class="stepper__item" data-step-num="2">
-    <span class="stepper__dot" aria-hidden="true">2</span>
-    <span class="stepper__label">Payment</span>
-  </div>
-  <div class="stepper__item" data-step-num="3">
-    <span class="stepper__dot" aria-hidden="true">3</span>
-    <span class="stepper__label">Receipt</span>
-  </div>
-</nav>
 <div id="checkout-overlay" class="overlay" onclick="overlayBackdropClick(event,'checkout-overlay')">
   <div class="panel">
     <div class="grab"></div>
@@ -373,6 +362,23 @@
       <h2>Checkout</h2>
       <button class="panel-close" onclick="closeCheckout()" aria-label="Close checkout">✕</button>
     </div>
+    
+    <!-- Stepper is now safely INSIDE the checkout panel -->
+    <nav id="checkoutStepper" aria-label="Checkout progress">
+      <div class="stepper__item is-active" data-step-num="1">
+        <span class="stepper__dot" aria-hidden="true">1</span>
+        <span class="stepper__label">Details</span>
+      </div>
+      <div class="stepper__item" data-step-num="2">
+        <span class="stepper__dot" aria-hidden="true">2</span>
+        <span class="stepper__label">Payment</span>
+      </div>
+      <div class="stepper__item" data-step-num="3">
+        <span class="stepper__dot" aria-hidden="true">3</span>
+        <span class="stepper__label">Receipt</span>
+      </div>
+    </nav>
+
     <div id="checkout-body"></div>
   </div>
 </div>
@@ -407,6 +413,7 @@
     </div>
   </div>
 </div>
+
 <div id="map-overlay" class="overlay" style="z-index:120;">
   <div class="panel">
     <div class="panel-head" style="padding-bottom:10px;">
@@ -429,6 +436,7 @@
 
 <!-- ============ TOAST ============ -->
 <div id="toast" role="status"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 <script src="supabase-service.js"></script>
