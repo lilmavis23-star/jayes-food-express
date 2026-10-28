@@ -47,14 +47,44 @@ function renderOrdersList(el) {
 function renderOrdersListBody() {
   var body = document.getElementById('orders-list-body');
   if (!body) return;
+
   if (!cachedOrders.length) {
-    body.innerHTML = '<p style="text-align:center;padding:40px 0;color:var(--muted);">No orders yet.</p>';
+    body.innerHTML = '<div class="empty-state" style="padding:40px 20px; background:#fff; border:1px dashed var(--border); border-radius:16px;"><div class="big">📋</div><p>No orders yet.</p><p class="mt8" style="font-size:.82rem;color:var(--muted);">When customers order, they will appear here.</p></div>';
     return;
   }
+
   var html = '';
-  for (var i = 0; i < cachedOrders.length; i++) {
-    html += buildOrderRow(cachedOrders[i]);
-  }
+  cachedOrders.forEach(function (o) {
+    var items = Array.isArray(o.items) ? o.items : [];
+    var itemCount = 0;
+    for (var i = 0; i < items.length; i++) itemCount += Number(items[i].qty) || 0;
+    
+    var date = new Date(o.created_at);
+    var timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    var statusClass = o.status || 'awaiting';
+    var badgeText = statusClass === 'awaiting' ? 'Awaiting Payment' : 
+                   (statusClass === 'accepted' ? 'Accepted' : 
+                   (statusClass === 'ready' ? 'Ready' : 'Delivered'));
+
+    html += '<div class="vendor-order-card" onclick="openOrderDetail(\'' + esc(o.id) + '\')">' +
+      '<div class="vendor-order-top">' +
+        '<span class="vendor-order-code">' + esc(o.order_code || '----') + '</span>' +
+        '<span class="vendor-order-time">' + timeStr + '</span>' +
+      '</div>' +
+      '<div style="margin-bottom:6px;">' +
+        '<span class="vendor-order-name">' + esc(o.customer_name || 'Customer') + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px; color:var(--muted);">' +
+        itemCount + ' item' + (itemCount === 1 ? '' : 's') + ' · ' + esc(o.order_option || 'Delivery') +
+      '</div>' +
+      '<div class="vendor-order-bottom">' +
+        '<span class="vendor-order-total">' + money(o.grand_total) + '</span>' +
+        '<span class="order-status-badge ' + statusClass + '">' + badgeText + '</span>' +
+      '</div>' +
+    '</div>';
+  });
+  
   body.innerHTML = html;
 }
 
