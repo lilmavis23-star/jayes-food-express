@@ -1007,3 +1007,98 @@ body {
   align-items: flex-end;
   flex: none;
 }
+/* ============ Premium Menu Item ============ */
+.menu-item {
+  display: flex !important;
+  gap: 14px !important;
+  padding: 12px !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03) !important;
+  align-items: flex-start !important;
+}
+
+/* Force food images to be square */
+.menu-item .rest-thumb, 
+.menu-item .emoji-thumb {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 12px !important;
+  flex: none !important;
+}
+
+.menu-item .rest-thumb img,
+.menu-item .emoji-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Clean up the text */
+.menu-item .mi-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.menu-item .mi-info h4 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  margin: 0;
+}
+
+/* Truncate description to 2 lines */
+.menu-item .mi-info .desc {
+  font-size: 12px !important;
+  color: var(--muted) !important;
+  line-height: 1.4 !important;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.menu-item .mi-info .price {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--orange) !important;
+  margin-top: 2px;
+}
+
+/* Align the Add button */
+.menu-item .mi-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 72px; /* Match image height */
+}
+.menu-group {
+  animation: fadeInMenu 0.25s ease-in-out;
+}
+@keyframes fadeInMenu {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.add-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important; /* Make it round */
+  background: var(--orange-btn) !important;
+  color: #fff !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  border: none !important;
+  box-shadow: 0 4px 10px rgba(217, 97, 36, 0.3) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding-bottom: 2px; /* Optically center the + sign */
+}
+.add-btn:active {
+  transform: scale(0.9) !important;
+}
