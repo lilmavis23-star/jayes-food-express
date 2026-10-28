@@ -72,8 +72,13 @@ function renderRestaurantPage() {
         control = '<button class="add-btn" onclick="addToCart(\'' + esc(p.id) + '\')">+</button>';
       }
       var blob = ((p.name || '') + ' ' + (p.description || '') + ' ' + (p.category || '')).toLowerCase();
+      
+      // Prepare safe image string and clickable wrapper for lightbox
+      var safeImg = p.image ? String(p.image).replace(/'/g, "\\'").replace(/"/g, '&quot;') : '';
+      var imageClickable = '<div style="cursor:zoom-in; flex:none;" onclick="openImageLightbox(\'' + safeImg + '\')">' + imageHTML(p.image, 'rest-thumb') + '</div>';
+
       return '<div class="menu-item' + (p.available === false ? ' unavailable' : '') + '" data-product-id="' + esc(p.id) + '" data-search="' + esc(blob) + '">' +
-        imageHTML(p.image, 'rest-thumb') +
+        imageClickable +
         '<div class="mi-info"><h4>' + esc(p.name) + '</h4>' +
           (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
           '<p class="price">' + money(p.price) + '</p></div>' +
@@ -285,4 +290,36 @@ function statusPill(open) {
   var iconOpen = '<svg class="pill-ico" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.18"/><path d="M4.75 8.25l2 2 4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
   var iconClosed = '<svg class="pill-ico" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.15"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
   return '<span class="pill ' + (open ? 'pill-open' : 'pill-closed') + '">' + (open ? iconOpen + ' Open' : iconClosed + ' Closed') + '</span>';
+}
+
+/* ============ Image Lightbox ============ */
+function openImageLightbox(src) {
+  if (!src) return;
+  
+  // Remove existing lightbox if present
+  var existing = document.getElementById('image-lightbox');
+  if (existing) existing.remove();
+
+  var el = document.createElement('div');
+  el.id = 'image-lightbox';
+  
+  // Check if it's a real URL or an emoji
+  var isUrl = src.indexOf('http') === 0 || src.indexOf('data:image') === 0;
+  var content = isUrl 
+    ? '<img src="' + src + '" alt="Food image">' 
+    : '<div style="font-size: 120px; line-height: 1;">' + src + '</div>';
+
+  el.innerHTML = 
+    '<button class="close-lb" onclick="this.parentElement.remove()">\u2715</button>' +
+    content;
+
+  // Close when clicking the dark background
+  el.onclick = function(e) {
+    if (e.target === el) el.remove();
+  };
+
+  document.body.appendChild(el);
+  
+  // Trigger the CSS animation
+  setTimeout(function() { el.classList.add('open'); }, 10);
 }
