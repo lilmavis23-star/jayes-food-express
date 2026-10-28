@@ -107,7 +107,11 @@ function showVendorDashboard() {
       '</button>' +
     '</div>' +
 
-    '<div class="pad" style="margin-top:4px;">' +
+   '<div class="pad" style="margin-top:4px;">' +
+      '<button class="btn btn-teal btn-block" onclick="openShareModal()" style="margin-bottom:10px;display:flex;justify-content:center;align-items:center;gap:8px;">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z"/></svg>' +
+        'Share / QR Code' +
+      '</button>' +
       '<button class="btn btn-outline btn-block" onclick="openOpeningHours()" style="margin-bottom:10px;display:flex;justify-content:center;align-items:center;">' + 
         iconClock + ' Opening Hours' + 
       '</button>' +
