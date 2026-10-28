@@ -1229,3 +1229,77 @@ h3[style*="Quick Actions"],
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* ============================================================
+   HOTFIX: Vendor Order List Cards & Details
+   ============================================================ */
+
+/* The main card */
+.vendor-order-card {
+  background: #fff !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  margin-bottom: 12px !important;
+  box-shadow: var(--shadow) !important;
+  cursor: pointer !important;
+  transition: transform 0.1s !important;
+}
+.vendor-order-card:active {
+  transform: scale(0.98) !important;
+}
+
+/* Top row: Code on left, Time on right */
+.vendor-order-top {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  margin-bottom: 8px !important;
+}
+.vendor-order-code {
+  font-family: monospace !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--teal) !important;
+}
+.vendor-order-time {
+  font-size: 12px !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+}
+.vendor-order-name {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  display: block !important;
+  margin-bottom: 8px !important;
+}
+
+/* Bottom row: Total on left, Badge on right */
+.vendor-order-bottom {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  border-top: 1px dashed var(--border) !important;
+  padding-top: 12px !important;
+  margin-top: 12px !important;
+}
+.vendor-order-total {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: var(--orange) !important;
+}
+
+/* Status Badges */
+.order-status-badge {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+.order-status-badge.awaiting { background: #F7EEDE !important; color: #B8843F !important; }
+.order-status-badge.accepted { background: #E5F0ED !important; color: #2F6B62 !important; }
+.order-status-badge.ready { background: #E5F3EB !important; color: #3E8B5F !important; }
+.order-status-badge.delivered { background: #EFEDEA !important; color: #6E747A !important; }
