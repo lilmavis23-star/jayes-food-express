@@ -1,6 +1,12 @@
 'use strict';
 /* Munch Express — vendor order detail view. */
 
+function openOrderDetail(orderId) {
+  currentOrderId = orderId;
+  renderVendorOrdersScreen();
+  showScreen('vendor-orders');
+}
+
 function renderOrderDetail(el, orderId) {
   el.innerHTML =
     '<div class="dash-head">' +
