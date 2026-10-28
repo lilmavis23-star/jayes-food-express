@@ -34,7 +34,9 @@ function showVendorDashboard() {
       '<div class="vendor-stat-card"><div class="label">Status</div><div class="value" style="display:flex;align-items:center;gap:6px;font-size:18px;">' + statusIconLarge(open) + ' ' + (open ? 'Open' : 'Closed') + '</div></div>' +
       '<div class="vendor-stat-card"><div class="label">Food Items</div><div class="value">' + avail + ' <span style="font-size:12px;color:var(--muted);font-weight:600;">/ ' + count + '</span></div></div>' +
     '</div>' +
-    '<div class="section-head" style="padding-top:6px;"><h2 style="font-size:15px;">Quick Actions</h2></div>' +
+    '<div style="padding: 0 16px; margin-bottom: 12px;">
+    <h3 style="font-size: 16px; font-weight: 800; color: var(--text); margin: 0;">Quick Actions</h3>
+  </div>' +
     '<div class="vendor-actions-grid">' +
       '<button class="vendor-action-btn" onclick="openMenuManager()"><span class="ico">' + iconMenu + '</span><span class="ttl">Manage Menu</span><span class="sub">Add, edit, hide food</span></button>' +
       '<button class="vendor-action-btn" onclick="openVendorOrders()"><span class="ico">' + iconOrders + '</span><span class="ttl">Orders</span><span class="sub">View and accept orders</span></button>' +
