@@ -953,3 +953,60 @@ button.add-btn:active{background:var(--orange-dark);transform:scale(.95)}
 .quick-item > div { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
 .quick-item .qi-ico { width: 40px !important; height: 40px !important; border-radius: 11px !important; background: var(--teal-soft) !important; color: var(--teal) !important; display: grid !important; place-items: center !important; flex: none !important; }
 .quick-item .sub { font-size: 12px !important; color: var(--muted) !important; margin-top: 2px !important; }
+
+/* ============================================================
+   HOTFIX: Restore Centered Footer Layout
+   ============================================================ */
+footer {
+  text-align: center !important;
+  padding: 30px 16px calc(24px + env(safe-area-inset-bottom)) !important;
+  background: #fff !important;
+  border-top: 1px solid var(--border) !important;
+  margin-top: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+footer .f-brand {
+  font-weight: 800 !important;
+  color: var(--teal) !important;
+  margin-bottom: 8px !important;
+  font-size: 16px !important;
+}
+
+/* Centers the "Great food. Near you" text */
+footer > div:not(.f-links):not(.f-brand):not(.f-copy) {
+  font-size: 14px !important;
+  color: var(--text) !important;
+  margin-bottom: 16px !important;
+}
+
+/* Restores the row of links */
+footer .f-links {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 20px !important;
+  margin: 0 0 16px 0 !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+}
+
+footer .f-links button {
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+}
+
+footer .f-links button:active {
+  color: var(--teal) !important;
+}
+
+footer .f-copy {
+  font-size: 12px !important;
+  color: var(--muted-2) !important;
+}
