@@ -2,12 +2,33 @@
 /* Munch Express — startup. */
 
 async function init() {
-  /* 1. Initial render */
+  
+  /* 1. CHECK DEEP LINKS FIRST (Before rendering anything else) */
+  if (window.location.search.includes('rider')) {
+    if (typeof openRiderAccess === 'function') {
+      openRiderAccess();
+    } else {
+      // Fallback if rider script didn't load
+      var loginScreen = document.getElementById('screen-rider-login');
+      if (loginScreen) {
+        var allScreens = document.querySelectorAll('.screen');
+        for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
+        loginScreen.classList.add('active');
+      }
+    }
+    return; // Stop here! Don't load the customer app over the rider screen.
+  }
+
+  if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
+    return; /* Stop here if admin route was triggered */
+  }
+
+  /* 2. Initial render for normal customers */
   updateCartBadge();
   renderRestaurantList();
   showScreen('customer-app');
 
-  /* 2. Fetch data */
+  /* 3. Fetch data */
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
@@ -17,53 +38,21 @@ async function init() {
     toast('Could not load data.');
   }
 
-  /* 3. Re-render with data */
+  /* 4. Re-render with data */
   renderRestaurantList();
 
-  /* 4. Restore vendor session */
+  /* 5. Restore vendor session */
   try {
     await refreshVendorContext();
   } catch (err) {}
 
-  /* 5. Start realtime */
+  /* 6. Start realtime */
   try {
     SupaRealtime.start(function () {
       if (typeof scheduleRender === 'function') scheduleRender();
     });
   } catch (e) {}
-
-  /* 6. Deep links (?admin and ?rider) */
-  try {
-    if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
-      return; /* Stop here if admin route was triggered */
-    }
-  } catch (e) {
-    console.warn('[Munch] admin check skipped', e);
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-  
-  // 1. Check if it's the Rider Route
-  var isRiderRoute = window.location.search.includes('rider');
-
-  if (isRiderRoute) {
-    // Show Rider Login
-    if (typeof openRiderAccess === 'function') {
-      openRiderAccess();
-    } else {
-      var loginScreen = document.getElementById('screen-rider-login');
-      if (loginScreen) {
-        var allScreens = document.querySelectorAll('.screen');
-        for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
-        loginScreen.classList.add('active');
-      }
-    }
-  } else {
-    // 2. If NOT the rider route, run your normal app init logic here!
-    // (e.g., loadRestaurants(), showScreen('customer-app'), etc.)
-  }
-
-});
+}
 
 window.scheduleRender = function() {
   updateCartBadge();
@@ -82,6 +71,7 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
 /* ============ Footer Info ============ */
 function showInfo(topic) {
   var content = {
@@ -131,7 +121,7 @@ function showInfo(topic) {
       '<p><strong>Where we are</strong></p>' +
       '<p>We are starting in Ijebu Ode and growing one restaurant at a time. If you run a restaurant here and want to be listed, get in touch.</p>',
 
-  
+    'Founder': '<p>Coming soon.</p>'
   }[topic] || '<p>Coming soon.</p>';
   
   showModal({
