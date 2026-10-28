@@ -274,6 +274,29 @@
         <button class="btn btn-outline btn-block" style="margin-top:24px;" onclick="openHome()">Back to site</button>
       </div>
     </section>
+    
+    <!-- ============ RIDER LOGIN ============ -->
+    <section id="screen-rider-login" class="screen">
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <h2>Rider Login</h2>
+          <p class="sub">Log in to see available delivery jobs.</p>
+          <form onsubmit="return handleRiderLogin(event)">
+            <div class="field"><label for="rl-email">Email</label>
+              <input id="rl-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+            <div class="field"><label for="rl-pass">Password</label>
+              <input id="rl-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
+            <button class="btn btn-orange btn-block" type="submit">Login to Dashboard</button>
+          </form>
+          <p class="auth-switch" style="margin-top:16px;">
+            <button onclick="openHome()" style="color:var(--muted);font-weight:600;">← Back to site</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RIDER DASHBOARD ============ -->
+    <section id="screen-rider-dashboard" class="screen"></section>
 
     <!-- ============ ADMIN LOGIN ============ -->
     <section id="screen-admin-login" class="screen">
@@ -452,6 +475,7 @@
 <script src="vendor-settings.js"></script>
 <script src="app-admin.js"></script>
 <script src="app-rider.js"></script>
+<script src="app-rider-dashboard.js"></script>
 <script src="app-vendor-orders.js"></script>
 <script src="app-vendor-order-details.js"></script>
 <script src="app-init.js"></script>
