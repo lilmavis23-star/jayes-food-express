@@ -1102,3 +1102,37 @@ body {
 .add-btn:active {
   transform: scale(0.9) !important;
 }
+/* ============ Force Add Button to Match Brand ============ */
+button.add-btn {
+  background: var(--orange) !important; /* Force the brand orange */
+  background-color: var(--orange) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: 0 2px 8px rgba(217, 97, 36, 0.25) !important; /* Subtle orange shadow */
+  cursor: pointer !important;
+}
+
+button.add-btn:active {
+  background: var(--orange-dark) !important;
+  transform: scale(0.95) !important;
+}
+
+/* Ensure the stepper matches exactly */
+.stepper {
+  background: var(--orange) !important;
+  border-radius: 12px !important;
+  height: 40px !important;
+}
+.stepper .qty {
+  color: #fff !important;
+}
