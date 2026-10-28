@@ -1010,3 +1010,37 @@ footer .f-copy {
   font-size: 12px !important;
   color: var(--muted-2) !important;
 }
+/* ============================================================
+   HOTFIX: Align Vendor Dashboard Headers
+   ============================================================ */
+
+/* Align the Restaurant Name and Greeting */
+.dash-head {
+  padding: 20px 16px 12px 16px !important;
+}
+.dash-head h2 {
+  margin: 0 0 4px 0 !important;
+  padding: 0 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: var(--teal) !important;
+}
+.dash-head p {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  color: var(--muted) !important;
+}
+
+/* Align the Quick Actions title (finds any h3 directly before the grid) */
+.vendor-actions-grid {
+  margin-top: 8px !important; /* Adds breathing room below the title */
+}
+h3[style*="Quick Actions"], 
+.vendor-actions-title {
+  padding: 0 16px !important;
+  margin: 0 0 12px 0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: var(--text) !important;
+}
