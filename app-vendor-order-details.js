@@ -96,17 +96,41 @@ function renderOrderDetailBody(o) {
     (isDel ? '<div class="row-between"><span class="rs">Location</span><span class="rt" style="text-align:right;max-width:60%;">' + esc(o.delivery_location || '-') + '</span></div>' : '') +
   '</div>';
 
-  /* --- 3. Items --- */
+  /* --- 3. Receipt --- */
+  html += '<div class="form-card">' +
+    '<h3>Payment Receipt</h3>';
+  if (o.receipt_url) {
+    html += '<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tap the image to view full size. Confirm the amount matches before accepting.</p>';
+    html += '<div id="receipt-slot-' + esc(o.id) + '" style="border:1px solid var(--border);border-radius:12px;overflow:hidden;height:200px;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:zoom-in;">' +
+      '<p style="font-size:12px;color:var(--muted);">Loading receipt...</p></div>';
+  } else {
+    html += '<p style="font-size:13px;color:var(--muted);background:var(--red-bg);padding:10px;border-radius:8px;">No receipt uploaded. Contact customer before proceeding.</p>';
+  }
+  html += '</div>';
+
+  /* --- 4. Items --- */
   html += '<div class="form-card"><h3>Order Items</h3>';
   items.forEach(function (i) {
     html += '<div class="row-between"><span class="rt">' + esc(i.name || 'Item') + ' × ' + (i.qty || 1) + '</span>' +
       '<span class="rt">' + money(i.line || 0) + '</span></div>';
   });
+  
+  var dFee = Number(o.delivery_fee) || 0;
+  var fTot = Number(o.food_total) || 0;
+  var gTot = Number(o.grand_total) || 0;
+  var pack = gTot - fTot - dFee;
+
+  html += '<div class="row-between mt8"><span class="rs">Food Total</span><span class="rt">' + money(fTot) + '</span></div>';
+  html += '<div class="row-between"><span class="rs">Delivery</span><span class="rt">' + money(dFee) + '</span></div>';
+  if (pack > 0) html += '<div class="row-between"><span class="rs">Disposable Pack</span><span class="rt">' + money(pack) + '</span></div>';
+  html += '<div class="row-between" style="border-top:1px dashed var(--border);padding-top:12px;margin-top:8px;">' +
+    '<span class="rt" style="font-weight:900;font-size:16px;">Total</span>' +
+    '<span class="rt" style="color:var(--teal);font-weight:900;font-size:18px;">' + money(gTot) + '</span></div>';
   html += '</div>';
 
   body.innerHTML = html;
 
-  /* --- 4. Sticky Footer Actions (Logic flow) --- */
+  /* --- 5. Sticky Footer Actions (Logic flow) --- */
   var actionHTML = '';
   
   if (status === 'awaiting') {
@@ -143,6 +167,29 @@ function renderOrderDetailBody(o) {
 
   footer.innerHTML = actionHTML;
   footer.style.display = actionHTML ? 'block' : 'none';
+
+  /* --- 6. Load Receipt Image --- */
+  if (o.receipt_url) {
+    SupaImages.getReceiptUrl(o.receipt_url).then(function (url) {
+      var slot = document.getElementById('receipt-slot-' + o.id);
+      if (!slot) return;
+      if (!url) {
+        slot.innerHTML = '<p style="font-size:13px;color:var(--red);">Could not load receipt.</p>';
+        slot.style.cursor = 'default';
+        return;
+      }
+      
+      // Make the receipt clickable to open the full-screen lightbox
+      slot.onclick = function() { 
+        if (typeof openImageLightbox === 'function') {
+          openImageLightbox(url); 
+        } else {
+          window.open(url, '_blank');
+        }
+      };
+      slot.innerHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:contain;" alt="Receipt">';
+    });
+  }
 }
 
 function backToOrdersList() {
