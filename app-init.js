@@ -42,9 +42,21 @@ async function init() {
   }
 
   try {
-    if (typeof checkRiderDeepLink === 'function' && checkRiderDeepLink()) {
-      return; /* Stop here if rider route was triggered */
+    // Inside your routing logic in app-init.js:
+if (window.location.search.includes('rider')) {
+  if (typeof openRiderAccess === 'function') {
+    openRiderAccess();
+  } else {
+    // Failsafe if the JS file isn't loaded
+    var loginScreen = document.getElementById('screen-rider-login');
+    if (loginScreen) {
+      showScreen('rider-login');
+    } else {
+      console.error("Rider login HTML is missing from index.html!");
     }
+  }
+  return;
+}
   } catch (e) {
     console.warn('[Munch] rider check skipped', e);
   }
