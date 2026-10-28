@@ -1,5 +1,5 @@
 'use strict';
-/* Munch Express — vendor settings, hours, whatsapp, share. */
+/* Munch Express — vendor settings, hours, whatsapp, share, map. */
 
 function openRestaurantSettings() {
   var ctx = requireVendorScreen();
@@ -14,8 +14,10 @@ function openRestaurantSettings() {
     '</div>' +
     '<div style="padding:0 16px">' +
       '<input type="hidden" id="rs-image" value="' + esc(r.image) + '">' +
+      '<input type="hidden" id="rs-lat" value="' + (r.lat != null ? r.lat : '') + '">' +
+      '<input type="hidden" id="rs-lng" value="' + (r.lng != null ? r.lng : '') + '">' +
       '<div class="form-card">' +
-        '<div class="form-preview" id="rs-preview">' + imageHTML(r.image, 'rest-thumb') + '</div>' +
+        '<div class="'form-preview" id="rs-preview">' + imageHTML(r.image, 'rest-thumb') + '</div>' +
         '<div class="upload-row">' +
           '<input id="rs-file" type="file" accept="image/*" onchange="handleImageUpload(this,\'rs-image\',\'rs-preview\',\'restaurant\')">' +
           '<input id="rs-emoji" type="text" placeholder="Or type an emoji (e.g. 🍲) — optional" value="' + (isImageSrc(r.image) ? '' : esc(r.image)) + '" oninput="setSettingsImageEmoji(this.value)">' +
@@ -35,7 +37,40 @@ function openRestaurantSettings() {
           '<input id="rs-time" value="' + esc(r.deliveryTime) + '"></div>' +
         '<div class="field"><label for="rs-desc">Description</label>' +
           '<textarea id="rs-desc" rows="2">' + esc(r.description) + '</textarea></div>' +
-        '<div class="row-between">' +
+
+        '<div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px;">' +
+          '<p style="font-size:13px;font-weight:800;color:var(--teal);margin-bottom:4px;">Bank Details</p>' +
+          '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Customers will see these at checkout to pay you directly.</p>' +
+          '<div class="field"><label for="rs-bank-name">Bank name</label>' +
+            '<input id="rs-bank-name" placeholder="e.g. GTBank" value="' + esc(r.bankName || '') + '"></div>' +
+          '<div class="field"><label for="rs-account-name">Account name</label>' +
+            '<input id="rs-account-name" placeholder="e.g. Paradise Kitchen" value="' + esc(r.accountName || '') + '"></div>' +
+          '<div class="field"><label for="rs-account-number">Account number</label>' +
+            '<input id="rs-account-number" inputmode="numeric" placeholder="0123456789" value="' + esc(r.accountNumber || '') + '"></div>' +
+        '</div>' +
+
+        '<div style="border-top:1px solid var(-- :border);padding-top:16px;margin-top ':16px;">' +
+          '<p style="font-size:13Closedpx;font-weight:800;color:var')(--teal);margin-bottom:4px;">Order Notifications</p +>' +
+          '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Get an instant alert on your phone when a new order arrives.</p>' +
+          '<div class="field"><label>Step 1: Install the free "ntfy" app</label>' +
+            '<p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Download "ntfy" from the App Store or Google Play Store.</p></div>' +
+          '<div class="field"><label>Step 2: Subscribe to your unique topic</label>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<input id="rs-ntfy-topic" readonly value="' + esc(r.ntfy_topic || 'Not set up yet') + '" style="flex:1;background:var(--bg);font-family:monospace;font-size:13px;">' +
+              '<button type="button" class="btn btn-teal" style="padding:10px 14px;flex:none;" onclick="copyNtfyTopic()">Copy</button>' +
+            '</div>' +
+            '<p class="hint">In the ntfy app, tap "+" and paste this topic name.</p>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px;">' +
+          '<p style="font-size:13px;font-weight:800;color:var(--teal);margin-bottom:4px;">Restaurant Location</p>' +
+          '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Pin your restaurant on the map so riders get directions from you to the customer.</p>' +
+          '<button type="button" class="btn btn-outline btn-block" onclick="pickRestaurantLocation()">Pin Restaurant Location</button>' +
+          '<div id="rs-pin-status" style="margin-top:8px;"></div>' +
+        '</div>' +
+
+        '<div class="row-between" style="margin-top:16px;">' +
           '<div><div class="rt">Restaurant active</div><div class="rs">Inactive restaurants never appear as open</div></div>' +
           '<label class="switch"><input id="rs-active" type="checkbox" ' + (r.active !== false ? 'checked' : '') + '><span class="slider"></span></label>' +
         '</div>' +
@@ -45,6 +80,8 @@ function openRestaurantSettings() {
         '<button class="btn btn-orange" onclick="saveRestaurantSettings()">Save Settings</button>' +
       '</div>' +
     '</div>';
+  
+  updateRestaurantPinStatus();
   showScreen('restaurant-settings');
 }
 
@@ -68,7 +105,11 @@ function saveRestaurantSettings() {
   var r = ctx.restaurant;
   var name = fieldVal('rs-name');
   if (!name) { markInvalid('rs-name', true); toast('Restaurant name is required.'); return; }
+  
   var imgEl = document.getElementById('rs-image');
+  var latEl = document.getElementById('rs-lat');
+  var lngEl = document.getElementById('rs-lng');
+
   var patch = {
     name: name,
     phone: fieldVal('rs-phone'),
@@ -78,8 +119,16 @@ function saveRestaurantSettings() {
     deliveryTime: fieldVal('rs-time') || '30–45 min',
     description: fieldVal('rs-desc'),
     image: imgEl ? imgEl.value.trim() : '',
-    active: (document.getElementById('rs-active') || {}).checked !== false
+    active: (document.getElementById('rs-active') || {}).checked !== false,
+    
+    bankName: fieldVal('rs-bank-name'),
+    accountName: fieldVal('rs-account-name'),
+    accountNumber: fieldVal('rs-account-number'),
+
+    lat: latEl && latEl.value ? Number(latEl.value) : null,
+    lng: lngEl && lngEl.value ? Number(lngEl.value) : null
   };
+  
   SupaData.updateRestaurant(r.id, patch)
     .then(function () { return refreshVendorContext(); })
     .then(function () {
@@ -90,6 +139,52 @@ function saveRestaurantSettings() {
       console.error('[Munch] Settings save failed:', err);
       toast(err.message || 'Could not save.');
     });
+}
+
+function pickRestaurantLocation() {
+  var latEl = document.getElementById('rs-lat');
+  var lngEl = document.getElementById('rs-lng');
+  var cur = null;
+  if (latEl && lngEl && latEl.value && lngEl.value) {
+    cur = { lat: Number(latEl.value), lng: Number(lngEl.value) };
+  }
+  openMapPicker(cur ? cur.lat : null, cur ? cur.lng : null).then(function (result) {
+    if (!result) return;
+    if (latEl) latEl.value = result.lat;
+    if (lngEl) lngEl.value = result.lng;
+    updateRestaurantPinStatus();
+  });
+}
+
+function updateRestaurantPinStatus() {
+  var el = document.getElementById('rs-pin-status');
+  var latEl = document.getElementById('rs-lat');
+  var lngEl = document.getElementById('rs-lng');
+  if (!el) return;
+  if (latEl && lngEl && latEl.value && lngEl.value) {
+    el.innerHTML = '<div class="location-status">' +
+      '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 8.25l2 2 4.5-4.5"/></svg>' +
+      'Location pinned</div>';
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function copyNtfyTopic() {
+  var input = document.getElementById('rs-ntfy-topic');
+  if (!input || !input.value || input.value === 'Not set up yet') {
+    toast('Topic not ready yet. Please save your settings first.');
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(function () {
+      toast('Topic copied. Paste it into the ntfy app.');
+    }).catch(function () {
+      toast('Copy failed. Long-press the topic to copy it manually.');
+    });
+  } else {
+    toast('Long-press the topic to copy it manually.');
+  }
 }
 
 function openOpeningHours() {
@@ -103,7 +198,7 @@ function openOpeningHours() {
     '<div class="dash-head">' +
       '<button class="back-btn" onclick="showVendorDashboard()">← Dashboard</button>' +
       '<h2>Opening Hours</h2>' +
-      '<p>Customers see your restaurant as <strong>' + (open ? 'Open' : 'Closed') + '</strong> right now.</p>' +
+      '<p>Customers see your restaurant as <strong>' + (open ? 'Open '</strong> right now.</p>' +
     '</div>' +
     '<div style="padding:0 16px">' +
       '<div class="form-card">' +
