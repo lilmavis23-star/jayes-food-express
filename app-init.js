@@ -41,26 +41,29 @@ async function init() {
     console.warn('[Munch] admin check skipped', e);
   }
 
-  try {
-    // Inside your routing logic in app-init.js:
-if (window.location.search.includes('rider')) {
-  if (typeof openRiderAccess === 'function') {
-    openRiderAccess();
-  } else {
-    // Failsafe if the JS file isn't loaded
-    var loginScreen = document.getElementById('screen-rider-login');
-    if (loginScreen) {
-      showScreen('rider-login');
+  document.addEventListener('DOMContentLoaded', function() {
+  
+  // 1. Check if it's the Rider Route
+  var isRiderRoute = window.location.search.includes('rider');
+
+  if (isRiderRoute) {
+    // Show Rider Login
+    if (typeof openRiderAccess === 'function') {
+      openRiderAccess();
     } else {
-      console.error("Rider login HTML is missing from index.html!");
+      var loginScreen = document.getElementById('screen-rider-login');
+      if (loginScreen) {
+        var allScreens = document.querySelectorAll('.screen');
+        for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
+        loginScreen.classList.add('active');
+      }
     }
+  } else {
+    // 2. If NOT the rider route, run your normal app init logic here!
+    // (e.g., loadRestaurants(), showScreen('customer-app'), etc.)
   }
-  return;
-}
-  } catch (e) {
-    console.warn('[Munch] rider check skipped', e);
-  }
-}
+
+});
 
 window.scheduleRender = function() {
   updateCartBadge();
