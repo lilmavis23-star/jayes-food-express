@@ -256,6 +256,10 @@
           <button type="submit" class="btn btn-orange btn-block" style="margin-top:14px;">Submit Application</button>
         </form>
       </div>
+      
+      <p class="auth-switch" style="margin-top:16px;">
+        Already registered? <button onclick="showScreen('rider-login')">Login here</button>
+      </p>
     </section>
 
     <!-- ============ RIDER PENDING ============ -->
@@ -288,7 +292,13 @@
               <input id="rl-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
             <button class="btn btn-orange btn-block" type="submit">Login to Dashboard</button>
           </form>
+          
+          <!-- ADD THIS: Link to Signup -->
           <p class="auth-switch" style="margin-top:16px;">
+            New rider? <button onclick="showScreen('rider-signup')">Create rider account</button>
+          </p>
+
+          <p class="auth-switch" style="margin-top:8px;">
             <button onclick="openHome()" style="color:var(--muted);font-weight:600;">← Back to site</button>
           </p>
         </div>
