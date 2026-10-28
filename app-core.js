@@ -325,4 +325,52 @@ function categoryIcon(name) {
   if (n.indexOf('extra') !== -1 || n.indexOf('add') !== -1) return s + '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>' + e;
   return s + '<path d="M4 3v7"/><path d="M7 3v7"/><path d="M5.5 10v11"/><circle cx="14" cy="12" r="5"/><path d="M21 3v18"/>' + e;
 }
+/* ============ Vendor Dashboard Missing Functions ============ */
+
+function statusIconLarge(open) {
+  return open
+    ? '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;display:block;"><circle cx="8" cy="8" r="8" fill="#3E8B5F"/><path d="M4.75 8.25l2 2 4.5-4.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+    : '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;display:block;"><circle cx="8" cy="8" r="8" fill="#B85A5A"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+}
+
+var STORE_CATEGORIES = [
+  'Nigerian Food',
+  'Fast Food',
+  'Pastries & Cakes',
+  'Drinks',
+  'Groceries & Foodstuffs',
+  'Other'
+];
+
+var FOOD_CATEGORIES = [
+  'Rice & Meals',
+  'Chicken',
+  'Beef',
+  'Turkey',
+  'Noodles',
+  'Pastries',
+  'Cakes',
+  'Snacks',
+  'Sides',
+  'Drinks',
+  'Groceries',
+  'Other'
+];
+
+function categorySelect(id, current, list, placeholder) {
+  var opts = '';
+  var found = false;
+  list.forEach(function (c) {
+    var sel = (c === current) ? ' selected' : '';
+    if (c === current) found = true;
+    opts += '<option value="' + esc(c) + '"' + sel + '>' + esc(c) + '</option>';
+  });
+  if (current && !found) {
+    opts = '<option value="' + esc(current) + '" selected>' + esc(current) + ' (current)</option>' + opts;
+  }
+  return '<select id="' + id + '">' +
+    '<option value="">' + esc(placeholder || '— Select —') + '</option>' +
+    opts +
+    '</select>';
+}
 
