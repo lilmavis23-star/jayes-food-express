@@ -1155,3 +1155,77 @@ h3[style*="Quick Actions"],
 .switch input:checked + .slider::before {
   transform: translateX(18px) !important; /* Slides the knob */
 }
+/* ============================================================
+   FEATURE: Bigger Menu Images & Full-Screen Lightbox
+   ============================================================ */
+
+/* 1. Make the food image bigger and bolder */
+.menu-item .rest-thumb, 
+.menu-item .emoji-thumb {
+  width: 96px !important;
+  height: 96px !important;
+  font-size: 40px !important;
+  border-radius: 14px !important;
+  cursor: zoom-in !important; /* Shows the user they can tap to zoom */
+}
+.menu-item .mi-info h4 {
+  font-size: 17px !important; /* Bigger title */
+  margin-bottom: 4px !important;
+}
+.menu-item .mi-info .desc {
+  font-size: 13px !important;
+}
+.menu-item .mi-info .price {
+  font-size: 16px !important; /* Bigger price */
+  margin-top: 6px !important;
+}
+/* Align the Add button to the taller image */
+.menu-item .mi-right {
+  height: 96px !important; 
+}
+
+/* 2. The Full-Screen Lightbox */
+#image-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 20, 25, 0.9);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#image-lightbox.open {
+  display: flex;
+  opacity: 1;
+}
+#image-lightbox img {
+  max-width: 90%;
+  max-height: 85%;
+  border-radius: 16px;
+  object-fit: contain;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  animation: scaleIn 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#image-lightbox .close-lb {
+  position: absolute;
+  top: max(24px, env(safe-area-inset-top));
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: none;
+}
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
