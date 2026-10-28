@@ -225,8 +225,11 @@ function submitCheckout() {
 function showOrderConfirmation(code, customerName, customerPhone, restaurantName, total) {
   var el = document.getElementById('checkout-body');
   if (!el) return;
+  if (typeof setCheckoutStep === 'function') setCheckoutStep(3); 
+
   el.innerHTML =
     '<div style="text-align:center;padding:20px 8px;">' +
+    
       '<div style="width:72px;height:72px;border-radius:50%;background:var(--green-bg);' +
         'display:grid;place-items:center;margin:0 auto 16px;">' +
         '<svg viewBox="0 0 16 16" style="width:38px;height:38px;">' +
