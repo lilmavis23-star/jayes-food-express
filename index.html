@@ -280,20 +280,23 @@
     </section>
     
     <!-- ============ RIDER LOGIN ============ -->
-    <section id="screen-rider-login" class="screen">
+    <section id="screen-rider-login" class="screen" style="background:var(--bg); min-height:100vh;">
       <div class="auth-wrap">
         <div class="auth-card">
           <h2>Rider Login</h2>
           <p class="sub">Log in to see available delivery jobs.</p>
           <form onsubmit="return handleRiderLogin(event)">
-            <div class="field"><label for="rl-email">Email</label>
-              <input id="rl-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
-            <div class="field"><label for="rl-pass">Password</label>
-              <input id="rl-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
+            <div class="field">
+              <label for="rl-email">Email</label>
+              <input id="rl-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="rl-pass">Password</label>
+              <input id="rl-pass" type="password" autocomplete="current-password" placeholder="Your password" required>
+            </div>
             <button class="btn btn-orange btn-block" type="submit">Login to Dashboard</button>
           </form>
           
-          <!-- ADD THIS: Link to Signup -->
           <p class="auth-switch" style="margin-top:16px;">
             New rider? <button onclick="showScreen('rider-signup')">Create rider account</button>
           </p>
