@@ -290,3 +290,49 @@ function updatePinStatus() {
     if (btn) btn.classList.remove('active');
   }
 }
+/* === Checkout Stepper (defensive) === */
+(function(){
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M20 6L9 17l-5-5"/></svg>';
+
+  window.setCheckoutStep = function(step){
+    var nav = document.getElementById('checkoutStepper');
+    if (!nav) return;                       // not on checkout screen
+    step = parseInt(step, 10);
+    if (!step || step < 1) step = 1;
+    if (step > 3) step = 3;
+
+    var items = nav.querySelectorAll('[data-step-num]');
+    for (var i = 0; i < items.length; i++){
+      var item = items[i];
+      var n = parseInt(item.getAttribute('data-step-num'), 10);
+      var dot = item.querySelector('.stepper__dot');
+      item.classList.remove('is-done', 'is-active');
+      if (n < step) item.classList.add('is-done');
+      if (n === step) item.classList.add('is-active');
+      if (dot){
+        if (n < step){
+          dot.innerHTML = CHECK_SVG;
+          dot.setAttribute('aria-hidden', 'true');
+        } else {
+          dot.textContent = String(n);
+        }
+      }
+      if (n === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    }
+
+    // keep the active step visible on small screens
+    var active = nav.querySelector('.is-active');
+    if (active && active.scrollIntoView){
+      try { active.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); }
+      catch(e){ /* older Safari ignores options */ }
+    }
+  };
+
+  // safety net: if the checkout screen is already visible on load
+  document.addEventListener('DOMContentLoaded', function(){
+    if (document.getElementById('checkoutStepper')) setCheckoutStep(1);
+  });
+})();
