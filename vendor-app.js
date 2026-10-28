@@ -1,17 +1,3 @@
-setTimeout(function() {
-  var missing = [];
-  if (typeof openShareModal === 'undefined') missing.push('Share');
-  if (typeof openOpeningHours === 'undefined') missing.push('Hours');
-  if (typeof openRestaurantSettings === 'undefined') missing.push('Settings');
-  if (typeof openWhatsAppSettings === 'undefined') missing.push('WhatsApp');
-  if (missing.length) {
-    var bar = document.createElement('div');
-    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:red;color:white;padding:14px;font:13px monospace;z-index:99999;text-align:center;';
-    bar.textContent = 'MISSING FROM vendor-settings.js: ' + missing.join(', ');
-    document.body.appendChild(bar);
-  }
-}, 2000);
-
 'use strict';
 /* Munch Express — vendor dashboard and menu manager. */
 
