@@ -1044,3 +1044,114 @@ h3[style*="Quick Actions"],
   font-weight: 800 !important;
   color: var(--text) !important;
 }
+/* ============================================================
+   HOTFIX: Compact Menu Manager (Vendor)
+   ============================================================ */
+
+/* 1. The Card Container (Flexbox row) */
+.mm-item-v2 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  background: #fff !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  padding: 12px !important;
+  margin-bottom: 10px !important;
+  box-shadow: var(--shadow) !important;
+}
+.mm-item-v2.hidden { opacity: 0.6 !important; background: #FAF8F5 !important; }
+
+/* 2. Force the Image to be a small square */
+.mm-item-v2 .mm-img {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 10px !important;
+  background: var(--orange-soft) !important;
+  flex: none !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 24px !important;
+  overflow: hidden !important;
+}
+.mm-item-v2 .mm-img img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* 3. The Text Info */
+.mm-item-v2 .mm-info {
+  flex: 1 !important;
+  min-width: 0 !important; /* Prevents long text from breaking the flex layout */
+}
+.mm-item-v2 .mm-name {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-bottom: 2px !important;
+}
+.mm-item-v2 .mm-price {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: var(--orange) !important;
+  margin-bottom: 2px !important;
+}
+.mm-item-v2 .mm-cat {
+  font-size: 11px !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+}
+
+/* 4. The Actions (Switch and Buttons) */
+.mm-item-v2 .mm-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 8px !important;
+  flex: none !important;
+}
+
+/* 5. Transform Checkbox into a Toggle Switch */
+.switch {
+  position: relative !important;
+  width: 42px !important;
+  height: 24px !important;
+  flex: none !important;
+  display: inline-block !important;
+}
+.switch input {
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+}
+.slider {
+  position: absolute !important;
+  inset: 0 !important;
+  background: #D1D5DB !important; /* Grey when off */
+  border-radius: 999px !important;
+  transition: background 200ms !important;
+  cursor: pointer !important;
+}
+.slider::before {
+  content: '' !important;
+  position: absolute !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  top: 3px !important;
+  left: 3px !important;
+  transition: transform 200ms !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
+}
+.switch input:checked + .slider {
+  background: var(--green) !important; /* Green when on */
+}
+.switch input:checked + .slider::before {
+  transform: translateX(18px) !important; /* Slides the knob */
+}
