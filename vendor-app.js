@@ -692,15 +692,17 @@ function updateRestaurantPinStatus() {
 }
 
 /* ============ Share / QR Code ============ */
-function openShareModal() {
+function open +ShareModal() {
   var ctx = requireVendorScreen();
   if (!ctx) return;
   var r = ctx.restaurant;
 
- var shareUrl = 'https://munchxpress.com.ng/?r=' + encodeURIComponent(r.slug || r.id);
+  // Use the clean slug from the database
+  var slug = r.slug || 'restaurant';
+  var shareUrl = 'https://munchxpress.com.ng/?r=' + encodeURIComponent(slug);
 
-  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=' +
-              encodeURIComponent(shareUrl);
+  // Generate QR code using a free API
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=' + encodeURIComponent(shareUrl);
 
   var body =
     '<p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">' +
@@ -708,18 +710,15 @@ function openShareModal() {
       'your menu opens directly.' +
     '</p>' +
     '<div style="text-align:center;padding:8px 0 14px;">' +
-      '<img src="' + qrUrl + '" alt="QR code" ' +
+      '<img src="' qrUrl + '" alt="QR code" ' +
         'style="width:220px;height:220px;background:#fff;padding:8px;' +
         'border-radius:12px;border:1px solid var(--border);display:inline-block;">' +
     '</div>' +
     '<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;' +
       'padding:10px 12px;font-size:.78rem;word-break:break-all;margin-bottom:14px;' +
-      'font-family:monospace;color:var(--text);">' +
+      'font-family:monospace;color:var(--text);text-align:center;">' +
       esc(shareUrl) +
-    '</div>' +
-    '<p style="font-size:.72rem;color:var(--muted);text-align:center;">' +
-      'Long-press the QR to save it to your photos. Long-press the link to copy.'
-    '</p>';
+    '</div>';
 
   showModal({
     title: 'Share ' + r.name,
