@@ -4,19 +4,23 @@
 var riderCurrentUser = null;
 var riderRealtimeChannel = null;
 
-async function openRiderAccess() {
-  // Check if rider is already logged in via Supabase
-  var { data: { session } } = await supabaseClient.auth.getSession();
+function openRiderAccess() {
+  // 1. Instantly show the login screen (prevent blank screen)
+  showScreen('rider-login');
   
-  if (session && session.user) {
-    riderCurrentUser = session.user;
-    showScreen('rider-dashboard');
-    renderRiderDashboard();
-  } else {
-    showScreen('rider-login');
-  }
+  // 2. Check if a session exists in the background
+  supabaseClient.auth.getSession().then(function(res) {
+    var session = res.data.session;
+    if (session && session.user) {
+      // They are already logged in, take them to the dashboard
+      riderCurrentUser = session.user;
+      showScreen('rider-dashboard');
+      renderRiderDashboard();
+    }
+  }).catch(function(err) {
+    console.error("Auth check failed:", err);
+  });
 }
-
 async function handleRiderLogin(e) {
   e.preventDefault();
   var email = document.getElementById('rl-email').value;
