@@ -58,45 +58,65 @@ function showVendorDashboard() {
   var open = isRestaurantOpen(r);
   var count = getProductsFor(r.id).length;
   var avail = getProductsFor(r.id).filter(function (p) { return p.available !== false; }).length;
-  var pendingBanner = '';
-  if (r.approved !== true) {
-    pendingBanner =
-      '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:14px;padding:16px;margin:16px 16px 0;">' +
-        '<p style="font-size:13px;font-weight:800;color:#C66436;margin:0 0 4px;">Pending Review</p>' +
-        '<p style="font-size:12px;color:#8A4520;line-height:1.5;margin:0;">Your account is waiting for approval from Munch Express. You can set up your menu and settings, but customers won\'t see your restaurant until you\'re approved. This usually takes less than 24 hours.</p>' +
-      '</div>';
-  }
+  
+  var isPending = r.approved !== true;
+  var pendingBanner = isPending 
+    ? '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:12px;padding:12px;margin:16px 16px 0;"><p style="font-size:12px;font-weight:800;color:#C66436;margin:0 0 2px;">Pending Review</p><p style="font-size:11px;color:#8A4520;margin:0;">Customers cannot see your restaurant until approved.</p></div>' 
+    : '';
+
+  var iconMenu = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>';
+  var iconOrders = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>';
+  var iconSettings = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  var iconWhatsApp = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var iconClock = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
   el.innerHTML =
     pendingBanner +
     '<div class="dash-head">' +
       '<button class="back-btn" onclick="openHome()">← Customer site</button>' +
       '<h2>' + esc(r.name) + '</h2>' +
-      '<p>Welcome back, ' + esc(ctx.user.email || '') + ' 👋</p>' +
+      '<p>Welcome back, ' + esc(ctx.user.email || '') + '</p>' +
     '</div>' +
-    '<div class="stat-row">' +
-    '<div class="stat"><div class="num"><span class="stat-ico">' + statusIconLarge(open) + '</span></div><div class="lbl">' + (open ? 'OPEN' : 'CLOSED') + '</div></div>' +
-      '<div class="stat"><div class="num">' + count + '</div><div class="lbl">FOODS</div></div>' +
-      '<div class="stat"><div class="num">' + avail + '</div><div class="lbl">AVAILABLE</div></div>' +
+    
+    '<div class="vendor-stats-grid">' +
+      '<div class="vendor-stat-card">' +
+        '<div class="label">Status</div>' +
+        '<div class="value" style="display:flex;align-items:center;gap:6px;font-size:18px;">' + 
+          statusIconLarge(open) + ' ' + (open ? 'Open' : 'Closed') + 
+        '</div>' +
+      '</div>' +
+      '<div class="vendor-stat-card">' +
+        '<div class="label">Food Items</div>' +
+        '<div class="value">' + avail + ' <span style="font-size:12px;color:var(--muted);font-weight:600;">/ ' + count + '</span></div>' +
+      '</div>' +
     '</div>' +
-    '<div id="orders-stats" class="stat-row">' +
-      '<div class="stat"><div class="num">…</div><div class="lbl">TODAY</div></div>' +
-      '<div class="stat"><div class="num">…</div><div class="lbl">THIS WEEK</div></div>' +
-      '<div class="stat"><div class="num">…</div><div class="lbl">THIS MONTH</div></div>' +
+
+    '<div class="section-head" style="padding-top:6px;"><h2 style="font-size:15px;">Quick Actions</h2></div>' +
+    '<div class="vendor-actions-grid">' +
+      '<button class="vendor-action-btn" onclick="openMenuManager()">' +
+        '<span class="ico">' + iconMenu + '</span><span class="ttl">Manage Menu</span><span class="sub">Add, edit, hide food</span>' +
+      '</button>' +
+      '<button class="vendor-action-btn" onclick="openVendorOrders()">' +
+        '<span class="ico">' + iconOrders + '</span><span class="ttl">Orders</span><span class="sub">View and accept orders</span>' +
+      '</button>' +
+      '<button class="vendor-action-btn" onclick="openRestaurantSettings()">' +
+        '<span class="ico">' + iconSettings + '</span><span class="ttl">Settings</span><span class="sub">Bank, location, info</span>' +
+      '</button>' +
+      '<button class="vendor-action-btn" onclick="openWhatsAppSettings()">' +
+        '<span class="ico">' + iconWhatsApp + '</span><span class="ttl">WhatsApp</span><span class="sub">Order notifications</span>' +
+      '</button>' +
     '</div>' +
-    '<div id="recent-orders" style="padding:0 16px 6px;"></div>' +
-    '<div class="quick-list">' +
-  '<div class="quick-list">' +
-     '<button class="quick-item" onclick="openVendorOrders()"><span class="qi-ico">📋</span>Orders <span class="qi-arrow">›</span></button>' +
-      '<button class="quick-item" onclick="openMenuManager()"><span class="qi-ico">🍽️</span>Manage Menu <span class="qi-arrow">›</span></button>' +'<button class="quick-item" onclick="openRestaurantSettings()"><span class="qi-ico">⚙️</span>Restaurant Settings <span class="qi-arrow">›</span></button>' +
-      '<button class="quick-item" onclick="openOpeningHours()"><span class="qi-ico">🕒</span>Opening Hours <span class="qi-arrow">›</span></button>' +
-      '<button class="quick-item" onclick="openWhatsAppSettings()"><span class="qi-ico">💬</span>WhatsApp Settings <span class="qi-arrow">›</span></button>' +
-      '<button class="quick-item" onclick="openShareModal()"><span class="qi-ico">🔗</span>Share / QR Code <span class="qi-arrow">›</span></button>' +
-      '<button class="quick-item" onclick="logoutVendor()"><span class="qi-ico">🚪</span>Logout <span class="qi-arrow">›</span></button>' +
+
+    '<div class="pad" style="margin-top:4px;">' +
+      '<button class="btn btn-outline btn-block" onclick="openOpeningHours()" style="margin-bottom:10px;display:flex;justify-content:center;align-items:center;">' + 
+        iconClock + ' Opening Hours' + 
+      '</button>' +
+      '<button class="btn btn-ghost btn-block" onclick="logoutVendor()" style="color:var(--red);">Log Out</button>' +
     '</div>';
-    '</div>';
+  
   showScreen('vendor-dashboard');
   loadOrdersForDashboard(r.id);
+  if (typeof ensureOrdersRealtime === 'function') ensureOrdersRealtime();
 }
 
 function loadOrdersForDashboard(restaurantId) {
@@ -191,30 +211,33 @@ function renderMenuManager() {
   var r = vendorRestaurant();
   if (!r) { showScreen('vendor-login'); return; }
   var prods = getProductsFor(r.id);
+  
   el.innerHTML =
     '<div class="dash-head">' +
       '<button class="back-btn" onclick="showVendorDashboard()">← Dashboard</button>' +
       '<h2>Manage Menu</h2>' +
       '<p>' + esc(r.name) + ' · ' + prods.length + ' item' + (prods.length === 1 ? '' : 's') + '</p>' +
     '</div>' +
-    '<div style="padding:0 16px 14px"><button class="btn btn-orange btn-block" onclick="openFoodForm()">+ Add Food</button></div>' +
-    '<div style="padding:0 16px">' +
+    '<div style="padding:0 16px 14px;"><button class="btn btn-orange btn-block" onclick="openFoodForm()">+ Add Food</button></div>' +
+    '<div style="padding:0 16px 24px;">' +
       (prods.length ? prods.map(function (p) {
         var avail = p.available !== false;
-        return '<div class="mm-item">' +
-          imageHTML(p.image, 'rest-thumb') +
-          '<div class="mm-info"><h4>' + esc(p.name) + (avail ? '' : ' <span class="unavail-tag">Hidden</span>') + '</h4>' +
-            '<p class="meta">' + esc(p.category || 'Menu') + ' · ' + money(p.price) + '</p></div>' +
+        return '<div class="mm-item-v2' + (avail ? '' : ' hidden') + '">' +
+          '<div class="mm-img">' + imageHTML(p.image, '') + '</div>' +
+          '<div class="mm-info">' +
+            '<div class="mm-name">' + esc(p.name) + '</div>' +
+            '<div class="mm-price">' + money(p.price) + '</div>' +
+            '<div class="mm-cat">' + esc(p.category || 'Menu') + (avail ? '' : ' · Hidden') + '</div>' +
+          '</div>' +
           '<div class="mm-actions">' +
-            '<label class="switch" title="Show/hide"><input type="checkbox" ' + (avail ? 'checked' : '') +
-              ' onchange="toggleAvailable(\'' + esc(p.id) + '\')"><span class="slider"></span></label>' +
-            '<div style="display:flex;gap:5px">' +
-              '<button class="mini-btn teal" onclick="openFoodForm(\'' + esc(p.id) + '\')">Edit</button>' +
-              '<button class="mini-btn red" onclick="confirmDeleteFood(\'' + esc(p.id) + '\')">Delete</button>' +
+            '<label class="switch"><input type="checkbox" ' + (avail ? 'checked' : '') + ' onchange="toggleAvailable(\'' + esc(p.id) + '\')"><span class="slider"></span></label>' +
+            '<div style="display:flex; gap:6px;">' +
+              '<button class="mini-btn" onclick="openFoodForm(\'' + esc(p.id) + '\')">Edit</button>' +
+              '<button class="mini-btn" style="color:var(--red);" onclick="confirmDeleteFood(\'' + esc(p.id) + '\')">Delete</button>' +
             '</div>' +
           '</div>' +
         '</div>';
-      }).join('') : '<div class="empty-state"><div class="big">🍽️</div><p>No food yet — add your first item!</p></div>') +
+      }).join('') : '<div class="empty-state"><div class="big">🍽️</div><p>No food yet. Tap “+ Add Food” to start.</p></div>') +
     '</div>';
 }
 
