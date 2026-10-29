@@ -70,7 +70,11 @@ function renderAdminBody(orders, restaurants, products) {
     if (!stats[key]) stats[key] = { orders: 0, sales: 0, fees: 0 };
     stats[key].orders += 1;
     stats[key].sales += Number(o.grand_total) || 0;
-    stats[key].fees += Number(o.service_fee) || 0;
+    
+    // IMPORTANT: Only add the fee if it hasn't been paid yet!
+    if (!o.is_fee_paid) {
+      stats[key].fees += Number(o.service_fee) || 0;
+    }
   }
 
   var dishCount = {};
@@ -188,6 +192,11 @@ function buildAdminRestaurantCard(r, stat, dishCount) {
     card += '<span class="rt" style="font-weight:800;">Fees Owed</span>';
     card += '<span class="rt" style="color:var(--orange);font-weight:900;font-size:16px;">' + money(stat.fees) + '</span>';
     card += '</div>';
+    
+    // Add the Mark Paid button if they owe money
+    if (stat.fees > 0) {
+      card += '<button onclick="markFeesPaid(\'' + esc(r.id) + '\', \'' + esc(r.name) + '\')" style="width:100%; margin-top:12px; background:var(--teal-soft); color:var(--teal); border:none; padding:10px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit;">Mark Fees Paid</button>';
+    }
   } else {
     card += '<p style="font-size:12px;color:var(--muted);margin:0;">Just signed up \u00b7 ' + dishCount + ' dish' + (dishCount === 1 ? '' : 'es') + ' added</p>';
   }
@@ -485,6 +494,7 @@ function checkAdminDeepLink() {
     return false;
   }
 }
+
 async function markFeesPaid(restaurantId, restaurantName) {
   if (!confirm('Mark all outstanding fees for ' + restaurantName + ' as PAID? This will reset their fee balance to ₦0.')) return;
   
@@ -495,11 +505,7 @@ async function markFeesPaid(restaurantId, restaurantName) {
     if (error) throw error;
     
     toast('Fees marked as paid for ' + restaurantName);
-    
-    // Force a refresh of the admin panel data
-    if (typeof loadAdminData === 'function') loadAdminData();
-    else if (typeof renderAdminPanel === 'function') renderAdminPanel();
-    else window.location.reload();
+    renderAdminScreen(); // Refresh the admin view
     
   } catch (err) {
     console.error(err);
