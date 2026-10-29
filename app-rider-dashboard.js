@@ -5,30 +5,39 @@ var riderCurrentUser = null;
 var riderRealtimeChannel = null;
 
 function openRiderAccess() {
-  // 1. Check if the rider has an active session
-  var sb = window.supabaseClient || window.supabase || window.sb; 
-  
-  if (!sb || !sb.auth) {
-    console.warn("Supabase client not found. Cannot check session.");
+  // 1. Show login screen
+  if (typeof showScreen === 'function') {
+    showScreen('rider-login');
+  } else {
+    var allScreens = document.querySelectorAll('.screen');
+    for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
+    var loginScreen = document.getElementById('screen-rider-login');
+    if (loginScreen) loginScreen.classList.add('active');
+  }
+
+ 
+ // 2. Check if they are already logged in  // We use the 'sb' variable that you already use in app-rider.js
+  if (typeof sb === 'undefined' || !sb.auth) {
+    console.warn("Supabase client 'sb' is missing.");
     return;
   }
 
   sb.auth.getSession().then(function(res) {
     if (res.data && res.data.session) {
       riderCurrentUser = res.data.session.user;
-      
-      // Manually switch screens to dashboard
-      var allScreens = document.querySelectorAll('.screen');
-      for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
-      
-      var dash = document.getElementById('screen-rider-dashboard');
-      if (dash) {
-        dash.classList.add('active');
-        renderRiderDashboard();
+      if (typeof showScreen === 'function') {
+        showScreen('rider-dashboard');
+      } else {
+        var dash = document.getElementById('screen-rider-dashboard');
+        if (dash) {
+          document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+          dash.classList.add('active');
+        }
       }
+      renderRiderDashboard();
     }
   }).catch(function(err) {
-    console.log("No active session, keeping login screen.");
+    console.log("No active session.");
   });
 }
 
@@ -43,28 +52,23 @@ async function handleRiderLogin(e) {
   btn.disabled = true;
 
   try {
-    // 1. Find the Supabase client (checks all possible variable names)
-    var sb = window.supabaseClient || window.supabase || window.sb || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
-    
-    if (!sb) {
-      throw new Error("Could not find Supabase client. Check script tags.");
+    if (typeof sb === 'undefined') {
+      throw new Error("Database connection missing. Refresh the page.");
     }
 
-    // 2. Create a timeout promise (15 seconds) so it doesn't hang forever
+    // Add a 15-second timeout so it doesn't hang forever
     var timeoutPromise = new Promise(function(_, reject) {
-      setTimeout(function() { reject(new Error("Network timeout. Please check your internet.")); }, 15000);
+      setTimeout(function() { reject(new Error("Network timeout. Check your internet.")); }, 15000);
     });
 
-    // 3. Race the login request against the timeout
     var loginPromise = sb.auth.signInWithPassword({ email: email, password: pass });
-    
     var result = await Promise.race([loginPromise, timeoutPromise]);
 
     if (result.error) {
       throw result.error;
     }
 
-    // 4. Success!
+    // Success!
     riderCurrentUser = result.data.user;
     toast('Welcome back!');
     showScreen('rider-dashboard');
@@ -104,7 +108,7 @@ async function loadAvailableJobs() {
   var list = document.getElementById('rider-jobs-list');
   if (!list) return;
   
-  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (typeof sb === 'undefined') return;
 
   var { data: available, error: err1 } = await sb.from('orders').select('*').eq('status', 'searching_rider').order('created_at', { ascending: true });
   var { data: mine, error: err2 } = await sb.from('orders').select('*').eq('rider_id', riderCurrentUser.id).in('status', ['rider_assigned', 'picked_up']).order('created_at', { ascending: true });
@@ -149,7 +153,7 @@ async function loadAvailableJobs() {
 }
 
 async function acceptJob(orderId) {
-  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (typeof sb === 'undefined') return;
   var { data, error } = await sb.rpc('claim_order', { p_order_id: orderId, p_rider_id: riderCurrentUser.id });
 
   if (error || !data.success) {
@@ -162,7 +166,7 @@ async function acceptJob(orderId) {
 }
 
 async function markPickedUp(orderId) {
-  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (typeof sb === 'undefined') return;
   var { error } = await sb.from('orders').update({ status: 'picked_up' }).eq('id', orderId);
   if (error) { toast('Error updating order.'); return; }
   toast('Order picked up. Deliver it!');
@@ -170,7 +174,7 @@ async function markPickedUp(orderId) {
 }
 
 async function completeDelivery(orderId) {
-  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (typeof sb === 'undefined') return;
   var { error } = await sb.from('orders').update({ status: 'delivered' }).eq('id', orderId);
   if (error) { toast('Error completing order.'); return; }
   toast('Delivery completed! 🎉');
@@ -178,13 +182,13 @@ async function completeDelivery(orderId) {
 }
 
 function startRiderRealtime() {
-  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (typeof sb === 'undefined') return;
   if (riderRealtimeChannel) sb.removeChannel(riderRealtimeChannel);
   riderRealtimeChannel = sb.channel('rider_jobs').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function() { loadAvailableJobs(); }).subscribe();
 }
 
 function logoutRider() {
-  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (typeof sb === 'undefined') return;
   sb.auth.signOut().then(function() {
     riderCurrentUser = null;
     if (riderRealtimeChannel) sb.removeChannel(riderRealtimeChannel);
