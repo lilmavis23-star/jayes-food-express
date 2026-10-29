@@ -3,20 +3,27 @@
 
 async function init() {
   
-  /* 1. CHECK DEEP LINKS FIRST (Before rendering anything else) */
+  /* 1. CHECK DEEP LINKS FIRST */
   if (window.location.search.includes('rider')) {
+    // Force hide all screens manually (Bulletproof method)
+    var allScreens = document.querySelectorAll('.screen');
+    for (var i = 0; i < allScreens.length; i++) {
+      allScreens[i].classList.remove('active');
+    }
+    
+    // Force show the login screen manually
+    var loginScreen = document.getElementById('screen-rider-login');
+    if (loginScreen) {
+      loginScreen.classList.add('active');
+    } else {
+      alert("ERROR: The HTML for screen-rider-login is missing from index.html!");
+    }
+
+    // Check if they are already logged in (will auto-switch to dashboard if true)
     if (typeof openRiderAccess === 'function') {
       openRiderAccess();
-    } else {
-      // Fallback if rider script didn't load
-      var loginScreen = document.getElementById('screen-rider-login');
-      if (loginScreen) {
-        var allScreens = document.querySelectorAll('.screen');
-        for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
-        loginScreen.classList.add('active');
-      }
     }
-    return; // Stop here! Don't load the customer app over the rider screen.
+    return; // STOP HERE. Don't load the customer app.
   }
 
   if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
