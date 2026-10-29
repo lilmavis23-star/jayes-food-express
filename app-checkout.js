@@ -35,6 +35,35 @@ function setCheckoutOption(opt) {
   renderCheckout();
 }
 
+/* ==========================================
+   BULLETPROOF STEPPER LOGIC
+   ========================================== */
+function updateCheckoutStepper(step) {
+  var nav = document.getElementById('checkoutStepper');
+  if (!nav) return;
+  
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+  
+  var items = nav.querySelectorAll('[data-step-num]');
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var n = parseInt(item.getAttribute('data-step-num'), 10);
+    var dot = item.querySelector('.stepper__dot');
+    
+    item.classList.remove('is-done', 'is-active');
+    
+    if (n < step) {
+      item.classList.add('is-done');
+      if (dot) dot.innerHTML = CHECK_SVG;
+    } else if (n === step) {
+      item.classList.add('is-active');
+      if (dot) dot.textContent = String(n);
+    } else {
+      if (dot) dot.textContent = String(n);
+    }
+  }
+}
+
 function renderCheckout() {
   var el = document.getElementById('checkout-body');
   if (!el) return;
@@ -48,7 +77,7 @@ function renderCheckout() {
   var hasBank = r.bankName && r.accountNumber;
 
   // Update the Stepper UI
-  if (typeof setCheckoutStep === 'function') setCheckoutStep(checkoutStep);
+  updateCheckoutStepper(checkoutStep);
 
   // ==========================================
   // STEP 1: YOUR DETAILS
@@ -289,7 +318,9 @@ function submitCheckout() {
 
 function showOrderConfirmation(code, restaurantName, total) {
   checkoutStep = 4;
-  if (typeof setCheckoutStep === 'function') setCheckoutStep(3); // Move stepper to end
+  
+  // Updates the stepper to show ALL 3 dots as completed (Checkmarks)
+  updateCheckoutStepper(4); 
   
   var el = document.getElementById('checkout-body');
   el.innerHTML =
