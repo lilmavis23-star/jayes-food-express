@@ -5,22 +5,39 @@ var riderCurrentUser = null;
 var riderRealtimeChannel = null;
 
 function openRiderAccess() {
-  // 1. Instantly show the login screen (prevent blank screen)
-  showScreen('rider-login');
+  var loginScreen = document.getElementById('screen-rider-login');
   
-  // 2. Check if a session exists in the background
-  supabaseClient.auth.getSession().then(function(res) {
-    var session = res.data.session;
-    if (session && session.user) {
-      // They are already logged in, take them to the dashboard
-      riderCurrentUser = session.user;
-      showScreen('rider-dashboard');
-      renderRiderDashboard();
+  // 1. Instantly show the login screen by forcing the CSS classes
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].classList.remove('active');
+  }
+  if (loginScreen) loginScreen.classList.add('active');
+
+  // 2. Check if the rider has an active session
+  var sb = window.supabaseClient || window.supabase || window.sb; 
+  
+  if (!sb || !sb.auth) {
+    console.warn("Supabase client not found. Check script order.");
+    return;
+  }
+
+  sb.auth.getSession().then(function(res) {
+    if (res.data && res.data.session) {
+      riderCurrentUser = res.data.session.user;
+      // If logged in, go to Dashboard
+      var dash = document.getElementById('screen-rider-dashboard');
+      if (dash) {
+        loginScreen.classList.remove('active');
+        dash.classList.add('active');
+        renderRiderDashboard();
+      }
     }
   }).catch(function(err) {
-    console.error("Auth check failed:", err);
+    console.log("No active session, showing login.");
   });
 }
+
 async function handleRiderLogin(e) {
   e.preventDefault();
   var email = document.getElementById('rl-email').value;
@@ -29,8 +46,10 @@ async function handleRiderLogin(e) {
   
   btn.textContent = 'Logging in...';
   btn.disabled = true;
+  
+  var sb = window.supabaseClient || window.supabase || window.sb;
 
-  var { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: pass });
+  var { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
 
   if (error) {
     toast(error.message);
@@ -68,16 +87,18 @@ function renderRiderDashboard() {
 async function loadAvailableJobs() {
   var list = document.getElementById('rider-jobs-list');
   if (!list) return;
+  
+  var sb = window.supabaseClient || window.supabase || window.sb;
 
   // 1. Fetch orders looking for a rider
-  var { data: available, error: err1 } = await supabaseClient
+  var { data: available, error: err1 } = await sb
     .from('orders')
     .select('*')
     .eq('status', 'searching_rider')
     .order('created_at', { ascending: true });
 
   // 2. Fetch orders assigned to this rider that are not delivered yet
-  var { data: mine, error: err2 } = await supabaseClient
+  var { data: mine, error: err2 } = await sb
     .from('orders')
     .select('*')
     .eq('rider_id', riderCurrentUser.id)
@@ -133,8 +154,9 @@ async function loadAvailableJobs() {
 }
 
 async function acceptJob(orderId) {
+  var sb = window.supabaseClient || window.supabase || window.sb;
   // Calls the secure SQL function we created to prevent double-booking
-  var { data, error } = await supabaseClient.rpc('claim_order', {
+  var { data, error } = await sb.rpc('claim_order', {
     p_order_id: orderId,
     p_rider_id: riderCurrentUser.id
   });
@@ -150,34 +172,37 @@ async function acceptJob(orderId) {
 }
 
 async function markPickedUp(orderId) {
-  var { error } = await supabaseClient.from('orders').update({ status: 'picked_up' }).eq('id', orderId);
+  var sb = window.supabaseClient || window.supabase || window.sb;
+  var { error } = await sb.from('orders').update({ status: 'picked_up' }).eq('id', orderId);
   if (error) { toast('Error updating order.'); return; }
   toast('Order picked up. Deliver it!');
   loadAvailableJobs();
 }
 
 async function completeDelivery(orderId) {
-  var { error } = await supabaseClient.from('orders').update({ status: 'delivered' }).eq('id', orderId);
+  var sb = window.supabaseClient || window.supabase || window.sb;
+  var { error } = await sb.from('orders').update({ status: 'delivered' }).eq('id', orderId);
   if (error) { toast('Error completing order.'); return; }
   toast('Delivery completed! 🎉');
   loadAvailableJobs();
 }
 
 function startRiderRealtime() {
-  if (riderRealtimeChannel) supabaseClient.removeChannel(riderRealtimeChannel);
+  var sb = window.supabaseClient || window.supabase || window.sb;
+  if (riderRealtimeChannel) sb.removeChannel(riderRealtimeChannel);
 
-  riderRealtimeChannel = supabaseClient.channel('rider_jobs')
+  riderRealtimeChannel = sb.channel('rider_jobs')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function(payload) {
-      // If an order is added or updated, refresh the list
       loadAvailableJobs();
     })
     .subscribe();
 }
 
 function logoutRider() {
-  supabaseClient.auth.signOut().then(function() {
+  var sb = window.supabaseClient || window.supabase || window.sb;
+  sb.auth.signOut().then(function() {
     riderCurrentUser = null;
-    if (riderRealtimeChannel) supabaseClient.removeChannel(riderRealtimeChannel);
+    if (riderRealtimeChannel) sb.removeChannel(riderRealtimeChannel);
     openHome();
   });
 }
