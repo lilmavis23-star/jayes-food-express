@@ -1,18 +1,21 @@
 'use strict';
-/* Munch Express — multi-step checkout & receipt upload. */
+/* Munch Express — multi-step checkout, distance-based delivery fee & receipt upload. */
 
 var pendingReceiptBlob = null;
 var pendingDeliveryLat = null;
 var pendingDeliveryLng = null;
 var checkoutStep = 1;
-var tempCheckoutData = {}; // Stores form data as they move between steps
+var tempCheckoutData = {}; 
+
+// --- DELIVERY PRICING CONFIG ---
+var DELIVERY_RATE_PER_KM = 250; 
+var MINIMUM_DELIVERY_FEE = 500; // Optional: Prevents ₦50 fees for very short distances
 
 function openCheckout() {
   var data = cartLines();
   if (!data.cart || !data.lines.length) { toast('Your cart is empty.'); return; }
   closeCart();
   
-  // Reset state
   state.checkoutOption = 'Delivery';
   pendingReceiptBlob = null;
   pendingDeliveryLat = null;
@@ -35,9 +38,6 @@ function setCheckoutOption(opt) {
   renderCheckout();
 }
 
-/* ==========================================
-   BULLETPROOF STEPPER LOGIC
-   ========================================== */
 function updateCheckoutStepper(step) {
   var nav = document.getElementById('checkoutStepper');
   if (!nav) return;
@@ -64,6 +64,19 @@ function updateCheckoutStepper(step) {
   }
 }
 
+// --- MATH: Calculate Distance in Kilometers ---
+function getDistanceInKm(lat1, lon1, lat2, lon2) {
+  var R = 6371; // Radius of the earth in km
+  var dLat = (lat2 - lat1) * (Math.PI / 180);
+  var dLon = (lon2 - lon1) * (Math.PI / 180);
+  var a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * 
+    Math.sin(dLon / 2) * Math.sin(dLon / 2); 
+  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); 
+  return R * c; // Distance in km
+}
+
 function renderCheckout() {
   var el = document.getElementById('checkout-body');
   if (!el) return;
@@ -76,7 +89,6 @@ function renderCheckout() {
   var isDel = state.checkoutOption === 'Delivery';
   var hasBank = r.bankName && r.accountNumber;
 
-  // Update the Stepper UI
   updateCheckoutStepper(checkoutStep);
 
   // ==========================================
@@ -120,8 +132,29 @@ function renderCheckout() {
   // STEP 2: ORDER SUMMARY & PAYMENT
   // ==========================================
   else if (checkoutStep === 2) {
-    // Calculate totals based on Delivery/Pickup
-    var deliveryFeeToUse = isDel ? data.deliveryFee : 0;
+    var distanceKm = 0;
+    var deliveryFeeToUse = 0;
+    var isDistanceCalculated = false;
+
+    if (isDel) {
+      // 1. Check if we have GPS coordinates for both restaurant and customer
+      if (pendingDeliveryLat && pendingDeliveryLng && r.lat && r.lng) {
+        distanceKm = getDistanceInKm(r.lat, r.lng, pendingDeliveryLat, pendingDeliveryLng);
+        // Calculate fee: Distance * 250. Rounded to nearest 50 Naira.
+        var rawFee = distanceKm * DELIVERY_RATE_PER_KM;
+        deliveryFeeToUse = Math.max(MINIMUM_DELIVERY_FEE, Math.round(rawFee / 50) * 50);
+        isDistanceCalculated = true;
+      } else {
+        // 2. Fallback if no pin was dropped: Use vendor's default fee
+        deliveryFeeToUse = data.deliveryFee;
+      }
+    } else {
+      deliveryFeeToUse = 0; // Pickup
+    }
+
+    // Save this calculated fee so we can use it in final submission
+    tempCheckoutData.calculatedDeliveryFee = deliveryFeeToUse;
+
     var grand = data.foodTotal + deliveryFeeToUse + data.disposableFee + (data.serviceFee || 0);
 
     var summaryHTML =
@@ -130,7 +163,13 @@ function renderCheckout() {
           return '<div class="row-between"><span class="rt">' + esc(l.product.name) + ' × ' + l.qty + '</span><span class="rt">' + money(l.line) + '</span></div>';
         }).join('') +
         '<div class="row-between mt8"><span class="rs">Food Total</span><span class="rt">' + money(data.foodTotal) + '</span></div>' +
-        (isDel ? '<div class="row-between"><span class="rs">Delivery</span><span class="rt">' + money(deliveryFeeToUse) + '</span></div>' : '') +
+        
+        // Show dynamic delivery fee
+        (isDel 
+          ? '<div class="row-between"><span class="rs">Delivery ' + (isDistanceCalculated ? '(' + distanceKm.toFixed(1) + ' km)' : '') + '</span><span class="rt">' + money(deliveryFeeToUse) + '</span></div>'
+          : ''
+        ) +
+        
         (data.disposableFee > 0 ? '<div class="row-between"><span class="rs">Pack</span><span class="rt">' + money(data.disposableFee) + '</span></div>' : '') +
         (data.serviceFee > 0 ? '<div class="row-between"><span class="rs">Service Fee</span><span class="rt">' + money(data.serviceFee) + '</span></div>' : '') +
         '<div class="row-between" style="border-top:1px dashed var(--border);margin-top:8px;padding-top:10px;">' +
@@ -168,7 +207,7 @@ function renderCheckout() {
   // ==========================================
   else if (checkoutStep === 3) {
     var receiptHTML =
-      '<div class="form-card"><h3>STEP 3 — UPLOAD RECEIPT</h3>' +
+      '<div class="form-card"><h3>STEP  (3 — UPLOAD RECEIPT</h3>' +
         '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Take a screenshot of your transfer confirmation and upload it here.</p>' +
         '<input type="file" id="receipt-file" accept="image/*" onchange="handleReceiptUpload(this)" style="display:none;">' +
         '<div id="receipt-preview" onclick="document.getElementById(\'receipt-file\').click()" ' +
@@ -192,7 +231,7 @@ function goToCheckoutStep(step) {
   checkoutStep = step;
   renderCheckout();
   var body = document.getElementById('checkout-body');
-  if (body) body.scrollTop = 0; // Scroll to top when changing steps
+  if (body) body.scrollTop = 0;
 }
 
 function saveStep1AndContinue() {
@@ -244,16 +283,18 @@ async function handleReceiptUpload(input) {
   } catch (err) {
     toast('Could not process image.');
     pendingReceiptBlob = null;
-    if (prev) prev.innerHTML = '<p style="font-size:14px;color:var(--muted);margin:0;">Tap to upload receipt</p>';
+    if (btnprev) prev.innerHTML = '<p style="font-size:)14px;color:var(--muted);margin btn:0;">Tap to upload receipt</p.classList>';
   }
 }
 
 function pickLocationOnMap() {
-  openMapPicker(pendingDeliveryLat, pendingDeliveryLng).then(function (result) {
+.add  openMapPicker(pendingDeliveryLat, pendingDeliveryLng).then(function (result) {
     if (!result) return;
     pendingDeliveryLat = result.lat;
     pendingDeliveryLng = result.lng;
     updatePinStatus();
+    // Re-render to instantly update the delivery fee on the screen if they are on step 2
+    if (checkoutStep === 2) renderCheckout(); 
   });
 }
 
@@ -263,7 +304,7 @@ function updatePinStatus() {
   if (!el) return;
   if (pendingDeliveryLat && pendingDeliveryLng) {
     el.innerHTML = '<div class="location-status" style="font-size:12px;color:var(--green);font-weight:700;margin-top:6px;">✓ Exact location pinned</div>';
-    if (btn) btn.classList.add('active');
+    if('active');
   } else {
     el.innerHTML = '';
     if (btn) btn.classList.remove('active');
@@ -281,9 +322,9 @@ function submitCheckout() {
   var btn = document.getElementById('checkout-submit-btn');
   if (btn) { btn.disabled = true; btn.classList.add('btn-loading'); btn.textContent = 'Placing...'; }
 
-  // Calculate exact total based on delivery choice
-  var deliveryFeeToUse = isDel ? data.deliveryFee : 0;
-  var grand = data.foodTotal + deliveryFeeToUse + data.disposableFee + (data.serviceFee || 0);
+  // Use the dynamic delivery fee calculated in Step 2
+  var finalDeliveryFee = tempCheckoutData.calculatedDeliveryFee || 0;
+  var grand = data.foodTotal + finalDeliveryFee + data.disposableFee + (data.serviceFee || 0);
 
   SupaImages.uploadReceipt(pendingReceiptBlob)
     .then(function (receiptUrl) {
@@ -297,7 +338,7 @@ function submitCheckout() {
         instructions: tempCheckoutData.note,
         items: data.lines.map(function (l) { return { name: l.product.name, qty: l.qty, price: l.price, line: l.line }; }),
         foodTotal: data.foodTotal,
-        deliveryFee: deliveryFeeToUse,
+        deliveryFee: finalDeliveryFee, // <-- The dynamic distance fee
         grandTotal: grand,
         receiptUrl: receiptUrl,
         deliveryLat: pendingDeliveryLat,
@@ -318,8 +359,6 @@ function submitCheckout() {
 
 function showOrderConfirmation(code, restaurantName, total) {
   checkoutStep = 4;
-  
-  // Updates the stepper to show ALL 3 dots as completed (Checkmarks)
   updateCheckoutStepper(4); 
   
   var el = document.getElementById('checkout-body');
