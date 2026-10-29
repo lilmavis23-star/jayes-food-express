@@ -485,3 +485,24 @@ function checkAdminDeepLink() {
     return false;
   }
 }
+async function markFeesPaid(restaurantId, restaurantName) {
+  if (!confirm('Mark all outstanding fees for ' + restaurantName + ' as PAID? This will reset their fee balance to ₦0.')) return;
+  
+  try {
+    var sb = window.supabaseClient || window.supabase || window.sb;
+    var { error } = await sb.rpc('mark_restaurant_fees_paid', { p_restaurant_id: restaurantId });
+    
+    if (error) throw error;
+    
+    toast('Fees marked as paid for ' + restaurantName);
+    
+    // Force a refresh of the admin panel data
+    if (typeof loadAdminData === 'function') loadAdminData();
+    else if (typeof renderAdminPanel === 'function') renderAdminPanel();
+    else window.location.reload();
+    
+  } catch (err) {
+    console.error(err);
+    toast('Could not mark fees as paid.');
+  }
+}
