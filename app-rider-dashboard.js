@@ -5,35 +5,30 @@ var riderCurrentUser = null;
 var riderRealtimeChannel = null;
 
 function openRiderAccess() {
-  // 1. Instantly show the login screen using the global app function
-  if (typeof showScreen === 'function') {
-    showScreen('rider-login');
-  } else {
-    // Fallback if showScreen isn't available
-    var allScreens = document.querySelectorAll('.screen');
-    for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
-    var loginScreen = document.getElementById('screen-rider-login');
-    if (loginScreen) loginScreen.classList.add('active');
-  }
-
-  // 2. Check if the rider has an active session
+  // 1. Check if the rider has an active session
   var sb = window.supabaseClient || window.supabase || window.sb; 
-  if (!sb || !sb.auth) return;
+  
+  if (!sb || !sb.auth) {
+    console.warn("Supabase client not found. Cannot check session.");
+    return;
+  }
 
   sb.auth.getSession().then(function(res) {
     if (res.data && res.data.session) {
       riderCurrentUser = res.data.session.user;
-      // If logged in, go to Dashboard
-      if (typeof showScreen === 'function') {
-        showScreen('rider-dashboard');
-      } else {
-        document.getElementById('screen-rider-login').classList.remove('active');
-        document.getElementById('screen-rider-dashboard').classList.add('active');
+      
+      // Manually switch screens to dashboard
+      var allScreens = document.querySelectorAll('.screen');
+      for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
+      
+      var dash = document.getElementById('screen-rider-dashboard');
+      if (dash) {
+        dash.classList.add('active');
+        renderRiderDashboard();
       }
-      renderRiderDashboard();
     }
   }).catch(function(err) {
-    console.log("No active session, showing login.");
+    console.log("No active session, keeping login screen.");
   });
 }
 
@@ -58,7 +53,17 @@ async function handleRiderLogin(e) {
 
   riderCurrentUser = data.user;
   toast('Welcome back!');
-  openRiderAccess();
+  
+  // Manually switch screens to dashboard
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
+  
+  var dash = document.getElementById('screen-rider-dashboard');
+  if (dash) {
+    dash.classList.add('active');
+    renderRiderDashboard();
+  }
+  
   return false;
 }
 
