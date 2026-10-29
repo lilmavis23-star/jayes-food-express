@@ -5,33 +5,32 @@ var riderCurrentUser = null;
 var riderRealtimeChannel = null;
 
 function openRiderAccess() {
-  var loginScreen = document.getElementById('screen-rider-login');
-  
-  // 1. Instantly show the login screen by forcing the CSS classes
-  var allScreens = document.querySelectorAll('.screen');
-  for (var i = 0; i < allScreens.length; i++) {
-    allScreens[i].classList.remove('active');
+  // 1. Instantly show the login screen using the global app function
+  if (typeof showScreen === 'function') {
+    showScreen('rider-login');
+  } else {
+    // Fallback if showScreen isn't available
+    var allScreens = document.querySelectorAll('.screen');
+    for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
+    var loginScreen = document.getElementById('screen-rider-login');
+    if (loginScreen) loginScreen.classList.add('active');
   }
-  if (loginScreen) loginScreen.classList.add('active');
 
   // 2. Check if the rider has an active session
   var sb = window.supabaseClient || window.supabase || window.sb; 
-  
-  if (!sb || !sb.auth) {
-    console.warn("Supabase client not found. Check script order.");
-    return;
-  }
+  if (!sb || !sb.auth) return;
 
   sb.auth.getSession().then(function(res) {
     if (res.data && res.data.session) {
       riderCurrentUser = res.data.session.user;
       // If logged in, go to Dashboard
-      var dash = document.getElementById('screen-rider-dashboard');
-      if (dash) {
-        loginScreen.classList.remove('active');
-        dash.classList.add('active');
-        renderRiderDashboard();
+      if (typeof showScreen === 'function') {
+        showScreen('rider-dashboard');
+      } else {
+        document.getElementById('screen-rider-login').classList.remove('active');
+        document.getElementById('screen-rider-dashboard').classList.add('active');
       }
+      renderRiderDashboard();
     }
   }).catch(function(err) {
     console.log("No active session, showing login.");
@@ -48,7 +47,6 @@ async function handleRiderLogin(e) {
   btn.disabled = true;
   
   var sb = window.supabaseClient || window.supabase || window.sb;
-
   var { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
 
   if (error) {
@@ -90,20 +88,8 @@ async function loadAvailableJobs() {
   
   var sb = window.supabaseClient || window.supabase || window.sb;
 
-  // 1. Fetch orders looking for a rider
-  var { data: available, error: err1 } = await sb
-    .from('orders')
-    .select('*')
-    .eq('status', 'searching_rider')
-    .order('created_at', { ascending: true });
-
-  // 2. Fetch orders assigned to this rider that are not delivered yet
-  var { data: mine, error: err2 } = await sb
-    .from('orders')
-    .select('*')
-    .eq('rider_id', riderCurrentUser.id)
-    .in('status', ['rider_assigned', 'picked_up'])
-    .order('created_at', { ascending: true });
+  var { data: available, error: err1 } = await sb.from('orders').select('*').eq('status', 'searching_rider').order('created_at', { ascending: true });
+  var { data: mine, error: err2 } = await sb.from('orders').select('*').eq('rider_id', riderCurrentUser.id).in('status', ['rider_assigned', 'picked_up']).order('created_at', { ascending: true });
 
   if (err1 || err2) {
     list.innerHTML = '<p style="text-align:center;color:var(--red);">Error loading jobs.</p>';
@@ -112,16 +98,12 @@ async function loadAvailableJobs() {
 
   var html = '';
 
-  // --- SECTION: MY ACTIVE DELIVERIES ---
   if (mine && mine.length > 0) {
     html += '<h3 style="font-size:14px;color:var(--teal);margin-bottom:10px;text-transform:uppercase;">Your Active Deliveries</h3>';
     mine.forEach(function(o) {
       var isPicked = o.status === 'picked_up';
       html += '<div class="vendor-order-card" style="border-color:var(--teal);">' +
-        '<div class="vendor-order-top">' +
-          '<span class="vendor-order-code">#' + esc(o.order_code) + '</span>' +
-          '<span class="order-status-badge accepted">' + (isPicked ? 'Picked Up' : 'Assigned') + '</span>' +
-        '</div>' +
+        '<div class="vendor-order-top"><span class="vendor-order-code">#' + esc(o.order_code) + '</span><span class="order-status-badge accepted">' + (isPicked ? 'Picked Up' : 'Assigned') + '</span></div>' +
         '<div class="vendor-order-name" style="margin-bottom:4px;">' + esc(o.customer_name) + '</div>' +
         '<div style="font-size:13px;color:var(--muted);margin-bottom:12px;">📍 ' + esc(o.delivery_location || 'No address') + '</div>' +
         (isPicked 
@@ -131,18 +113,13 @@ async function loadAvailableJobs() {
     });
   }
 
-  // --- SECTION: AVAILABLE JOBS ---
   html += '<h3 style="font-size:14px;color:var(--muted);margin-top:20px;margin-bottom:10px;text-transform:uppercase;">Available Jobs</h3>';
-  
   if (!available || available.length === 0) {
     html += '<p style="text-align:center;color:var(--muted);font-size:13px;padding:20px 0;background:var(--bg);border-radius:12px;border:1px dashed var(--border);">No orders available right now.<br>Waiting for restaurants to send jobs...</p>';
   } else {
     available.forEach(function(o) {
       html += '<div class="vendor-order-card">' +
-        '<div class="vendor-order-top">' +
-          '<span class="vendor-order-code">#' + esc(o.order_code) + '</span>' +
-          '<span class="vendor-order-total">' + money(o.delivery_fee) + '</span>' +
-        '</div>' +
+        '<div class="vendor-order-top"><span class="vendor-order-code">#' + esc(o.order_code) + '</span><span class="vendor-order-total">' + money(o.delivery_fee) + '</span></div>' +
         '<div class="vendor-order-name" style="margin-bottom:4px;">' + esc(o.restaurant_name) + '</div>' +
         '<div style="font-size:13px;color:var(--muted);margin-bottom:12px;">📍 Drop-off: ' + esc(o.delivery_location || 'No address') + '</div>' +
         '<button class="btn btn-orange btn-block" onclick="acceptJob(\'' + o.id + '\')">Accept Job</button>' +
@@ -155,18 +132,13 @@ async function loadAvailableJobs() {
 
 async function acceptJob(orderId) {
   var sb = window.supabaseClient || window.supabase || window.sb;
-  // Calls the secure SQL function we created to prevent double-booking
-  var { data, error } = await sb.rpc('claim_order', {
-    p_order_id: orderId,
-    p_rider_id: riderCurrentUser.id
-  });
+  var { data, error } = await sb.rpc('claim_order', { p_order_id: orderId, p_rider_id: riderCurrentUser.id });
 
   if (error || !data.success) {
     toast(data ? data.message : 'Error claiming order.');
-    loadAvailableJobs(); // Refresh (someone else might have taken it)
+    loadAvailableJobs(); 
     return;
   }
-
   toast('Job accepted! Head to the restaurant.');
   loadAvailableJobs();
 }
@@ -190,12 +162,7 @@ async function completeDelivery(orderId) {
 function startRiderRealtime() {
   var sb = window.supabaseClient || window.supabase || window.sb;
   if (riderRealtimeChannel) sb.removeChannel(riderRealtimeChannel);
-
-  riderRealtimeChannel = sb.channel('rider_jobs')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function(payload) {
-      loadAvailableJobs();
-    })
-    .subscribe();
+  riderRealtimeChannel = sb.channel('rider_jobs').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function() { loadAvailableJobs(); }).subscribe();
 }
 
 function logoutRider() {
