@@ -240,15 +240,21 @@ function checkRiderDeepLink() {
   try {
     var params = new URLSearchParams(window.location.search);
     if (!params.has('rider')) return false;
-    openRiderSignup();
+    
+    // 1. Check if they are already logged in
+    SupaAuth.getUser().then(function(user) {
+      if (user) {
+        // They are logged in, take them to the dashboard
+        if (typeof openRiderAccess === 'function') openRiderAccess();
+        else showScreen('rider-dashboard');
+      } else {
+        // Not logged in, show the login screen
+        showScreen('rider-login');
+      }
+    });
     return true;
   } catch (e) {
     console.warn('[Munch rider] URL check failed:', e);
     return false;
   }
 }
-
-document.addEventListener('DOMContentLoaded', function () {
-  var form = document.getElementById('riderForm');
-  if (form) form.addEventListener('submit', handleRiderSubmit);
-});
