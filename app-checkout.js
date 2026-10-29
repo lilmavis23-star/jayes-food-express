@@ -1,18 +1,25 @@
 'use strict';
-/* Munch Express — checkout, receipt upload, order confirmation. */
+/* Munch Express — multi-step checkout & receipt upload. */
 
 var pendingReceiptBlob = null;
 var pendingDeliveryLat = null;
 var pendingDeliveryLng = null;
+var checkoutStep = 1;
+var tempCheckoutData = {}; // Stores form data as they move between steps
 
 function openCheckout() {
   var data = cartLines();
   if (!data.cart || !data.lines.length) { toast('Your cart is empty.'); return; }
   closeCart();
+  
+  // Reset state
   state.checkoutOption = 'Delivery';
   pendingReceiptBlob = null;
   pendingDeliveryLat = null;
   pendingDeliveryLng = null;
+  checkoutStep = 1;
+  tempCheckoutData = {};
+
   renderCheckout();
   document.getElementById('checkout-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -31,104 +38,158 @@ function setCheckoutOption(opt) {
 function renderCheckout() {
   var el = document.getElementById('checkout-body');
   if (!el) return;
+  
   var data = cartLines();
   if (!data.cart || !data.lines.length) { closeCheckout(); openCart(); return; }
   var r = data.restaurant;
   if (!r) { closeCheckout(); openCart(); return; }
+
   var grand = data.foodTotal + data.deliveryFee + data.disposableFee + (data.serviceFee || 0);
   var isDel = state.checkoutOption === 'Delivery';
   var hasBank = r.bankName && r.accountNumber;
 
-  var summaryHTML =
-    '<div class="form-card"><h3>ORDER SUMMARY — ' + esc(r.name) + '</h3>' +
-      data.lines.map(function (l) {
-        return '<div class="row-between"><span class="rt">' + esc(l.product.name) + ' × ' + l.qty + '</span><span class="rt">' + money(l.line) + '</span></div>';
-      }).join('') +
-      '<div class="row-between mt8"><span class="rs">Food Total</span><span class="rt">' + money(data.foodTotal) + '</span></div>' +
-      '<div class="row-between"><span class="rs">Delivery</span><span class="rt">' + money(data.deliveryFee) + '</span></div>' +
-     (data.disposableFee > 0 ? '<div class="row-between"><span class="rs">Disposable Pack</span><span class="rt">' + money(data.disposableFee) + '</span></div>' : '') +
-      (data.serviceFee > 0 ? '<div class="row-between"><span class="rs">Service Fee</span><span class="rt">' + money(data.serviceFee) + '</span></div>' : '') +
-      '<div class="row-between"><span class="rt">Total</span><span class="rt" style="color:var(--teal)">' + money(grand) + '</span></div>' +
-    '</div>';
+  // Update the Stepper UI
+  if (typeof setCheckoutStep === 'function') setCheckoutStep(checkoutStep);
 
-  var bankHTML = '';
-  if (hasBank) {
-    bankHTML =
-      '<div class="form-card">' +
-        '<h3>STEP 1 — PAY</h3>' +
-        '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Transfer <strong>' + money(grand) + '</strong> to the account below, then upload your receipt.</p>' +
-        '<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;">' +
-          '<div class="row-between"><span class="rs">Bank</span><span class="rt">' + esc(r.bankName) + '</span></div>' +
-          '<div class="row-between"><span class="rs">Account Name</span><span class="rt">' + esc(r.accountName || r.name) + '</span></div>' +
-          '<div class="row-between"><span class="rs">Account Number</span><span class="rt" style="font-family:monospace;font-size:15px;">' + esc(r.accountNumber) + '</span></div>' +
-        '</div>' +
-        '<button type="button" class="btn btn-teal btn-block" style="margin-top:12px;" onclick="copyBankDetails()">Copy Account Details</button>' +
-      '</div>';
-  } else {
-    bankHTML =
-      '<div class="form-card">' +
-        '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:12px;padding:14px;font-size:13px;color:#8A4520;">' +
-          'This restaurant hasn\'t set up their bank details yet. Please try again later.' +
+  // ==========================================
+  // STEP 1: SUMMARY & PAYMENT
+  // ==========================================
+  if (checkoutStep === 1) {
+    var summaryHTML =
+      '<div class="form-card"><h3>ORDER SUMMARY — ' + esc(r.name) + '</h3>' +
+        data.lines.map(function (l) {
+          return '<div class="row-between"><span class="rt">' + esc(l.product.name) + ' × ' + l.qty + '</span><span class="rt">' + money(l.line) + '</span></div>';
+        }).join('') +
+        '<div class="row-between mt8"><span class="rs">Food Total</span><span class="rt">' + money(data.foodTotal) + '</span></div>' +
+        '<div class="row-between"><span class="rs">Delivery</span><span class="rt">' + money(data.deliveryFee) + '</span></div>' +
+        (data.disposableFee > 0 ? '<div class="row-between"><span class="rs">Pack</span><span class="rt">' + money(data.disposableFee) + '</span></div>' : '') +
+        (data.serviceFee > 0 ? '<div class="row-between"><span class="rs">Service Fee</span><span class="rt">' + money(data.serviceFee) + '</span></div>' : '') +
+        '<div class="row-between" style="border-top:1px dashed var(--border);margin-top:8px;padding-top:10px;">' +
+          '<span class="rt" style="font-weight:900;">Total</span><span class="rt" style="color:var(--teal);font-weight:900;font-size:18px;">' + money(grand) + '</span>' +
         '</div>' +
       '</div>';
+
+    var bankHTML = '';
+    if (hasBank) {
+      bankHTML =
+        '<div class="form-card">' +
+          '<h3>STEP 1 — PAY</h3>' +
+          '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Transfer <strong>' + money(grand) + '</strong> to the account below.</p>' +
+          '<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;">' +
+            '<div class="row-between"><span class="rs">Bank</span><span class="rt">' + esc(r.bankName) + '</span></div>' +
+            '<div class="row-between"><span class="rs">Account Name</span><span class="rt">' + esc(r.accountName || r.name) + '</span></div>' +
+            '<div class="row-between"><span class="rs">Account Number</span><span class="rt" style="font-family:monospace;font-size:16px;letter-spacing:1px;">' + esc(r.accountNumber) + '</span></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-teal btn-block" style="margin-top:12px;" onclick="copyBankDetails()">Copy Account Details</button>' +
+        '</div>';
+    } else {
+      bankHTML = '<div class="form-card"><div style="background:#FBEEE5;padding:14px;border-radius:12px;color:#8A4520;font-size:13px;">This restaurant hasn\'t set up bank details yet.</div></div>';
+    }
+
+    var nextBtn = hasBank 
+      ? '<button class="btn btn-orange btn-block" onclick="goToCheckoutStep(2)" style="height:52px;font-size:16px;margin-top:16px;">I have made this transfer →</button>'
+      : '';
+
+    el.innerHTML = summaryHTML + bankHTML + nextBtn +
+      '<p class="mt8" style="text-align:center"><button class="btn-ghost" onclick="closeCheckout();openCart()">← Back to cart</button></p>';
   }
 
-  var formHTML =
-    '<div class="form-card"><h3>STEP 2 — YOUR DETAILS</h3>' +
-      '<div class="field"><label for="co-name">Your name *</label><input id="co-name" placeholder="e.g. John Ade"></div>' +
-      '<div class="field"><label for="co-phone">Phone number *</label><input id="co-phone" type="tel" placeholder="080XXXXXXXX"></div>' +
-      '<div class="field"><label>Order option</label>' +
-        '<div class="radio-row">' +
-          '<label class="radio-card' + (isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Delivery\')">Delivery</label>' +
-          '<label class="radio-card' + (!isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (!isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Pickup\')">Pickup</label>' +
-        '</div></div>' +
-     '<div class="field">' +
-        '<label for="co-loc">Delivery location' + (isDel ? ' *' : '') + '</label>' +
-        '<div class="location-row">' +
-          '<input id="co-loc" placeholder="e.g. Mobalufon, near the big church">' +
-          '<button type="button" class="location-pin-btn" id="co-pin-btn" onclick="pickLocationOnMap()">' +
-            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
-              '<circle cx="12" cy="10" r="3"/>' +
-            '</svg>' +
-            'Pin' +
-          '</button>' +
+  // ==========================================
+  // STEP 2: YOUR DETAILS
+  // ==========================================
+  else if (checkoutStep === 2) {
+    var loc = tempCheckoutData.loc || '';
+    var name = tempCheckoutData.name || '';
+    var phone = tempCheckoutData.phone || '';
+
+    var formHTML =
+      '<div class="form-card"><h3>STEP 2 — YOUR DETAILS</h3>' +
+        '<div class="field"><label for="co-name">Your name *</label><input id="co-name" placeholder="e.g. John Ade" value="' + esc(name) + '"></div>' +
+        '<div class="field"><label for="co-phone">Phone number *</label><input id="co-phone" type="tel" placeholder="080XXXXXXXX" value="' + esc(phone) + '"></div>' +
+        '<div class="field"><label>Order option</label>' +
+          '<div class="radio-row">' +
+            '<label class="radio-card' + (isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Delivery\')">Delivery</label>' +
+            '<label class="radio-card' + (!isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (!isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Pickup\')">Pickup</label>' +
+          '</div></div>' +
+        '<div class="field">' +
+          '<label for="co-loc">Delivery location' + (isDel ? ' *' : '') + '</label>' +
+          '<div class="location-row">' +
+            '<input id="co-loc" placeholder="Street, area..." value="' + esc(loc) + '">' +
+            '<button type="button" class="location-pin-btn" id="co-pin-btn" onclick="pickLocationOnMap()">' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Pin' +
+            '</button>' +
+          '</div>' +
+          '<div id="co-pin-status"></div>' +
         '</div>' +
-        '<div id="co-pin-status"></div>' +
-      '</div>' +
-      '<div class="field"><label for="co-note">Order note / instructions</label><textarea id="co-note" rows="2" placeholder="Optional"></textarea></div>' +
-    '</div>' +
-    '<div class="form-card"><h3>STEP 3 — UPLOAD RECEIPT</h3>' +
-      '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Take a screenshot of your transfer confirmation and upload it here.</p>' +
-      '<input type="file" id="receipt-file" accept="image/*" onchange="handleReceiptUpload(this)" style="display:none;">' +
-      '<div id="receipt-preview" onclick="document.getElementById(\'receipt-file\').click()" ' +
-        'style="border:2px dashed var(--border);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--bg);">' +
-        '<p style="font-size:14px;color:var(--muted);margin:0;">📸 Tap to upload receipt</p>' +
-      '</div>' +
-    '</div>';
+        '<div class="field"><label for="co-note">Order note / instructions</label><textarea id="co-note" rows="2" placeholder="Optional">' + esc(tempCheckoutData.note || '') + '</textarea></div>' +
+      '</div>';
 
-  var submitHTML = hasBank
-    ? '<button class="btn btn-orange btn-block" id="checkout-submit-btn" onclick="submitCheckout()">Place Order</button>' +
-      '<p class="mt8" style="text-align:center;font-size:12px;color:var(--muted);">Your order will be sent to ' + esc(r.name) + ' for confirmation.</p>'
-    : '';
+    el.innerHTML = formHTML +
+      '<button class="btn btn-orange btn-block" onclick="saveStep2AndContinue()" style="height:52px;font-size:16px;">Continue to Receipt →</button>' +
+      '<p class="mt8" style="text-align:center"><button class="btn-ghost" onclick="goToCheckoutStep(1)">← Back to Payment</button></p>';
 
-  el.innerHTML = summaryHTML + bankHTML + formHTML + submitHTML +
-    '<p class="mt8" style="text-align:center"><button class="btn-ghost" onclick="closeCheckout();openCart()">← Back to cart</button></p>';
+    updatePinStatus();
+  }
+
+  // ==========================================
+  // STEP 3: UPLOAD RECEIPT
+  // ==========================================
+  else if (checkoutStep === 3) {
+    var receiptHTML =
+      '<div class="form-card"><h3>STEP 3 — UPLOAD RECEIPT</h3>' +
+        '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Take a screenshot of your transfer confirmation and upload it here.</p>' +
+        '<input type="file" id="receipt-file" accept="image/*" onchange="handleReceiptUpload(this)" style="display:none;">' +
+        '<div id="receipt-preview" onclick="document.getElementById(\'receipt-file\').click()" ' +
+          'style="border:2px dashed var(--border);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--bg);">' +
+          (pendingReceiptBlob 
+            ? '<p style="font-size:13px;color:var(--teal);margin:0;">Receipt attached ✓ (Tap to change)</p>'
+            : '<p style="font-size:14px;color:var(--muted);margin:0;">📸 Tap to upload receipt</p>') +
+        '</div>' +
+      '</div>';
+
+    el.innerHTML = receiptHTML +
+      '<button class="btn btn-orange btn-block" id="checkout-submit-btn" onclick="submitCheckout()" style="height:52px;font-size:16px;">Place Order</button>' +
+      '<p class="mt8" style="text-align:center"><button class="btn-ghost" onclick="goToCheckoutStep(2)">← Back to Details</button></p>';
+  }
 }
 
+/* ==========================================
+   NAVIGATION & FORM DATA SAVING
+   ========================================== */
+function goToCheckoutStep(step) {
+  checkoutStep = step;
+  renderCheckout();
+  var body = document.getElementById('checkout-body');
+  if (body) body.scrollTop = 0; // Scroll to top when changing steps
+}
+
+function saveStep2AndContinue() {
+  var name = fieldVal('co-name');
+  var phone = fieldVal('co-phone');
+  var loc = fieldVal('co-loc');
+  var note = fieldVal('co-note');
+
+  var ok = true;
+  ok = markInvalid('co-name', !name) && ok;
+  ok = markInvalid('co-phone', phone.replace(/\D/g, '').length < 7) && ok;
+  if (state.checkoutOption === 'Delivery') ok = markInvalid('co-loc', !loc) && ok;
+
+  if (!ok) { toast('Please fill in the required fields.'); return; }
+
+  tempCheckoutData = { name: name, phone: phone, loc: loc, note: note };
+  goToCheckoutStep(3);
+}
+
+/* ============ Image & Map Helpers ============ */
 function copyBankDetails() {
   var data = cartLines();
   var r = data.restaurant;
   if (!r) return;
   var text = r.bankName + '\n' + (r.accountName || r.name) + '\n' + r.accountNumber;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(function () {
-      toast('Account details copied');
-    }).catch(function () {
-      toast('Copy failed — check the details manually');
-    });
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function () { toast('Account details copied'); });
   } else {
-    toast('Copy the details manually');
+    toast('Copy manually');
   }
 }
 
@@ -145,127 +206,16 @@ async function handleReceiptUpload(input) {
     pendingReceiptBlob = blob;
     if (prev) {
       var url = URL.createObjectURL(blob);
-      prev.innerHTML =
-        '<img src="' + url + '" style="max-width:100%;max-height:200px;border-radius:10px;display:block;margin:0 auto;">' +
+      prev.innerHTML = '<img src="' + url + '" style="max-width:100%;max-height:160px;border-radius:10px;display:block;margin:0 auto;">' +
         '<p style="font-size:11px;color:var(--muted);margin-top:8px;">' + Math.round(blob.size / 1024) + ' KB — tap to change</p>';
     }
   } catch (err) {
-    console.error('[Munch] Receipt error:', err);
-    toast('Could not process that image.');
+    toast('Could not process image.');
     pendingReceiptBlob = null;
     if (prev) prev.innerHTML = '<p style="font-size:14px;color:var(--muted);margin:0;">📸 Tap to upload receipt</p>';
   }
 }
 
-function submitCheckout() {
-  var data = cartLines();
-  if (!data.cart || !data.lines.length) { toast('Your cart is empty.'); return; }
-  var r = data.restaurant;
-  if (!r) { toast('Restaurant unavailable.'); return; }
-  if (!isRestaurantOpen(r)) { toast(r.name + ' is now closed.'); return; }
-
-  var name = fieldVal('co-name');
-  var phone = fieldVal('co-phone');
-  var loc = fieldVal('co-loc');
-  var note = fieldVal('co-note');
-  var ok = true;
-  ok = markInvalid('co-name', !name) && ok;
-  ok = markInvalid('co-phone', phone.replace(/\D/g, '').length < 7) && ok;
-  if (state.checkoutOption === 'Delivery') ok = markInvalid('co-loc', !loc) && ok;
-  if (!ok) { toast('Please fill in the required fields.'); return; }
-  if (!pendingReceiptBlob) { toast('Please upload your payment receipt.'); return; }
-
-  var btn = document.getElementById('checkout-submit-btn');
-  if (btn) {
-    btn.disabled = true;
-    btn.classList.add('btn-loading');
-    btn.textContent = 'Placing order...';
-  }
-
-  var grand = data.foodTotal + data.deliveryFee + data.disposableFee + (data.serviceFee || 0);
-
-  SupaImages.uploadReceipt(pendingReceiptBlob)
-    .then(function (receiptUrl) {
-      return SupaOrders.create({
-        restaurantId: r.id,
-        restaurantName: r.name,
-        customerName: name,
-        customerPhone: phone,
-        deliveryLocation: loc,
-        orderOption: state.checkoutOption,
-        instructions: note,
-        items: data.lines.map(function (l) {
-          return { name: l.product.name, qty: l.qty, price: l.price, line: l.line };
-        }),
-        foodTotal: data.foodTotal,
-        deliveryFee: data.deliveryFee,
-      grandTotal: grand,
-        receiptUrl: receiptUrl,
-        deliveryLat: pendingDeliveryLat,
-        deliveryLng: pendingDeliveryLng,
-        serviceFee: data.serviceFee
-      });
-    })
-    .then(function (row) {
-      pendingReceiptBlob = null;
-      setCart(null);
-      showOrderConfirmation(row.order_code, name, phone, r.name, grand);
-    })
-    .catch(function (err) {
-      console.error('[Munch] Order failed:', err);
-      toast(err.message || 'Could not place order.');
-      if (btn) {
-        btn.disabled = false;
-        btn.classList.remove('btn-loading');
-        btn.textContent = 'Place Order';
-      }
-    });
-}
-
-function showOrderConfirmation(code, customerName, customerPhone, restaurantName, total) {
-  var el = document.getElementById('checkout-body');
-  if (!el) return;
-  if (typeof setCheckoutStep === 'function') setCheckoutStep(3); 
-
-  el.innerHTML =
-    '<div style="text-align:center;padding:20px 8px;">' +
-    
-      '<div style="width:72px;height:72px;border-radius:50%;background:var(--green-bg);' +
-        'display:grid;place-items:center;margin:0 auto 16px;">' +
-        '<svg viewBox="0 0 16 16" style="width:38px;height:38px;">' +
-          '<path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.4" fill="none" ' +
-            'stroke-linecap="round" stroke-linejoin="round"/>' +
-        '</svg>' +
-      '</div>' +
-      '<h2 style="font-size:22px;color:var(--text);margin-bottom:6px;">Order Placed!</h2>' +
-      '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">' +
-        'We\'ve sent your order to <strong>' + esc(restaurantName) + '</strong>.' +
-      '</p>' +
-    '</div>' +
-    '<div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;">' +
-      '<p style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;">Your Order Code</p>' +
-      '<p style="font-size:26px;font-weight:900;color:var(--teal);font-family:monospace;letter-spacing:.05em;margin:0;">' + esc(code) + '</p>' +
-    '</div>' +
-    '<p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">' +
-      'Save this code. You can use it to track your order status.' +
-    '</p>' +
-    '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\'' + esc(code) + '\')" style="margin-bottom:10px;">Copy Order Code</button>' +
-    '<button class="btn btn-orange btn-block" onclick="closeCheckout();openHome()">Done</button>';
-}
-
-function copyOrderCode(code) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(code).then(function () {
-      toast('Order code copied');
-    }).catch(function () {
-      toast('Copy manually: ' + code);
-    });
-  } else {
-    toast('Copy manually: ' + code);
-  }
-}
-
-/* ============ Map location picker ============ */
 function pickLocationOnMap() {
   openMapPicker(pendingDeliveryLat, pendingDeliveryLng).then(function (result) {
     if (!result) return;
@@ -280,16 +230,82 @@ function updatePinStatus() {
   var btn = document.getElementById('co-pin-btn');
   if (!el) return;
   if (pendingDeliveryLat && pendingDeliveryLng) {
-    el.innerHTML =
-      '<div class="location-status">' +
-        '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M4.75 8.25l2 2 4.5-4.5"/>' +
-        '</svg>' +
-        'Exact location pinned' +
-      '</div>';
+    el.innerHTML = '<div class="location-status" style="font-size:12px;color:var(--green);font-weight:700;margin-top:6px;">✓ Exact location pinned</div>';
     if (btn) btn.classList.add('active');
   } else {
     el.innerHTML = '';
     if (btn) btn.classList.remove('active');
+  }
+}
+
+/* ============ Final Submission ============ */
+function submitCheckout() {
+  if (!pendingReceiptBlob) { toast('Please upload your payment receipt.'); return; }
+  var data = cartLines();
+  var r = data.restaurant;
+  
+  var btn = document.getElementById('checkout-submit-btn');
+  if (btn) { btn.disabled = true; btn.classList.add('btn-loading'); btn.textContent = 'Placing...'; }
+
+  var grand = data.foodTotal + data.deliveryFee + data.disposableFee + (data.serviceFee || 0);
+
+  SupaImages.uploadReceipt(pendingReceiptBlob)
+    .then(function (receiptUrl) {
+      return SupaOrders.create({
+        restaurantId: r.id,
+        restaurantName: r.name,
+        customerName: tempCheckoutData.name,
+        customerPhone: tempCheckoutData.phone,
+        deliveryLocation: tempCheckoutData.loc,
+        orderOption: state.checkoutOption,
+        instructions: tempCheckoutData.note,
+        items: data.lines.map(function (l) { return { name: l.product.name, qty: l.qty, price: l.price, line: l.line }; }),
+        foodTotal: data.foodTotal,
+        deliveryFee: data.deliveryFee,
+        grandTotal: grand,
+        receiptUrl: receiptUrl,
+        deliveryLat: pendingDeliveryLat,
+        deliveryLng: pendingDeliveryLng,
+        serviceFee: data.serviceFee
+      });
+    })
+    .then(function (row) {
+      pendingReceiptBlob = null;
+      setCart(null);
+      showOrderConfirmation(row.order_code, r.name, grand);
+    })
+    .catch(function (err) {
+      toast(err.message || 'Could not place order.');
+      if (btn) { btn.disabled = false; btn.classList.remove('btn-loading'); btn.textContent = 'Place Order'; }
+    });
+}
+
+function showOrderConfirmation(code, restaurantName, total) {
+  checkoutStep = 4;
+  if (typeof setCheckoutStep === 'function') setCheckoutStep(3); // Move stepper to end
+  
+  var el = document.getElementById('checkout-body');
+  el.innerHTML =
+    '<div style="text-align:center;padding:20px 8px;">' +
+      '<div style="width:72px;height:72px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 16px;">' +
+        '<svg viewBox="0 0 16 16" style="width:38px;height:38px;"><path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</div>' +
+      '<h2 style="font-size:22px;color:var(--text);margin-bottom:6px;">Order Placed!</h2>' +
+      '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\'ve sent your order to <strong>' + esc(restaurantName) + '</strong>.</p>' +
+    '</div>' +
+    '<div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;">' +
+      '<p style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;font-weight:700;">Your Order Code</p>' +
+      '<p style="font-size:26px;font-weight:900;color:var(--teal);font-family:monospace;letter-spacing:.05em;margin:0;">' + esc(code) + '</p>' +
+    '</div>' +
+    '<p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">Save this code. You can use it to track your order.</p>' +
+    '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\'' + esc(code) + '\')" style="margin-bottom:10px;">Copy Order Code</button>' +
+    '<button class="btn btn-orange btn-block" onclick="closeCheckout();openHome()">Done</button>';
+}
+
+function copyOrderCode(code) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(function () { toast('Code copied'); });
+  } else {
+    toast('Copy manually: ' + code);
   }
 }
