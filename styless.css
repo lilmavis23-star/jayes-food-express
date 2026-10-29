@@ -1314,3 +1314,14 @@ h3[style*="Quick Actions"],
   display: block !important;
   animation: fadeIn 0.25s ease-in-out;
 }
+/* ============================================================
+   HOTFIX: Disable Double-Tap Zoom
+   ============================================================ */
+html, body {
+  touch-action: manipulation !important;
+}
+
+/* Apply to all interactive elements so quick taps don't trigger zoom */
+a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .vendor-order-card {
+  touch-action: manipulation !important;
+}
