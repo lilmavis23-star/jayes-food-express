@@ -34,36 +34,49 @@ function openRiderAccess() {
 
 async function handleRiderLogin(e) {
   e.preventDefault();
+  
   var email = document.getElementById('rl-email').value;
   var pass = document.getElementById('rl-pass').value;
   var btn = e.target.querySelector('button[type="submit"]');
   
   btn.textContent = 'Logging in...';
   btn.disabled = true;
-  
-  var sb = window.supabaseClient || window.supabase || window.sb;
-  var { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
 
-  if (error) {
-    toast(error.message);
+  try {
+    // 1. Find the Supabase client (checks all possible variable names)
+    var sb = window.supabaseClient || window.supabase || window.sb || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+    
+    if (!sb) {
+      throw new Error("Could not find Supabase client. Check script tags.");
+    }
+
+    // 2. Create a timeout promise (15 seconds) so it doesn't hang forever
+    var timeoutPromise = new Promise(function(_, reject) {
+      setTimeout(function() { reject(new Error("Network timeout. Please check your internet.")); }, 15000);
+    });
+
+    // 3. Race the login request against the timeout
+    var loginPromise = sb.auth.signInWithPassword({ email: email, password: pass });
+    
+    var result = await Promise.race([loginPromise, timeoutPromise]);
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    // 4. Success!
+    riderCurrentUser = result.data.user;
+    toast('Welcome back!');
+    showScreen('rider-dashboard');
+    renderRiderDashboard();
+
+  } catch (err) {
+    console.error("Login Error:", err);
+    toast(err.message || "Login failed. Check your details.");
     btn.textContent = 'Login to Dashboard';
     btn.disabled = false;
-    return false;
   }
 
-  riderCurrentUser = data.user;
-  toast('Welcome back!');
-  
-  // Manually switch screens to dashboard
-  var allScreens = document.querySelectorAll('.screen');
-  for (var i = 0; i < allScreens.length; i++) allScreens[i].classList.remove('active');
-  
-  var dash = document.getElementById('screen-rider-dashboard');
-  if (dash) {
-    dash.classList.add('active');
-    renderRiderDashboard();
-  }
-  
   return false;
 }
 
