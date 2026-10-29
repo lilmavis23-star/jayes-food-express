@@ -1303,3 +1303,14 @@ h3[style*="Quick Actions"],
 .order-status-badge.accepted { background: #E5F0ED !important; color: #2F6B62 !important; }
 .order-status-badge.ready { background: #E5F3EB !important; color: #3E8B5F !important; }
 .order-status-badge.delivered { background: #EFEDEA !important; color: #6E747A !important; }
+
+/* ============================================================
+   HOTFIX: Force Screens to Hide Properly
+   ============================================================ */
+.screen {
+  display: none !important;
+}
+.screen.active {
+  display: block !important;
+  animation: fadeIn 0.25s ease-in-out;
+}
