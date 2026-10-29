@@ -41,28 +41,20 @@ function renderOrderDetailBody(o) {
   var items = Array.isArray(o.items) ? o.items : [];
   var isDel = o.order_option === 'Delivery';
 
-  /* --- 1. Status Stepper --- */
+  /* --- 1. Status Stepper (Simplified for Vendor Delivery) --- */
   var steps = [
     { key: 'awaiting', label: 'Placed' },
     { key: 'accepted', label: 'Accepted' },
     { key: 'ready', label: 'Ready' },
-    { key: 'searching_rider', label: 'Finding Rider' },
-    { key: 'rider_assigned', label: 'Rider Assigned' },
-    { key: 'picked_up', label: 'Picked Up' },
     { key: 'delivered', label: 'Delivered' }
   ];
-  
-  // If it's pickup, we skip the rider steps
-  if (!isDel) {
-    steps = [
-      { key: 'awaiting', label: 'Placed' },
-      { key: 'accepted', label: 'Accepted' },
-      { key: 'ready', label: 'Ready' },
-      { key: 'delivered', label: 'Picked Up' }
-    ];
-  }
 
   var currentIndex = steps.findIndex(function(s) { return s.key === status; });
+  
+  // If there's a legacy order stuck in 'searching_rider', treat it as 'ready'
+  if (status === 'searching_rider' || status === 'rider_assigned' || status === 'picked_up') {
+    currentIndex = 2; // Show it at the "Ready" stage
+  }
   if (currentIndex === -1) currentIndex = 0;
 
   var stepperHTML = '<div class="status-stepper" style="overflow-x:auto; padding-bottom:8px;">';
@@ -130,7 +122,7 @@ function renderOrderDetailBody(o) {
 
   body.innerHTML = html;
 
-  /* --- 5. Sticky Footer Actions (Logic flow) --- */
+  /* --- 5. Sticky Footer Actions (Simplified Flow) --- */
   var actionHTML = '';
   
   if (status === 'awaiting') {
@@ -139,26 +131,10 @@ function renderOrderDetailBody(o) {
   else if (status === 'accepted') {
     actionHTML = '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'ready\')" style="height:52px;font-size:16px;">Mark as Ready</button>';
   } 
-  else if (status === 'ready') {
-    if (isDel) {
-      // DELIVERY: Needs a rider
-      actionHTML = '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'searching_rider\')" style="height:52px;font-size:16px;background:#3B82F6;">Send to Riders</button>';
-    } else {
-      // PICKUP: Customer is coming to get it
-      actionHTML = '<button class="btn btn-block" onclick="updateOrderStatus(\'' + o.id + '\',\'delivered\')" style="height:52px;font-size:16px;background:#3E8B5F;color:#fff;">Mark as Picked Up</button>';
-    }
+  else if (status === 'ready' || status === 'searching_rider' || status === 'rider_assigned' || status === 'picked_up') {
+    // Vendor handles the delivery now
+    actionHTML = '<button class="btn btn-block" onclick="updateOrderStatus(\'' + o.id + '\',\'delivered\')" style="height:52px;font-size:16px;background:#3E8B5F;color:#fff;">Mark as ' + (isDel ? 'Delivered' : 'Picked Up') + '</button>';
   } 
-  else if (status === 'searching_rider') {
-    actionHTML = '<div style="text-align:center;padding:14px;background:var(--orange-soft);border-radius:12px;color:var(--orange-dark);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;animation:pulse 2s infinite;">' +
-      'Looking for a rider...' +
-      '</div>';
-  }
-  else if (status === 'rider_assigned') {
-    actionHTML = '<div style="text-align:center;padding:14px;background:#E5F0ED;border-radius:12px;color:var(--teal);font-weight:800;font-size:16px;">Rider is on the way to pick up</div>';
-  }
-  else if (status === 'picked_up') {
-    actionHTML = '<div style="text-align:center;padding:14px;background:#E5F0ED;border-radius:12px;color:var(--teal);font-weight:800;font-size:16px;">Rider has picked up the food</div>';
-  }
   else if (status === 'delivered') {
     actionHTML = '<div style="text-align:center;padding:14px;background:var(--green-bg);border-radius:12px;color:#3E8B5F;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' +
@@ -179,7 +155,6 @@ function renderOrderDetailBody(o) {
         return;
       }
       
-      // Make the receipt clickable to open the full-screen lightbox
       slot.onclick = function() { 
         if (typeof openImageLightbox === 'function') {
           openImageLightbox(url); 
@@ -209,8 +184,7 @@ function updateOrderStatus(orderId, status) {
   SupaOrders.updateStatus(orderId, status)
     .then(function () {
       var msg = 'Updated';
-      if (status === 'searching_rider') msg = 'Order sent to riders!';
-      if (status === 'delivered') msg = 'Order completed';
+      if (status === 'delivered') msg = 'Order completed!';
       toast(msg);
       cachedOrders = cachedOrders.map(function (x) {
         if (x.id === orderId) return Object.assign({}, x, { status: status });
