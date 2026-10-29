@@ -499,8 +499,11 @@ async function markFeesPaid(restaurantId, restaurantName) {
   if (!confirm('Mark all outstanding fees for ' + restaurantName + ' as PAID? This will reset their fee balance to ₦0.')) return;
   
   try {
-    var sb = window.supabaseClient || window.supabase || window.sb;
-    var { error } = await sb.rpc('mark_restaurant_fees_paid', { p_restaurant_id: restaurantId });
+    // Find the correct Supabase variable (sb is used in app-rider.js)
+    var client = window.sb || window.supabaseClient || window.supabase;
+    if (!client) throw new Error("Database connection not found.");
+
+    var { error } = await client.rpc('mark_restaurant_fees_paid', { p_restaurant_id: restaurantId });
     
     if (error) throw error;
     
@@ -508,7 +511,8 @@ async function markFeesPaid(restaurantId, restaurantName) {
     renderAdminScreen(); // Refresh the admin view
     
   } catch (err) {
-    console.error(err);
-    toast('Could not mark fees as paid.');
+    console.error('Mark Fees Paid Error:', err);
+    // Show the actual error message from Supabase so we know what's wrong
+    toast('Error: ' + (err.message || 'Could not mark fees paid.'));
   }
 }
