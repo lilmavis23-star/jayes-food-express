@@ -137,3 +137,26 @@ function showInfo(topic) {
     actions: [{ label: 'Close', className: 'btn-teal' }]
   });
 }
+function checkRestaurantDeepLink() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has('r')) return false;
+    
+    var slug = params.get('r');
+    
+    // Find the restaurant matching the slug or ID
+    var allR = getVisibleRestaurants();
+    var target = allR.find(function(x) { return x.slug === slug || x.id === slug; });
+    
+    if (target) {
+      state.currentRestaurantId = target.id;
+      if (typeof renderRestaurantPage === 'function') renderRestaurantPage();
+      showScreen('restaurant-page');
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.warn('[Munch] Restaurant deep link failed:', e);
+    return false;
+  }
+}
