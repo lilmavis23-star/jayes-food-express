@@ -29,7 +29,10 @@ async function init() {
   if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
     return; /* Stop here if admin route was triggered */
   }
-
+// Check if it's a specific restaurant link
+  if (checkRestaurantDeepLink()) {
+    return; // Stop here if a restaurant link was opened
+  }
   /* 2. Initial render for normal customers */
   updateCartBadge();
   renderRestaurantList();
