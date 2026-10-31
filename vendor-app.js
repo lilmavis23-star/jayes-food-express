@@ -256,3 +256,117 @@ function saveFood() {
     toast(err.message || 'Could not save food.');
   });
 }
+/* ============================================================
+   VENDOR PIN SECURITY
+   ============================================================ */
+
+var currentPinAttempt = "";
+var pinMode = "verify"; // "verify" or "setup"
+
+function promptVendorPin() {
+  var lockUntil = localStorage.getItem('munch_pin_lock_until');
+  if (lockUntil && Date.now() < parseInt(lockUntil)) {
+    var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
+    showScreen('vendor-pin');
+    document.getElementById('pin-title').textContent = 'Profile Locked';
+    document.getElementById('pin-sub').textContent = 'Too many failed attempts.';
+    document.getElementById('pin-error').textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
+    document.getElementById('pin-keypad').style.display = 'none';
+    return;
+  }
+
+  // Reset lockout if time has passed
+  localStorage.removeItem('munch_pin_lock_until');
+  localStorage.removeItem('munch_pin_fails');
+  document.getElementById('pin-keypad').style.display = 'grid';
+
+  var savedPin = localStorage.getItem('munch_vendor_pin');
+  
+  if (!savedPin) {
+    pinMode = "setup";
+    document.getElementById('pin-title').textContent = 'Create a PIN';
+    document.getElementById('pin-sub').textContent = 'Set a 4-digit PIN to secure your dashboard.';
+  } else {
+    pinMode = "verify";
+    document.getElementById('pin-title').textContent = 'Enter PIN';
+    document.getElementById('pin-sub').textContent = 'Enter your 4-digit security PIN.';
+  }
+
+  currentPinAttempt = "";
+  updatePinDots();
+  document.getElementById('pin-error').textContent = "";
+  showScreen('vendor-pin');
+}
+
+function pressPin(num) {
+  if (currentPinAttempt.length >= 4) return;
+  currentPinAttempt += num;
+  updatePinDots();
+
+  if (currentPinAttempt.length === 4) {
+    setTimeout(processPin, 200); // Small delay so they see the 4th dot fill
+  }
+}
+
+function deletePin() {
+  if (currentPinAttempt.length === 0) return;
+  currentPinAttempt = currentPinAttempt.slice(0, -1);
+  updatePinDots();
+}
+
+function updatePinDots() {
+  var dots = document.querySelectorAll('.pin-dot');
+  for (var i = 0; i < dots.length; i++) {
+    if (i < currentPinAttempt.length) {
+      dots[i].style.background = 'var(--teal)';
+      dots[i].style.borderColor = 'var(--teal)';
+    } else {
+      dots[i].style.background = 'transparent';
+      dots[i].style.borderColor = 'var(--border)';
+    }
+  }
+}
+
+function processPin() {
+  var savedPin = localStorage.getItem('munch_vendor_pin');
+  var errorEl = document.getElementById('pin-error');
+
+  if (pinMode === "setup") {
+    // Save the new PIN
+    localStorage.setItem('munch_vendor_pin', currentPinAttempt);
+    toast('PIN created successfully');
+    promptVendorPin(); // Reload to verify mode (will auto-show dashboard if we bypass)
+    showVendorDashboard(); // Go straight in after setting it
+    return;
+  }
+
+  // Verify Mode
+  if (currentPinAttempt === savedPin) {
+    localStorage.removeItem('munch_pin_fails'); // Reset fails
+    currentPinAttempt = "";
+    updatePinDots();
+    // UNLOCK DASHBOARD
+    showVendorDashboard();
+  } else {
+    // Wrong PIN
+    var fails = parseInt(localStorage.getItem('munch_pin_fails') || '0') + 1;
+    localStorage.setItem('munch_pin_fails', fails);
+    
+    currentPinAttempt = "";
+    updatePinDots();
+    
+    if (fails >= 3) {
+      // Lockout for 25 minutes
+      var lockTime = Date.now() + (25 * 60 * 1000);
+      localStorage.setItem('munch_pin_lock_until', lockTime);
+      promptVendorPin(); // Reload to show lockout screen
+    } else {
+      errorEl.textContent = 'Incorrect PIN. ' + (3 - fails) + ' attempt' + ((3 - fails) > 1 ? 's' : '') + ' remaining.';
+      // Shake animation (optional, but nice)
+      var card = document.querySelector('#screen-vendor-pin .auth-card');
+      card.style.transform = 'translateX(-5px)';
+      setTimeout(function() { card.style.transform = 'translateX(5px)'; }, 100);
+      setTimeout(function() { card.style.transform = 'translateX(0)'; }, 200);
+    }
+  }
+}
