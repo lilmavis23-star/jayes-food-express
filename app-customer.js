@@ -173,7 +173,31 @@ function renderRestaurantList() {
     return true;
   });
 
-  list = sortRestaurantsForDisplay(list);
+  
+  var openList = [];
+  var closedList = [];
+
+  
+  list.forEach(function(r) {
+    if (isRestaurantOpen(r)) openList.push(r);
+    else closedList.push(r);
+  });
+
+  
+  function shuffleArray(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = array[i];
+      array[i] = array[j];
+      array[j] = temp;
+    }
+    return array;
+  }
+  shuffleArray(openList);
+  shuffleArray(closedList);
+
+  
+  list = openList.concat(closedList);
   renderFilterChips(allRestaurants);
 
   if (!list.length) {
