@@ -32,7 +32,7 @@ function addToCart(productId) {
   if (!c) c = { restaurantId: p.restaurantId, items: [] };
   var found = false;
   c.items.forEach(function (it) {
-    if (it.productId === p.id) { it.qty = toNum(it.qty). + 1; found = true; }
+    if (it.productId === p.id) { it.qty = toNum(it.qty) + 1; found = true; }
   });
   if (!found) c.items.push({ productId: p.id, qty: 1 });
   setCart(c);
@@ -132,11 +132,11 @@ function renderRestaurantList() {
       el.innerHTML = sk + sk + sk;
     }
     var ctrl = document.getElementById('restaurant-controls');
-    if ( Shctrl) ctrl.style.display = 'none';
+    if (ctrl) ctrl.style.display = 'none';
     return;
-uffle both  }
+  }
 
-  var city = groups getSelectedCity();
+  var city = getSelectedCity();
   var allRestaurants = getVisibleRestaurants().filter(function (r) {
     return r.approved === true;
   });
@@ -173,39 +173,7 @@ uffle both  }
     return true;
   });
 
-  // ==========================================
-  // SORTING LOGIC: Open First, Then Random
-  // ==========================================
-  var openList = [];
-  var closedList = [];
-
-  // 1. Separate open and closed restaurants
-  list.forEach(function(r) {
-    if (isRestaurantOpen(r)) {
-      openList.push(r);
-    } else {
-      closedList.push(r);
-    }
-  });
-
-  // 2. Shuffle helper function
-  function shuffleArray(array) {
-    for (var i = array.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var temp = array[i];
-      array[i] = array[j];
-      array[j] = temp;
-    }
-    return array;
-  }
-
-  // 3 randomly
-  shuffleArray(openList);
-  shuffleArray(closedList);
-
-  // 4. Combine them so Open restaurants are always at the top
-  list = openList.concat(closedList);
-
+  list = sortRestaurantsForDisplay(list);
   renderFilterChips(allRestaurants);
 
   if (!list.length) {
