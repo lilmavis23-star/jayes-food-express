@@ -153,7 +153,14 @@ function handleVendorLogin(e) {
         return;
       }
       toast('Welcome back!');
-      showVendorDashboard();
+      
+      // === THE NEW PIN LOCK LOGIC ===
+      if (typeof promptVendorPin === 'function') {
+        promptVendorPin();
+      } else {
+        showVendorDashboard(); // Fallback just in case
+      }
+      
     })
     .catch(function (err) {
       console.error('[Munch] Login failed:', err);
