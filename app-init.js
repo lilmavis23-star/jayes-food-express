@@ -1,44 +1,12 @@
 'use strict';
 /* Munch Express — startup. */
 
+'use strict';
+/* Munch Express — startup. */
+
 async function init() {
   
-  /* 1. CHECK DEEP LINKS FIRST */
-  if (window.location.search.includes('rider')) {
-    // Force hide all screens manually (Bulletproof method)
-    var allScreens = document.querySelectorAll('.screen');
-    for (var i = 0; i < allScreens.length; i++) {
-      allScreens[i].classList.remove('active');
-    }
-    
-    // Force show the login screen manually
-    var loginScreen = document.getElementById('screen-rider-login');
-    if (loginScreen) {
-      loginScreen.classList.add('active');
-    } else {
-      alert("ERROR: The HTML for screen-rider-login is missing from index.html!");
-    }
-
-    // Check if they are already logged in (will auto-switch to dashboard if true)
-    if (typeof openRiderAccess === 'function') {
-      openRiderAccess();
-    }
-    return; // STOP HERE. Don't load the customer app.
-  }
-
-  if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
-    return; /* Stop here if admin route was triggered */
-  }
-// Check if it's a specific restaurant link
-  if (checkRestaurantDeepLink()) {
-    return; // Stop here if a restaurant link was opened
-  }
-  /* 2. Initial render for normal customers */
-  updateCartBadge();
-  renderRestaurantList();
-  showScreen('customer-app');
-
-  /* 3. Fetch data */
+  /* 1. Fetch data FIRST so deep links can find restaurants */
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
@@ -48,15 +16,41 @@ async function init() {
     toast('Could not load data.');
   }
 
-  /* 4. Re-render with data */
-  renderRestaurantList();
+  /* 2. CHECK DEEP LINKS (Now that data is loaded) */
+  
+  // A. Rider Link
+  if (window.location.search.includes('rider')) {
+    var allScreens = document.querySelectorAll('.screen');
+    for (var i = 0; i < allScreens.length; i++) {
+      allScreens[i].classList.remove('active');
+    }
+    var loginScreen = document.getElementById('screen-rider-login');
+    if (loginScreen) loginScreen.classList.add('active');
+    if (typeof openRiderAccess === 'function') openRiderAccess();
+    return; 
+  }
 
-  /* 5. Restore vendor session */
+  // B. Admin Link
+  if (typeof checkAdminDeepLink === 'function' && checkAdminDeepLink()) {
+    return; 
+  }
+
+  // C. Specific Restaurant Link (?r=slug)
+  if (typeof checkRestaurantDeepLink === 'function' && checkRestaurantDeepLink()) {
+    return; // Stop here! The restaurant page is already showing.
+  }
+
+  /* 3. Initial render for normal customers */
+  updateCartBadge();
+  renderRestaurantList();
+  showScreen('customer-app');
+
+  /* 4. Restore vendor session */
   try {
     await refreshVendorContext();
   } catch (err) {}
 
-  /* 6. Start realtime */
+  /* 5. Start realtime */
   try {
     SupaRealtime.start(function () {
       if (typeof scheduleRender === 'function') scheduleRender();
@@ -80,6 +74,43 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
   init();
+}
+
+/* ============ Deep Link Handler ============ */
+function checkRestaurantDeepLink() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has('r')) return false;
+    
+    var slug = decodeURIComponent(params.get('r')).toLowerCase();
+    
+    // Find the restaurant matching the slug or ID
+    var allR = getVisibleRestaurants();
+    if (!allR || !allR.length) return false;
+
+    var target = allR.find(function(x) { 
+      var matchSlug = (x.slug || '').toLowerCase() === slug;
+      var matchId = (x.id || '').toLowerCase() === slug;
+      return matchSlug || matchId; 
+    });
+    
+    if (target) {
+      state.currentRestaurantId = target.id;
+      
+      // Select the city so the "Back" button works perfectly
+      if (target.city && typeof setSelectedCity === 'function') {
+        setSelectedCity(target.city);
+      }
+      
+      if (typeof renderRestaurantPage === 'function') renderRestaurantPage();
+      showScreen('restaurant-page');
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.warn('[Munch] Restaurant deep link failed:', e);
+    return false;
+  }
 }
 
 /* ============ Footer Info ============ */
@@ -139,27 +170,4 @@ function showInfo(topic) {
     body: '<div class="info-body">' + content + '</div>',
     actions: [{ label: 'Close', className: 'btn-teal' }]
   });
-}
-function checkRestaurantDeepLink() {
-  try {
-    var params = new URLSearchParams(window.location.search);
-    if (!params.has('r')) return false;
-    
-    var slug = params.get('r');
-    
-    // Find the restaurant matching the slug or ID
-    var allR = getVisibleRestaurants();
-    var target = allR.find(function(x) { return x.slug === slug || x.id === slug; });
-    
-    if (target) {
-      state.currentRestaurantId = target.id;
-      if (typeof renderRestaurantPage === 'function') renderRestaurantPage();
-      showScreen('restaurant-page');
-      return true;
-    }
-    return false;
-  } catch (e) {
-    console.warn('[Munch] Restaurant deep link failed:', e);
-    return false;
-  }
 }
