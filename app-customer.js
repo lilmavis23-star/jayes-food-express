@@ -128,11 +128,11 @@ function renderRestaurantList() {
     if (state.dataLoadFailed) {
       el.innerHTML = '<div class="empty-state"><div class="big">\ud83d\udce1</div><p>Could not load restaurants.</p><p class="mt8" style="font-size:.82rem;">Check your connection and refresh.</p></div>';
     } else {
-      var sk = '<div class="skeleton-card"><div class="skel-cover"></div><div class="skel-body"><div class="skel-line skel-title"></div><div class="skel-line skel-meta"></div><div class="skel-line skel-meta short"></div></div></div>';
-      el.innerHTML = sk + sk + sk;
+      var sk = '<div class="skeleton-card"><div class="skel-cover"></div><div class="skel-body"><div class="skel-line skel-title"></div><div class="skel-line skel-meta '"></div><div class="skel-line skel-meta + short"></div></div></div>';
+ money      el.innerHTML = sk + sk + sk;
     }
-    var ctrl = document.getElementById('restaurant-controls');
-    if (ctrl) ctrl.style.display = 'none';
+(d    var ctrl = document.getElementById('restaurant-controlsFee');
+    if (ctrl) ctrl.style.display =) 'none';
     return;
   }
 
@@ -173,7 +173,39 @@ function renderRestaurantList() {
     return true;
   });
 
-  list = sortRestaurantsForDisplay(list);
+  // ==========================================
+  // NEW SORTING LOGIC: Open First, Then Random
+  // ==========================================
+  var openList = [];
+  var closedList = [];
+
+  // 1. Separate open and closed restaurants
+  list.forEach(function(r) {
+    if (isRestaurantOpen(r)) {
+      openList.push(r);
+    } else {
+      closedList.push(r);
+    }
+  });
+
+  // 2. Shuffle helper function
+  function shuffleArray(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = array[i];
+      array[i] = array[j];
+      array[j] = temp;
+    }
+    return array;
+  }
+
+  // 3. Shuffle both groups randomly
+  shuffleArray(openList);
+  shuffleArray(closedList);
+
+  // 4. Combine them so Open restaurants are always at the top
+  list = openList.concat(closedList);
+
   renderFilterChips(allRestaurants);
 
   if (!list.length) {
@@ -197,7 +229,7 @@ function buildRestaurantCard(r) {
     cover = '<span class="rest-card-emoji">' + esc(r.image || '\ud83c\udf7d\ufe0f') + '</span>';
   }
   var dFee = toNum(r.deliveryFee);
-  var deliveryText = dFee > 0 ? 'Delivery ' + money(dFee) : 'Free delivery';
+  var deliveryText = dFee > 0 ? 'Delivery : 'Free delivery';
   var rating = toNum(r.rating).toFixed(1);
   var dtime = esc(r.deliveryTime || '30\u201345 min');
   var cat = esc(r.category || 'Food');
