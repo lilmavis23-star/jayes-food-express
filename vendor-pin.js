@@ -18,13 +18,17 @@ function promptVendorPin() {
     return;
   }
 
-  // 1. BULLETPROOF SCREEN SWITCHER
-  var allScreens = document.querySelectorAll('.screen');
-  for (var i = 0; i < allScreens.length; i++) {
-    allScreens[i].classList.remove('active');
+  // 1. SAFELY SWITCH SCREENS
+  if (typeof showScreen === 'function') {
+    showScreen('vendor-pin');
+  } else {
+    var allScreens = document.querySelectorAll('.screen');
+    for (var i = 0; i < allScreens.length; i++) {
+      allScreens[i].classList.remove('active');
+      allScreens[i].style.display = ''; // Clear any old inline styles
+    }
+    pinScreen.classList.add('active');
   }
-  
-  pinScreen.classList.add('active');
   window.scrollTo(0, 0);
 
   // 2. SETUP PIN STATE
