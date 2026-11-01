@@ -3,7 +3,7 @@
 
 var currentPinAttempt = "";
 var pinMode = "verify"; 
-var isVendorUnlocked = false; 
+window.isVendorUnlocked = false; // Forces it to be global
 
 function promptVendorPin() {
   var lockUntil = localStorage.getItem('munch_pin_lock_until');
@@ -18,7 +18,6 @@ function promptVendorPin() {
     return;
   }
 
-  // 1. FORCE SWITCH TO PIN SCREEN
   var allScreens = document.querySelectorAll('.screen');
   for (var i = 0; i < allScreens.length; i++) {
     allScreens[i].classList.remove('active');
@@ -28,7 +27,6 @@ function promptVendorPin() {
   pinScreen.style.display = 'block';
   window.scrollTo(0, 0);
 
-  // 2. SETUP PIN STATE
   if (lockUntil && Date.now() < parseInt(lockUntil)) {
     var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
     titleEl.textContent = 'Profile Locked';
@@ -92,7 +90,7 @@ function processPin() {
   if (pinMode === "setup") {
     localStorage.setItem('munch_vendor_pin', currentPinAttempt);
     toast('PIN created successfully');
-    isVendorUnlocked = true; 
+    window.isVendorUnlocked = true; 
     showVendorDashboard(); 
     return;
   }
@@ -101,7 +99,7 @@ function processPin() {
     localStorage.removeItem('munch_pin_fails'); 
     currentPinAttempt = "";
     updatePinDots();
-    isVendorUnlocked = true; 
+    window.isVendorUnlocked = true; 
     showVendorDashboard();
   } else {
     var fails = parseInt(localStorage.getItem('munch_pin_fails') || '0') + 1;
