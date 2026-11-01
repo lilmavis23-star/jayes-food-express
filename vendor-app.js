@@ -49,14 +49,8 @@ function showVendorDashboard() {
       '<button class="btn btn-ghost btn-block" onclick="logoutVendor()" style="color:var(--red);">Log Out</button>' +
     '</div>';
     
-  // Force switch to dashboard safely
-  var allScreens = document.querySelectorAll('.screen');
-  for (var i = 0; i < allScreens.length; i++) {
-    allScreens[i].classList.remove('active');
-    allScreens[i].style.display = 'none';
-  }
-  el.classList.add('active');
-  el.style.display = 'block';
+  // Switch to dashboard naturally
+  showScreen('vendor-dashboard');
   window.scrollTo(0, 0);
 
   loadOrdersForDashboard(r.id);
