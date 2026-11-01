@@ -162,10 +162,13 @@ function handleVendorLogin(e) {
       }
       toast('Welcome back!');
       
-      // 1. THIS IS THE CRITICAL FIX
+      // DEBUG TEST
+      alert('1. Login Success! Type of PIN function: ' + typeof promptVendorPin);
+      
       if (typeof promptVendorPin === 'function') {
         promptVendorPin();
       } else {
+        alert('2. ERROR: promptVendorPin is missing. Check if vendor-app.js is linked correctly.');
         showVendorDashboard(); 
       }
       
