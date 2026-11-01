@@ -6,69 +6,54 @@ var pinMode = "verify";
 var isVendorUnlocked = false; 
 
 function promptVendorPin() {
-  try {
-    var pinScreen = document.getElementById('screen-vendor-pin');
-    var titleEl = document.getElementById('pin-title');
-    var keypad = document.getElementById('pin-keypad');
-    var subEl = document.getElementById('pin-sub');
-    var errEl = document.getElementById('pin-error');
+  var lockUntil = localStorage.getItem('munch_pin_lock_until');
+  var keypad = document.getElementById('pin-keypad');
+  var titleEl = document.getElementById('pin-title');
+  var subEl = document.getElementById('pin-sub');
+  var errEl = document.getElementById('pin-error');
 
-    if (!pinScreen || !titleEl || !keypad) {
-      alert("ERROR: The PIN screen HTML is missing from index.html!");
-      return;
-    }
-
-    // Force hide all screens and show the PIN screen
-    var allScreens = document.querySelectorAll('.screen');
-    for (var i = 0; i < allScreens.length; i++) {
-      allScreens[i].classList.remove('active');
-    }
-    pinScreen.classList.add('active');
-
-    var lockUntil = localStorage.getItem('munch_pin_lock_until');
-    
-    if (lockUntil && Date.now() < parseInt(lockUntil)) {
-      var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
-      titleEl.textContent = 'Profile Locked';
-      subEl.textContent = 'Too many failed attempts.';
-      errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
-      keypad.style.display = 'none';
-      return;
-    }
-
-    localStorage.removeItem('munch_pin_lock_until');
-    localStorage.removeItem('munch_pin_fails');
-    keypad.style.display = 'grid';
-
-    var savedPin = localStorage.getItem('munch_vendor_pin');
-    
-    if (!savedPin) {
-      pinMode = "setup";
-      titleEl.textContent = 'Create a PIN';
-      subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
-    } else {
-      pinMode = "verify";
-      titleEl.textContent = 'Enter PIN';
-      subEl.textContent = 'Enter your 4-digit security PIN.';
-    }
-
-    currentPinAttempt = "";
-    updatePinDots();
-    errEl.textContent = "";
-
-  } catch (error) {
-    alert("PIN Screen Error: " + error.message);
+  if (!titleEl || !keypad) {
+    alert('CRITICAL ERROR: PIN screen HTML is missing from index.html');
+    return;
   }
+
+  if (lockUntil && Date.now() < parseInt(lockUntil)) {
+    var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
+    showScreen('vendor-pin');
+    titleEl.textContent = 'Profile Locked';
+    subEl.textContent = 'Too many failed attempts.';
+    errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
+    keypad.style.display = 'none';
+    return;
+  }
+
+  localStorage.removeItem('munch_pin_lock_until');
+  localStorage.removeItem('munch_pin_fails');
+  keypad.style.display = 'grid';
+
+  var savedPin = localStorage.getItem('munch_vendor_pin');
+  
+  if (!savedPin) {
+    pinMode = "setup";
+    titleEl.textContent = 'Create a PIN';
+    subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
+  } else {
+    pinMode = "verify";
+    titleEl.textContent = 'Enter PIN';
+    subEl.textContent = 'Enter your 4-digit security PIN.';
+  }
+
+  currentPinAttempt = "";
+  updatePinDots();
+  errEl.textContent = "";
+  showScreen('vendor-pin');
 }
 
 function pressPin(num) {
   if (currentPinAttempt.length >= 4) return;
   currentPinAttempt += num;
   updatePinDots();
-
-  if (currentPinAttempt.length === 4) {
-    setTimeout(processPin, 200); 
-  }
+  if (currentPinAttempt.length === 4) setTimeout(processPin, 200); 
 }
 
 function deletePin() {
@@ -98,14 +83,7 @@ function processPin() {
     localStorage.setItem('munch_vendor_pin', currentPinAttempt);
     toast('PIN created successfully');
     isVendorUnlocked = true; 
-    
-    // SAFE FALLBACK: If vendor-app.js is broken, reload the page
-    if (typeof showVendorDashboard === 'function') {
-      showVendorDashboard(); 
-    } else {
-      alert('Dashboard Error: showVendorDashboard is missing. Fix vendor-app.js.');
-      window.location.reload();
-    }
+    showVendorDashboard(); 
     return;
   }
 
@@ -114,15 +92,7 @@ function processPin() {
     currentPinAttempt = "";
     updatePinDots();
     isVendorUnlocked = true; 
-    
-    // SAFE FALLBACK
-    if (typeof showVendorDashboard === 'function') {
-      showVendorDashboard();
-    } else {
-      alert('Dashboard Error: showVendorDashboard is missing. Fix vendor-app.js.');
-      window.location.reload();
-    }
-    
+    showVendorDashboard();
   } else {
     var fails = parseInt(localStorage.getItem('munch_pin_fails') || '0') + 1;
     localStorage.setItem('munch_pin_fails', fails);
