@@ -379,3 +379,128 @@ function processPin() {
     }
   }
 }
+
+/* ============================================================
+   VENDOR PIN SECURITY (MATCHED TO HTML)
+   ============================================================ */
+
+var currentPinAttempt = "";
+var pinMode = "verify"; 
+var isVendorUnlocked = false; // Tracks if they've unlocked this session
+
+function promptVendorPin() {
+  var lockUntil = localStorage.getItem('munch_pin_lock_until');
+  var keypad = document.getElementById('pin-keypad');
+  var titleEl = document.getElementById('pin-title');
+  var subEl = document.getElementById('pin-sub');
+  var errEl = document.getElementById('pin-error');
+
+  if (!titleEl || !keypad) {
+    // If this triggers, the HTML is missing or has a typo
+    alert('CRITICAL ERROR: PIN screen HTML is missing from index.html');
+    return;
+  }
+
+  if (lockUntil && Date.now() < parseInt(lockUntil)) {
+    var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
+    showScreen('vendor-pin');
+    titleEl.textContent = 'Profile Locked';
+    subEl.textContent = 'Too many failed attempts.';
+    errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
+    keypad.style.display = 'none';
+    return;
+  }
+
+  // Reset lockout if time has passed
+  localStorage.removeItem('munch_pin_lock_until');
+  localStorage.removeItem('munch_pin_fails');
+  keypad.style.display = 'grid';
+
+  var savedPin = localStorage.getItem('munch_vendor_pin');
+  
+  if (!savedPin) {
+    pinMode = "setup";
+    titleEl.textContent = 'Create a PIN';
+    subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
+  } else {
+    pinMode = "verify";
+    titleEl.textContent = 'Enter PIN';
+    subEl.textContent = 'Enter your 4-digit security PIN.';
+  }
+
+  currentPinAttempt = "";
+  updatePinDots();
+  errEl.textContent = "";
+  showScreen('vendor-pin');
+}
+
+function pressPin(num) {
+  if (currentPinAttempt.length >= 4) return;
+  currentPinAttempt += num;
+  updatePinDots();
+
+  if (currentPinAttempt.length === 4) {
+    setTimeout(processPin, 200); 
+  }
+}
+
+function deletePin() {
+  if (currentPinAttempt.length === 0) return;
+  currentPinAttempt = currentPinAttempt.slice(0, -1);
+  updatePinDots();
+}
+
+function updatePinDots() {
+  var dots = document.querySelectorAll('.pin-dot');
+  for (var i = 0; i < dots.length; i++) {
+    if (i < currentPinAttempt.length) {
+      dots[i].style.background = 'var(--teal)';
+      dots[i].style.borderColor = 'var(--teal)';
+    } else {
+      dots[i].style.background = 'transparent';
+      dots[i].style.borderColor = 'var(--border)';
+    }
+  }
+}
+
+function processPin() {
+  var savedPin = localStorage.getItem('munch_vendor_pin');
+  var errEl = document.getElementById('pin-error');
+
+  if (pinMode === "setup") {
+    localStorage.setItem('munch_vendor_pin', currentPinAttempt);
+    toast('PIN created successfully');
+    isVendorUnlocked = true; 
+    showVendorDashboard(); 
+    return;
+  }
+
+  // Verify Mode
+  if (currentPinAttempt === savedPin) {
+    localStorage.removeItem('munch_pin_fails'); 
+    currentPinAttempt = "";
+    updatePinDots();
+    
+    isVendorUnlocked = true; 
+    showVendorDashboard();
+    
+  } else {
+    var fails = parseInt(localStorage.getItem('munch_pin_fails') || '0') + 1;
+    localStorage.setItem('munch_pin_fails', fails);
+    currentPinAttempt = "";
+    updatePinDots();
+    
+    if (fails >= 3) {
+      var lockTime = Date.now() + (25 * 60 * 1000);
+      localStorage.setItem('munch_pin_lock_until', lockTime);
+      promptVendorPin(); 
+    } else {
+      errEl.textContent = 'Incorrect PIN. ' + (3 - fails) + ' attempt' + ((3 - fails) > 1 ? 's' : '') + ' remaining.';
+      // Shake effect
+      var card = document.querySelector('#screen-vendor-pin .auth-card');
+      card.style.transform = 'translateX(-5px)';
+      setTimeout(function() { card.style.transform = 'translateX(5px)'; }, 100);
+      setTimeout(function() { card.style.transform = 'translateX(0)'; }, 200);
+    }
+  }
+}
