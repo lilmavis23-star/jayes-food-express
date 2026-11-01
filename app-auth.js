@@ -40,20 +40,28 @@ function requireVendorScreen() {
 }
 
 function openVendorAccess() {
+  alert("1. Vendor button clicked.");
+  
   if (!currentVendorUser) {
+    alert("2. No user logged in. Showing login screen.");
     openVendorLogin();
     return;
   }
 
-  if (!isVendorUnlocked) {
+  alert("3. User is logged in. isVendorUnlocked is: " + window.isVendorUnlocked);
+
+  if (!window.isVendorUnlocked) {
     if (typeof promptVendorPin === 'function') {
+      alert("4. Calling PIN screen...");
       promptVendorPin();
     } else {
+      alert("5. ERROR: promptVendorPin is missing! Going to dashboard.");
       showVendorDashboard();
     }
     return;
   }
 
+  alert("6. Unlocked. Showing dashboard...");
   showVendorDashboard();
 }
 function openVendorLogin()    { showScreen('vendor-login'); }
