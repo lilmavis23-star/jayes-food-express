@@ -18,17 +18,14 @@ function promptVendorPin() {
     return;
   }
 
-  // 1. SAFELY SWITCH SCREENS
-  if (typeof showScreen === 'function') {
-    showScreen('vendor-pin');
-  } else {
-    var allScreens = document.querySelectorAll('.screen');
-    for (var i = 0; i < allScreens.length; i++) {
-      allScreens[i].classList.remove('active');
-      allScreens[i].style.display = ''; // Clear any old inline styles
-    }
-    pinScreen.classList.add('active');
+  // 1. FORCE SWITCH TO PIN SCREEN
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].classList.remove('active');
+    allScreens[i].style.display = 'none';
   }
+  pinScreen.classList.add('active');
+  pinScreen.style.display = 'block';
   window.scrollTo(0, 0);
 
   // 2. SETUP PIN STATE
