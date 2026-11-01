@@ -107,6 +107,13 @@ function cartLines() {
 }
 
 function openHome() {
+  // Clear the ?r=restaurant-link from the URL
+  try {
+    var url = new URL(window.location.href);
+    url.searchParams.delete('r');
+    window.history.replaceState({}, '', url.toString());
+  } catch (e) {}
+
   renderRestaurantList();
   showScreen('customer-app');
   updateCartBadge();
