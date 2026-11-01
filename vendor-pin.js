@@ -61,13 +61,67 @@ function promptVendorPin() {
   }
 }
 
-function pressPin(num) {
-  if (currentPinAttempt.length >= 4) return;
-  currentPinAttempt += num;
-  updatePinDots();
+function processPin() {
+  var savedPin = localStorage.getItem('munch_vendor_pin');
+  var errEl = document.getElementById('pin-error');
 
-  if (currentPinAttempt.length === 4) {
-    setTimeout(processPin, 200); 
+  if (pinMode === "setup") {
+    localStorage.setItem('munch_vendor_pin', currentPinAttempt);
+    toast('PIN created successfully');
+    isVendorUnlocked = true; 
+    
+    // SAFE TRANSITION
+    try {
+      if (typeof showVendorDashboard === 'function') {
+        showVendorDashboard(); 
+      } else {
+        alert('ERROR: showVendorDashboard is missing! You must fix vendor-app.js.');
+        window.location.reload();
+      }
+    } catch (e) {
+      alert('Dashboard Error: ' + e.message);
+    }
+    return;
+  }
+
+  // Verify Mode
+  if (currentPinAttempt === savedPin) {
+    localStorage.removeItem('munch_pin_fails'); 
+    currentPinAttempt = "";
+    updatePinDots();
+    isVendorUnlocked = true; 
+    
+    // SAFE TRANSITION
+    try {
+      if (typeof showVendorDashboard === 'function') {
+        showVendorDashboard();
+      } else {
+        alert('ERROR: showVendorDashboard is missing! You must fix vendor-app.js.');
+        window.location.reload();
+      }
+    } catch (e) {
+      alert('Dashboard Error: ' + e.message);
+    }
+    
+  } else {
+    var fails = parseInt(localStorage.getItem('munch_pin_fails') || '0') + 1;
+    localStorage.setItem('munch_pin_fails', fails);
+    currentPinAttempt = "";
+    updatePinDots();
+    
+    if (fails >= 3) {
+      var lockTime = Date.now() + (25 * 60 * 1000);
+      localStorage.setItem('munch_pin_lock_until', lockTime);
+      promptVendorPin(); 
+    } else {
+      errEl.textContent = 'Incorrect PIN. ' + (3 - fails) + ' attempt' + ((3 - fails) > 1 ? 's' : '') + ' remaining.';
+      var card = document.querySelector('#screen-vendor-pin .auth-card');
+      if (card) {
+        card.style.transform = 'translateX(-5px)';
+        setTimeout(function() { card.style.transform = 'translateX(5px)'; }, 100);
+        setTimeout(function() { card.style.transform = 'translateX(0)'; }, 200);
+      }
+    }
   }
 }
 
