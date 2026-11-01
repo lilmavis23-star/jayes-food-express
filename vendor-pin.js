@@ -18,11 +18,15 @@ function promptVendorPin() {
     return;
   }
 
-  // 1. SWITCH TO PIN SCREEN NATURALLY
-  showScreen('vendor-pin');
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].classList.remove('active');
+    allScreens[i].style.display = 'none';
+  }
+  pinScreen.classList.add('active');
+  pinScreen.style.display = 'block';
   window.scrollTo(0, 0);
 
-  // 2. SETUP PIN STATE (Keep the rest exactly the same)
   if (lockUntil && Date.now() < parseInt(lockUntil)) {
     var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
     titleEl.textContent = 'Profile Locked';
