@@ -40,11 +40,27 @@ function requireVendorScreen() {
 }
 
 function openVendorAccess() {
+  // 1. If no user is logged in, go to login
   if (!currentVendorUser) {
     openVendorLogin();
     return;
   }
 
+  // 2. If user is logged in but restaurant data is missing (e.g., page was refreshed), fetch it first
+  if (!currentVendorRestaurant) {
+    toast('Syncing data...');
+    refreshVendorContext().then(function(r) {
+      if (!r) {
+        currentVendorUser = null;
+        openVendorLogin();
+      } else {
+        openVendorAccess(); // Data loaded! Run the check again.
+      }
+    });
+    return;
+  }
+
+  // 3. We have the data. Check if they need to enter a PIN
   if (!window.isVendorUnlocked) {
     if (typeof promptVendorPin === 'function') {
       promptVendorPin();
@@ -54,8 +70,67 @@ function openVendorAccess() {
     return;
   }
 
+  // 4. Unlocked and data loaded. Show dashboard.
   showVendorDashboard();
 }
+
+function handleVendorLogin(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var email = fieldVal('vl-email').toLowerCase();
+  var passEl = document.getElementById('vl-pass');
+  var pass = passEl ? passEl.value : '';
+  if (!email || !pass) { toast('Please enter email and password.'); return false; }
+
+  var btn = e.target.querySelector('button[type=submit]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+
+  SupaAuth.signIn(email, pass)
+    .then(function () { return refreshVendorContext(); })
+    .then(function (restaurant) {
+      if (!restaurant) {
+        toast('Signed in, but no restaurant is linked to this account.');
+        openVendorLogin();
+        return;
+      }
+      toast('Welcome back!');
+      
+      if (typeof promptVendorPin === 'function') {
+        promptVendorPin();
+      } else {
+        showVendorDashboard(); 
+      }
+      
+    })
+    .catch(function (err) {
+      console.error('[Munch] Login failed:', err);
+      var raw = err.message || 'Invalid email or password.';
+      if (/invalid login credentials/i.test(raw)) {
+        toast('Incorrect email or password.');
+      } else {
+        toast(raw);
+      }
+    })
+    .then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = 'Login'; }
+    });
+
+  return false;
+}
+
+function logoutVendor() {
+  SupaAuth.signOut().then(function () {
+    currentVendorUser = null;
+    currentVendorRestaurant = null;
+    toast('Logged out.');
+    openVendorLogin();
+  }).catch(function (err) {
+    console.warn('[Munch] Logout error:', err);
+    currentVendorUser = null;
+    currentVendorRestaurant = null;
+    openVendorLogin();
+  });
+}
+
 function openVendorLogin()    { showScreen('vendor-login'); }
 function openVendorRegister() { showScreen('vendor-register'); }
 
@@ -91,7 +166,6 @@ function handleVendorRegister(e) {
   })
     .then(function (data) {
       if (!data.session) {
-        /* Email confirmation is ON */
         showModal({
           title: 'Check your inbox',
           body:
@@ -142,63 +216,6 @@ function handleVendorRegister(e) {
   return false;
 }
 
-function handleVendorLogin(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  var email = fieldVal('vl-email').toLowerCase();
-  var passEl = document.getElementById('vl-pass');
-  var pass = passEl ? passEl.value : '';
-  if (!email || !pass) { toast('Please enter email and password.'); return false; }
-
-  var btn = e.target.querySelector('button[type=submit]');
-  if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
-
-  SupaAuth.signIn(email, pass)
-    .then(function () { return refreshVendorContext(); })
-    .then(function (restaurant) {
-      if (!restaurant) {
-        toast('Signed in, but no restaurant is linked to this account.');
-        openVendorLogin();
-        return;
-      }
-      toast('Welcome back!');
-      
-      // Trigger the PIN screen
-      if (typeof promptVendorPin === 'function') {
-        promptVendorPin();
-      } else {
-        showVendorDashboard(); 
-      }
-      
-    })
-    .catch(function (err) {
-      console.error('[Munch] Login failed:', err);
-      var raw = err.message || 'Invalid email or password.';
-      if (/invalid login credentials/i.test(raw)) {
-        toast('Incorrect email or password.');
-      } else {
-        toast(raw);
-      }
-    })
-    .then(function () {
-      if (btn) { btn.disabled = false; btn.textContent = 'Login'; }
-    });
-
-  return false;
-}
-
-function logoutVendor() {
-  SupaAuth.signOut().then(function () {
-    currentVendorUser = null;
-    currentVendorRestaurant = null;
-    toast('Logged out.');
-    openVendorLogin();
-  }).catch(function (err) {
-    console.warn('[Munch] Logout error:', err);
-    currentVendorUser = null;
-    currentVendorRestaurant = null;
-    openVendorLogin();
-  });
-}
 /* ============ Resend confirmation email ============ */
 function openResendConfirm() {
   showModal({
@@ -232,6 +249,7 @@ function openResendConfirm() {
     ]
   });
 }
+
 /* ============ Forgot & Reset Password ============ */
 function openForgotPassword() {
   showModal({
@@ -276,4 +294,3 @@ function handlePasswordReset(e) {
   });
   return false;
 }
-
