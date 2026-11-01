@@ -48,7 +48,21 @@ function showVendorDashboard() {
       '<button class="btn btn-outline btn-block" onclick="openOpeningHours()" style="margin-bottom:10px;display:flex;justify-content:center;align-items:center;">' + iconClock + ' Opening Hours</button>' +
       '<button class="btn btn-ghost btn-block" onclick="logoutVendor()" style="color:var(--red);">Log Out</button>' +
     '</div>';
-  showScreen('vendor-dashboard');
+  // AT THE BOTTOM OF showVendorDashboard():
+  
+  // Force switch to dashboard
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].classList.remove('active');
+    allScreens[i].style.display = 'none';
+  }
+  el.classList.add('active');
+  el.style.display = 'block';
+  window.scrollTo(0, 0);
+
+  loadOrdersForDashboard(r.id);
+  if (typeof ensureOrdersRealtime === 'function') ensureOrdersRealtime();
+}
   loadOrdersForDashboard(r.id);
   if (typeof ensureOrdersRealtime === 'function') ensureOrdersRealtime();
 }
