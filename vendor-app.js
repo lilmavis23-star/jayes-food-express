@@ -265,36 +265,45 @@ var pinMode = "verify"; // "verify" or "setup"
 
 function promptVendorPin() {
   var lockUntil = localStorage.getItem('munch_pin_lock_until');
+  var keypad = document.getElementById('pin-keypad');
+  
   if (lockUntil && Date.now() < parseInt(lockUntil)) {
     var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
     showScreen('vendor-pin');
-    document.getElementById('pin-title').textContent = 'Profile Locked';
-    document.getElementById('pin-sub').textContent = 'Too many failed attempts.';
-    document.getElementById('pin-error').textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
-    document.getElementById('pin-keypad').style.display = 'none';
+    var titleEl = document.getElementById('pin-title');
+    var subEl = document.getElementById('pin-sub');
+    var errEl = document.getElementById('pin-error');
+    if (titleEl) titleEl.textContent = 'Profile Locked';
+    if (subEl) subEl.textContent = 'Too many failed attempts.';
+    if (errEl) errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
+    if (keypad) keypad.style.display = 'none';
     return;
   }
 
   // Reset lockout if time has passed
   localStorage.removeItem('munch_pin_lock_until');
   localStorage.removeItem('munch_pin_fails');
-  document.getElementById('pin-keypad').style.display = 'grid';
+  if (keypad) keypad.style.display = 'grid';
 
   var savedPin = localStorage.getItem('munch_vendor_pin');
+  var titleEl = document.getElementById('pin-title');
+  var subEl = document.getElementById('pin-sub');
   
   if (!savedPin) {
     pinMode = "setup";
-    document.getElementById('pin-title').textContent = 'Create a PIN';
-    document.getElementById('pin-sub').textContent = 'Set a 4-digit PIN to secure your dashboard.';
+    if (titleEl) titleEl.textContent = 'Create a PIN';
+    if (subEl) subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
   } else {
     pinMode = "verify";
-    document.getElementById('pin-title').textContent = 'Enter PIN';
-    document.getElementById('pin-sub').textContent = 'Enter your 4-digit security PIN.';
+    if (titleEl) titleEl.textContent = 'Enter PIN';
+    if (subEl) subEl.textContent = 'Enter your 4-digit security PIN.';
   }
 
   currentPinAttempt = "";
   updatePinDots();
-  document.getElementById('pin-error').textContent = "";
+  var errEl = document.getElementById('pin-error');
+  if (errEl) errEl.textContent = "";
+  
   showScreen('vendor-pin');
 }
 
