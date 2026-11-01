@@ -2,16 +2,11 @@
 /* Munch Express — vendor dashboard and menu manager. */
 
 function showVendorDashboard() {
-  var el = document.getElementById('screen-vendor-dashboard');
-  if (!el) {
-    alert("CRITICAL: <section id='screen-vendor-dashboard'> is missing from index.html!");
-    return;
-  }
-
   var ctx = requireVendorScreen();
   if (!ctx) return;
-  
   var r = ctx.restaurant;
+  var el = document.getElementById('screen-vendor-dashboard');
+  if (!el) return;
   var open = isRestaurantOpen(r);
   var count = getProductsFor(r.id).length;
   var avail = getProductsFor(r.id).filter(function (p) { return p.available !== false; }).length;
@@ -54,8 +49,14 @@ function showVendorDashboard() {
       '<button class="btn btn-ghost btn-block" onclick="logoutVendor()" style="color:var(--red);">Log Out</button>' +
     '</div>';
     
-  // Switch to dashboard naturally
-  showScreen('vendor-dashboard');
+  // Force switch to dashboard safely
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].classList.remove('active');
+    allScreens[i].style.display = 'none';
+  }
+  el.classList.add('active');
+  el.style.display = 'block';
   window.scrollTo(0, 0);
 
   loadOrdersForDashboard(r.id);
