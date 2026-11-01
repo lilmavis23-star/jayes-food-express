@@ -1325,3 +1325,13 @@ html, body {
 a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .vendor-order-card {
   touch-action: manipulation !important;
 }
+/* ============================================================
+   FORCE SCREENS TO HIDE PROPERLY
+   ============================================================ */
+.screen {
+  display: none !important;
+}
+.screen.active {
+  display: block !important;
+  animation: fadeIn 0.25s ease-in-out;
+}
