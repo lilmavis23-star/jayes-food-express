@@ -264,49 +264,65 @@ var currentPinAttempt = "";
 var pinMode = "verify"; // "verify" or "setup"
 
 function promptVendorPin() {
-  var lockUntil = localStorage.getItem('munch_pin_lock_until');
-  var keypad = document.getElementById('pin-keypad');
-  
-  if (lockUntil && Date.now() < parseInt(lockUntil)) {
-    var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
-    showScreen('vendor-pin');
+  try {
+    var pinScreen = document.getElementById('screen-vendor-pin');
     var titleEl = document.getElementById('pin-title');
+    var keypad = document.getElementById('pin-keypad');
+
+    if (!pinScreen) {
+      alert("CRITICAL ERROR: <section id='screen-vendor-pin'> is MISSING from index.html!");
+      return;
+    }
+    if (!titleEl || !keypad) {
+      alert("CRITICAL ERROR: The HTML inside the PIN screen is broken.");
+      return;
+    }
+
+    // 1. Force hide all screens and show the PIN screen
+    var allScreens = document.querySelectorAll('.screen');
+    for (var i = 0; i < allScreens.length; i++) {
+      allScreens[i].classList.remove('active');
+    }
+    pinScreen.classList.add('active');
+
+    // 2. Setup the PIN state
+    var lockUntil = localStorage.getItem('munch_pin_lock_until');
     var subEl = document.getElementById('pin-sub');
     var errEl = document.getElementById('pin-error');
-    if (titleEl) titleEl.textContent = 'Profile Locked';
-    if (subEl) subEl.textContent = 'Too many failed attempts.';
-    if (errEl) errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
-    if (keypad) keypad.style.display = 'none';
-    return;
+
+    if (lockUntil && Date.now() < parseInt(lockUntil)) {
+      var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
+      titleEl.textContent = 'Profile Locked';
+      subEl.textContent = 'Too many failed attempts.';
+      errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
+      keypad.style.display = 'none';
+      return;
+    }
+
+    localStorage.removeItem('munch_pin_lock_until');
+    localStorage.removeItem('munch_pin_fails');
+    keypad.style.display = 'grid';
+
+    var savedPin = localStorage.getItem('munch_vendor_pin');
+    
+    if (!savedPin) {
+      pinMode = "setup";
+      titleEl.textContent = 'Create a PIN';
+      subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
+    } else {
+      pinMode = "verify";
+      titleEl.textContent = 'Enter PIN';
+      subEl.textContent = 'Enter your 4-digit security PIN.';
+    }
+
+    currentPinAttempt = "";
+    updatePinDots();
+    errEl.textContent = "";
+
+  } catch (error) {
+    alert("PIN Screen Error: " + error.message);
   }
-
-  // Reset lockout if time has passed
-  localStorage.removeItem('munch_pin_lock_until');
-  localStorage.removeItem('munch_pin_fails');
-  if (keypad) keypad.style.display = 'grid';
-
-  var savedPin = localStorage.getItem('munch_vendor_pin');
-  var titleEl = document.getElementById('pin-title');
-  var subEl = document.getElementById('pin-sub');
-  
-  if (!savedPin) {
-    pinMode = "setup";
-    if (titleEl) titleEl.textContent = 'Create a PIN';
-    if (subEl) subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
-  } else {
-    pinMode = "verify";
-    if (titleEl) titleEl.textContent = 'Enter PIN';
-    if (subEl) subEl.textContent = 'Enter your 4-digit security PIN.';
-  }
-
-  currentPinAttempt = "";
-  updatePinDots();
-  var errEl = document.getElementById('pin-error');
-  if (errEl) errEl.textContent = "";
-  
-  showScreen('vendor-pin');
 }
-
 function pressPin(num) {
   if (currentPinAttempt.length >= 4) return;
   currentPinAttempt += num;
