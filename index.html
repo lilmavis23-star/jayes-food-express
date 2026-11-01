@@ -159,7 +159,7 @@
       </div>
     </section>
      
-    <!-- ============ VENDOR PIN LOCK ============ -->
+  <!-- ============ VENDOR PIN LOCK ============ -->
     <section id="screen-vendor-pin" class="screen">
       <div class="auth-wrap">
         <div class="auth-card" style="text-align: center;">
@@ -173,28 +173,28 @@
           <p class="sub" id="pin-sub">Enter your 4-digit security PIN.</p>
           
           <div id="pin-dots" style="display: flex; justify-content: center; gap: 12px; margin: 24px 0;">
-            <div class="pin-dot"></div>
-            <div class="pin-dot"></div>
-            <div class="pin-dot"></div>
-            <div class="pin-dot"></div>
+            <div class="pin-dot" style="width:16px; height:16px; border-radius:50%; border:2px solid var(--border); transition:all 0.2s;"></div>
+            <div class="pin-dot" style="width:16px; height:16px; border-radius:50%; border:2px solid var(--border); transition:all 0.2s;"></div>
+            <div class="pin-dot" style="width:16px; height:16px; border-radius:50%; border:2px solid var(--border); transition:all 0.2s;"></div>
+            <div class="pin-dot" style="width:16px; height:16px; border-radius:50%; border:2px solid var(--border); transition:all 0.2s;"></div>
           </div>
 
           <p id="pin-error" style="color: var(--red); font-size: 13px; font-weight: 700; min-height: 20px; margin-bottom: 16px;"></p>
 
           <!-- Keypad -->
           <div id="pin-keypad" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 280px; margin: 0 auto;">
-            <button class="btn btn-outline pin-btn" onclick="pressPin('1')">1</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('2')">2</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('3')">3</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('4')">4</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('5')">5</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('6')">6</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('7')">7</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('8')">8</button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('9')">9</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('1')">1</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('2')">2</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('3')">3</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('4')">4</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('5')">5</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('6')">6</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('7')">7</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('8')">8</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('9')">9</button>
             <button class="btn btn-outline pin-btn" style="visibility: hidden;"></button>
-            <button class="btn btn-outline pin-btn" onclick="pressPin('0')">0</button>
-            <button class="btn btn-outline pin-btn" onclick="deletePin()" style="color: var(--red);">⌫</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;" onclick="pressPin('0')">0</button>
+            <button class="btn btn-outline pin-btn" style="height:56px;font-size:20px;color:var(--red);" onclick="deletePin()">⌫</button>
           </div>
           
           <button class="btn-ghost" style="margin-top: 24px; color: var(--muted);" onclick="logoutVendor()">Log out</button>
