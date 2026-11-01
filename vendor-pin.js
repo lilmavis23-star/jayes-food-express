@@ -62,8 +62,6 @@ function promptVendorPin() {
 }
 
 function pressPin(num) {
-  alert("Button " + num + " clicked!"); // <--- TEST ALERT
-  
   if (currentPinAttempt.length >= 4) return;
   currentPinAttempt += num;
   updatePinDots();
