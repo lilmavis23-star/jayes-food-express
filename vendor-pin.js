@@ -22,10 +22,9 @@ function promptVendorPin() {
   var allScreens = document.querySelectorAll('.screen');
   for (var i = 0; i < allScreens.length; i++) {
     allScreens[i].classList.remove('active');
-    allScreens[i].style.display = 'none';
   }
+  
   pinScreen.classList.add('active');
-  pinScreen.style.display = 'block';
   window.scrollTo(0, 0);
 
   // 2. SETUP PIN STATE
