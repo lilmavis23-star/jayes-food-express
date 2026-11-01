@@ -154,11 +154,13 @@ function handleVendorLogin(e) {
       }
       toast('Welcome back!');
       
-      // === THE NEW PIN LOCK LOGIC ===
+      alert('Login successful! Loading PIN screen...'); // <-- TEST
+      
       if (typeof promptVendorPin === 'function') {
         promptVendorPin();
       } else {
-        showVendorDashboard(); // Fallback just in case
+        alert('ERROR: promptVendorPin function is missing!'); // <-- TEST
+        showVendorDashboard(); 
       }
       
     })
