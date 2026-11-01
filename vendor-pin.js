@@ -11,15 +11,26 @@ function promptVendorPin() {
   var titleEl = document.getElementById('pin-title');
   var subEl = document.getElementById('pin-sub');
   var errEl = document.getElementById('pin-error');
+  var pinScreen = document.getElementById('screen-vendor-pin');
 
-  if (!titleEl || !keypad) {
+  if (!titleEl || !keypad || !pinScreen) {
     alert('CRITICAL ERROR: PIN screen HTML is missing from index.html');
     return;
   }
 
+  // 1. BULLETPROOF SCREEN SWITCHER
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].classList.remove('active');
+    allScreens[i].style.display = 'none';
+  }
+  pinScreen.classList.add('active');
+  pinScreen.style.display = 'block';
+  window.scrollTo(0, 0);
+
+  // 2. SETUP PIN STATE
   if (lockUntil && Date.now() < parseInt(lockUntil)) {
     var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
-    showScreen('vendor-pin');
     titleEl.textContent = 'Profile Locked';
     subEl.textContent = 'Too many failed attempts.';
     errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
@@ -46,11 +57,6 @@ function promptVendorPin() {
   currentPinAttempt = "";
   updatePinDots();
   errEl.textContent = "";
-
-  // DEBUG TEST
-  alert('A. About to call showScreen...');
-  showScreen('vendor-pin');
-  alert('B. showScreen was called!');
 }
 
 function pressPin(num) {
