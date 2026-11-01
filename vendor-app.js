@@ -7,7 +7,15 @@ function showVendorDashboard() {
     alert("CRITICAL: <section id='screen-vendor-dashboard'> is missing from index.html!");
     return;
   }
-  // ... rest of the function
+
+  var ctx = requireVendorScreen();
+  if (!ctx) return;
+  
+  var r = ctx.restaurant;
+  var open = isRestaurantOpen(r);
+  var count = getProductsFor(r.id).length;
+  var avail = getProductsFor(r.id).filter(function (p) { return p.available !== false; }).length;
+  
   var isPending = r.approved !== true;
   var pendingBanner = isPending 
     ? '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:12px;padding:12px;margin:16px 16px 0;"><p style="font-size:12px;font-weight:800;color:#C66436;margin:0 0 2px;">Pending Review</p><p style="font-size:11px;color:#8A4520;margin:0;">Customers cannot see your restaurant until approved.</p></div>' 
