@@ -1335,3 +1335,13 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
   display: block !important;
   animation: fadeIn 0.25s ease-in-out;
 }
+/* ============================================================
+   FORCE SCREENS TO HIDE PROPERLY
+   ============================================================ */
+.screen {
+  display: none !important;
+}
+.screen.active {
+  display: block !important;
+  animation: fadeIn 0.25s ease-in-out;
+}
