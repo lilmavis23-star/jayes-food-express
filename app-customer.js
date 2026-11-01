@@ -114,6 +114,12 @@ function openHome() {
     window.history.replaceState({}, '', url.toString());
   } catch (e) {}
 
+  // Wipe out any forced inline styles from the PIN screen
+  var allScreens = document.querySelectorAll('.screen');
+  for (var i = 0; i < allScreens.length; i++) {
+    allScreens[i].style.display = ''; 
+  }
+
   renderRestaurantList();
   showScreen('customer-app');
   updateCartBadge();
