@@ -6,7 +6,16 @@
 
 async function init() {
   
-  /* 1. Fetch data FIRST so deep links can find restaurants */
+  /* 1. Show the UI immediately (This triggers the skeleton loaders) */
+  updateCartBadge();
+  renderRestaurantList(); 
+  
+  // Show the customer app immediately unless it's a special link
+  if (!window.location.search.includes('rider') && !window.location.search.includes('admin')) {
+    showScreen('customer-app');
+  }
+
+  /* 2. Fetch data in the background */
   try {
     await SupaData.loadAll();
     state.dataLoaded = true;
@@ -16,7 +25,7 @@ async function init() {
     toast('Could not load data.');
   }
 
-  /* 2. CHECK DEEP LINKS (Now that data is loaded) */
+  /* 3. CHECK DEEP LINKS (Now that data is loaded) */
   
   // A. Rider Link
   if (window.location.search.includes('rider')) {
@@ -40,17 +49,15 @@ async function init() {
     return; // Stop here! The restaurant page is already showing.
   }
 
-  /* 3. Initial render for normal customers */
-  updateCartBadge();
+  /* 4. Re-render home with actual data */
   renderRestaurantList();
-  showScreen('customer-app');
 
-  /* 4. Restore vendor session */
+  /* 5. Restore vendor session silently */
   try {
     await refreshVendorContext();
   } catch (err) {}
 
-  /* 5. Start realtime */
+  /* 6. Start realtime */
   try {
     SupaRealtime.start(function () {
       if (typeof scheduleRender === 'function') scheduleRender();
