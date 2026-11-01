@@ -40,13 +40,13 @@ function requireVendorScreen() {
 }
 
 function openVendorAccess() {
-  // 1. If no user, go to login
+  // 1. If no user is logged in, go to login
   if (!currentVendorUser) {
     openVendorLogin();
     return;
   }
 
-  // 2. If logged in but data is missing (e.g., page refreshed), sync it first
+  // 2. If user is logged in but restaurant data is missing (e.g., page was refreshed), fetch it first
   if (!currentVendorRestaurant) {
     toast('Syncing data...');
     refreshVendorContext().then(function(r) {
@@ -54,28 +54,26 @@ function openVendorAccess() {
         currentVendorUser = null;
         openVendorLogin();
       } else {
-        // Data synced successfully. Now show PIN or Dashboard.
-        if (!window.isVendorUnlocked) {
-          promptVendorPin();
-        } else {
-          showVendorDashboard();
-        }
+        openVendorAccess(); // Data loaded! Run the check again.
       }
-    }).catch(function(err) {
-      console.error("Sync failed:", err);
-      currentVendorUser = null;
-      openVendorLogin();
     });
     return;
   }
 
-  // 3. We have data. Show PIN or Dashboard.
+  // 3. We have the data. Check if they need to enter a PIN
   if (!window.isVendorUnlocked) {
-    promptVendorPin();
-  } else {
-    showVendorDashboard();
+    if (typeof promptVendorPin === 'function') {
+      promptVendorPin();
+    } else {
+      showVendorDashboard();
+    }
+    return;
   }
+
+  // 4. Unlocked and data loaded. Show dashboard.
+  showVendorDashboard();
 }
+
 function handleVendorLogin(e) {
   if (e && e.preventDefault) e.preventDefault();
   var email = fieldVal('vl-email').toLowerCase();
@@ -133,11 +131,7 @@ function logoutVendor() {
   });
 }
 
-function openVendorLogin() {
-  var el = document.getElementById('screen-vendor-login');
-  if (!el) alert("CRITICAL: <section id='screen-vendor-login'> is missing from index.html!");
-  showScreen('vendor-login');
-}
+function openVendorLogin()    { showScreen('vendor-login'); }
 function openVendorRegister() { showScreen('vendor-register'); }
 
 function handleVendorRegister(e) {
