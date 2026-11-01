@@ -46,7 +46,11 @@ function promptVendorPin() {
   currentPinAttempt = "";
   updatePinDots();
   errEl.textContent = "";
+
+  // DEBUG TEST
+  alert('A. About to call showScreen...');
   showScreen('vendor-pin');
+  alert('B. showScreen was called!');
 }
 
 function pressPin(num) {
