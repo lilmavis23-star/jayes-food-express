@@ -264,15 +264,23 @@ var currentPinAttempt = "";
 var pinMode = "verify"; // "verify" or "setup"
 
 function promptVendorPin() {
-  try {
-    var pinScreen = document.getElementById('screen-vendor-pin');
-    var titleEl = document.getElementById('pin-title');
-    var keypad = document.getElementById('pin-keypad');
-
-    if (!pinScreen) {
-      alert("CRITICAL ERROR: <section id='screen-vendor-pin'> is MISSING from index.html!");
-      return;
-    }
+  var pinScreen = document.getElementById('screen-vendor-pin');
+  
+  if (!pinScreen) {
+    alert('3. ERROR: <section id="screen-vendor-pin"> is completely missing from index.html!');
+    return;
+  }
+  
+  // Check how much HTML is inside it
+  var contentLength = pinScreen.innerHTML.length;
+  alert('4. PIN Screen found! It contains ' + contentLength + ' characters of HTML.');
+  
+  if (contentLength < 100) {
+    alert('5. ERROR: The PIN screen HTML is truncated/empty! You need to re-paste the HTML.');
+    return;
+  }
+  
+  // ... (the rest of the original function goes here: var titleEl = ...
     if (!titleEl || !keypad) {
       alert("CRITICAL ERROR: The HTML inside the PIN screen is broken.");
       return;
