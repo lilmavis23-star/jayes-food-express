@@ -1345,3 +1345,30 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
   display: block !important;
   animation: fadeIn 0.25s ease-in-out;
 }
+/* ============================================================
+   ADMIN DASHBOARD REVAMP
+   ============================================================ */
+.admin-header { padding: 20px 16px 10px; }
+.admin-header h2 { color: var(--teal); font-size: 24px; font-weight: 800; margin: 0 0 4px; }
+.admin-header p { color: var(--muted); font-size: 14px; margin: 0; }
+
+/* Top Stats Grid */
+.admin-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+.admin-stat-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+.admin-stat-card .label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.admin-stat-card .value { font-size: 24px; font-weight: 900; color: var(--text); line-height: 1; }
+.admin-stat-card .value.teal { color: var(--teal); }
+.admin-stat-card .value.orange { color: var(--orange); }
+
+/* Chart Card */
+.chart-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin: 0 16px 16px; padding: 18px 16px 14px; box-shadow: var(--shadow); }
+.chart-card h3 { font-size: 14px; font-weight: 800; color: var(--text); margin: 0 0 20px; display: flex; justify-content: space-between; align-items: center; }
+.chart-container { display: flex; align-items: flex-end; justify-content: space-between; height: 140px; gap: 6px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+.chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 8px; }
+.chart-bar { width: 100%; max-width: 32px; background: linear-gradient(180deg, var(--teal) 0%, var(--teal-dark) 100%); border-radius: 6px 6px 0 0; position: relative; transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); min-height: 4px; }
+.chart-bar:hover { background: var(--orange); }
+.chart-label { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+
+/* Trend Indicator */
+.trend-up { color: var(--green); background: var(--green-bg); padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+.trend-down { color: var(--red); background: var(--red-bg); padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
