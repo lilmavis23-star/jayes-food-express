@@ -266,3 +266,36 @@ function saveFood() {
     toast(err.message || 'Could not save food.');
   });
 }
+function openNotificationSettings() {
+  var ctx = requireVendorScreen();
+  if (!ctx) return;
+  var r = ctx.restaurant;
+  var topic = r.ntfyTopic || 'munch-' + r.slug; // Fallback to slug if topic is missing
+
+  showModal({
+    title: 'Push Notifications',
+    body: 
+      '<p style="font-size:13px;color:var(--text);margin-bottom:14px;line-height:1.5;">' +
+        'Munch Express uses <strong>ntfy.sh</strong> to send free, instant push notifications to your phone when a new order arrives.' +
+      '</p>' +
+      '<div class="field" style="margin-bottom:8px;">' +
+        '<label>Your Unique Topic</label>' +
+        '<input type="text" value="' + esc(topic) + '" readonly onclick="this.select()" style="font-family:monospace; font-size:15px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-color:var(--teal);">' +
+      '</div>' +
+      '<p style="font-size:12px;color:var(--muted);margin-bottom:16px;">' +
+        'To get alerts, download the <strong>ntfy app</strong> (iOS or Android), tap "+" to subscribe, and paste this topic code.' +
+      '</p>',
+    actions: [
+      { label: 'Copy Topic', className: 'btn-teal', keepOpen: true, onClick: function() {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(topic).then(function() {
+              toast('Topic copied to clipboard!');
+            });
+          } else {
+            toast('Copy manually: ' + topic);
+          }
+      }},
+      { label: 'Done', className: 'btn-outline' }
+    ]
+  });
+}
