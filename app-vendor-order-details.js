@@ -88,9 +88,24 @@ function renderOrderDetailBody(o) {
     
     // Check if lat/lng exists and add the Google Maps button
     if (o.delivery_lat && o.delivery_lng) {
-      html += '<a href="https://maps.google.com/maps?q=' + o.delivery_lat + ',' + o.delivery_lng + '" target="_blank" rel="noopener" class="btn btn-outline btn-block" style="margin-top: 12px; color: var(--teal); border-color: var(--teal-soft); background: var(--teal-soft); font-weight: 800; font-size: 13px; height: 44px;">' +
+      // 1. Get the restaurant's location
+      var rest = getRestaurant(o.restaurant_id) || currentVendorRestaurant;
+      
+      // 2. Build the directions URL
+      var dest = o.delivery_lat + ',' + o.delivery_lng;
+      var mapUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + dest;
+      
+      // 3. If the restaurant has coordinates, add them as the origin
+      if (rest && rest.lat && rest.lng) {
+        mapUrl += '&origin=' + rest.lat + ',' + rest.lng + '&travelmode=driving';
+      } else {
+        // Fallback: if no restaurant coords, just route to the destination from current location
+        mapUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=driving';
+      }
+
+      html += '<a href="' + mapUrl + '" target="_blank" rel="noopener" class="btn btn-outline btn-block" style="margin-top: 12px; color: var(--teal); border-color: var(--teal-soft); background: var(--teal-soft); font-weight: 800; font-size: 13px; height: 44px;">' +
         '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
-        'Open Location in Google Maps' +
+        'Start Navigation' +
       '</a>';
     }
   }
