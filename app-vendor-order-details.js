@@ -41,7 +41,7 @@ function renderOrderDetailBody(o) {
   var items = Array.isArray(o.items) ? o.items : [];
   var isDel = o.order_option === 'Delivery';
 
-  /* --- 1. Status Stepper (Simplified for Vendor Delivery) --- */
+  /* --- 1. Status Stepper --- */
   var steps = [
     { key: 'awaiting', label: 'Placed' },
     { key: 'accepted', label: 'Accepted' },
@@ -50,11 +50,7 @@ function renderOrderDetailBody(o) {
   ];
 
   var currentIndex = steps.findIndex(function(s) { return s.key === status; });
-  
-  // If there's a legacy order stuck in 'searching_rider', treat it as 'ready'
-  if (status === 'searching_rider' || status === 'rider_assigned' || status === 'picked_up') {
-    currentIndex = 2; // Show it at the "Ready" stage
-  }
+  if (status === 'searching_rider' || status === 'rider_assigned' || status === 'picked_up') currentIndex = 2;
   if (currentIndex === -1) currentIndex = 0;
 
   var stepperHTML = '<div class="status-stepper" style="overflow-x:auto; padding-bottom:8px;">';
@@ -84,9 +80,21 @@ function renderOrderDetailBody(o) {
   html += '<div class="form-card">' +
     '<h3>Customer Details</h3>' +
     '<div class="row-between"><span class="rs">Name</span><span class="rt">' + esc(o.customer_name || '-') + '</span></div>' +
-    '<div class="row-between"><span class="rs">Phone</span><span class="rt"><a href="tel:' + esc(o.customer_phone || '') + '" style="color:var(--teal);text-decoration:none;">' + esc(o.customer_phone || '-') + '</a></span></div>' +
-    (isDel ? '<div class="row-between"><span class="rs">Location</span><span class="rt" style="text-align:right;max-width:60%;">' + esc(o.delivery_location || '-') + '</span></div>' : '') +
-  '</div>';
+    '<div class="row-between"><span class="rs">Phone</span><span class="rt"><a href="tel:' + esc(o.customer_phone || '') + '" style="color:var(--teal);text-decoration:none;">' + esc(o.customer_phone || '-') + '</a></span></div>';
+    
+  // Add the Delivery Location and Map Button
+  if (isDel) {
+    html += '<div class="row-between"><span class="rs">Address</span><span class="rt" style="text-align:right;max-width:60%;">' + esc(o.delivery_location || '-') + '</span></div>';
+    
+    // Check if lat/lng exists and add the Google Maps button
+    if (o.delivery_lat && o.delivery_lng) {
+      html += '<a href="https://maps.google.com/maps?q=' + o.delivery_lat + ',' + o.delivery_lng + '" target="_blank" rel="noopener" class="btn btn-outline btn-block" style="margin-top: 12px; color: var(--teal); border-color: var(--teal-soft); background: var(--teal-soft); font-weight: 800; font-size: 13px; height: 44px;">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+        'Open Location in Google Maps' +
+      '</a>';
+    }
+  }
+  html += '</div>';
 
   /* --- 3. Receipt --- */
   html += '<div class="form-card">' +
@@ -132,7 +140,6 @@ function renderOrderDetailBody(o) {
     actionHTML = '<button class="btn btn-orange btn-block" onclick="updateOrderStatus(\'' + esc(o.id) + '\',\'ready\')" style="height:52px;font-size:16px;">Mark as Ready</button>';
   } 
   else if (status === 'ready' || status === 'searching_rider' || status === 'rider_assigned' || status === 'picked_up') {
-    // Vendor handles the delivery now
     actionHTML = '<button class="btn btn-block" onclick="updateOrderStatus(\'' + o.id + '\',\'delivered\')" style="height:52px;font-size:16px;background:#3E8B5F;color:#fff;">Mark as ' + (isDel ? 'Delivered' : 'Picked Up') + '</button>';
   } 
   else if (status === 'delivered') {
