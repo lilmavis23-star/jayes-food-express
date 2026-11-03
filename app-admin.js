@@ -17,24 +17,20 @@ function renderAdminScreen() {
   if (!el) return;
 
   var h = '';
-  h += '<div class="dash-head">';
-  h += '<button class="back-btn" onclick="adminLogout()">Log out</button>';
-  h += '<h2>Admin</h2>';
-  h += '<p>All restaurants and fees owed</p>';
+  h += '<div class="admin-header">';
+  h += '  <h2>Admin Panel</h2>';
+  h += '  <p>Manage Munch Express</p>';
+  h += '</div>';
+  
+  h += '<div style="padding:0 16px 14px; display:flex; gap:10px;">';
+  h += '  <button onclick="openAdminSupport()" style="flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;box-shadow:var(--shadow);">Support Tickets</button>';
+  h += '  <button onclick="openAdminRiders()" style="flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;box-shadow:var(--shadow);position:relative;">Riders';
+  h += '    <span id="riders-pending-count" style="position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:2px solid #fff;">0</span>';
+  h += '  </button>';
   h += '</div>';
 
-  h += '<div style="padding:0 16px 14px;">';
-  h += '<button onclick="openAdminSupport()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;margin-bottom:10px;">';
-  h += '<span>🎧 Support Tickets</span>';
-  h += '</button>';
-  h += '<button onclick="openAdminRiders()" style="width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;">';
-  h += '<span>🛵 Riders</span>';
-  h += '<span id="riders-pending-count" style="background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;min-width:24px;text-align:center;">0</span>';
-  h += '</button>';
-  h += '</div>';
-
-  h += '<div id="admin-body" style="padding:0 16px 24px;">';
-  h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading...</p>';
+  h += '<div id="admin-body" style="padding-bottom:40px;">';
+  h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading data...</p>';
   h += '</div>';
   
   el.innerHTML = h;
@@ -64,18 +60,23 @@ function renderAdminBody(orders, restaurants, products) {
   }
 
   var stats = {};
+  var totalRevenue = 0;
   for (var i = 0; i < orders.length; i++) {
     var o = orders[i];
     var key = o.restaurant_id || 'unknown';
     if (!stats[key]) stats[key] = { orders: 0, sales: 0, fees: 0 };
     stats[key].orders += 1;
     stats[key].sales += Number(o.grand_total) || 0;
+    totalRevenue += Number(o.grand_total) || 0;
     
     // IMPORTANT: Only add the fee if it hasn't been paid yet!
     if (!o.is_fee_paid) {
       stats[key].fees += Number(o.service_fee) || 0;
     }
   }
+
+  // Calculate Chart Data (Last 7 days)
+  var chartData = buildChartData(orders);
 
   var dishCount = {};
   for (var j = 0; j < products.length; j++) {
@@ -107,8 +108,9 @@ function renderAdminBody(orders, restaurants, products) {
 
   var html = '';
 
+  // 1. Pending Approvals
   if (pending.length) {
-    html += '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:14px;padding:16px;margin-bottom:18px;">';
+    html += '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:16px;padding:16px;margin:0 16px 18px;">';
     html += '<p style="font-size:12px;font-weight:800;color:#C66436;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;">Pending Approval</p>';
     html += '<p style="font-size:13px;color:var(--muted);margin:0 0 14px;">' + pending.length + ' restaurant' + (pending.length === 1 ? '' : 's') + ' waiting for your review</p>';
     for (var q = 0; q < pending.length; q++) {
@@ -117,17 +119,30 @@ function renderAdminBody(orders, restaurants, products) {
     html += '</div>';
   }
 
-  html += '<div style="background:var(--teal-soft);border-radius:14px;padding:18px;margin-bottom:18px;">';
-  html += '<p style="font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:4px;">Total Service Fees Owed</p>';
-  html += '<p style="font-size:28px;font-weight:900;color:var(--teal);margin:0;">' + money(totalFees) + '</p>';
-  html += '<p style="font-size:12px;color:var(--muted);margin-top:6px;">Unpaid fees from ' + feeOrders + ' order' + (feeOrders === 1 ? '' : 's') + '</p>';
+  // 2. Top Stats (Revenue & Fees)
+  html += '<div class="admin-stats-grid">';
+  html += '  <div class="admin-stat-card">';
+  html += '    <div class="label">Total Revenue</div>';
+  html += '    <div class="value teal">' + money(totalRevenue) + '</div>';
+  html += '  </div>';
+  html += '  <div class="admin-stat-card">';
+  html += '    <div class="label">Fees Owed</div>';
+  html += '    <div class="value orange">' + money(totalFees) + '</div>';
+  html += '  </div>';
   html += '</div>';
 
+  // 3. Chart
+  html += buildChartHTML(chartData);
+
+  // 4. Restaurant List
+  html += '<div style="padding: 0 16px;">';
+  html += '<h3 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:12px;">Restaurants</h3>';
   for (var x = 0; x < approved.length; x++) {
     var r = approved[x];
     var stat = stats[r.id] || { orders: 0, sales: 0, fees: 0 };
     html += buildAdminRestaurantCard(r, stat, dishCount[r.id] || 0);
   }
+  html += '</div>';
 
   body.innerHTML = html;
 
@@ -138,6 +153,55 @@ function renderAdminBody(orders, restaurants, products) {
     if (riders.length === 0) el.style.background = 'var(--border)';
     else el.style.background = 'var(--orange)';
   }).catch(function () {});
+}
+
+/* ============ Admin Chart Helpers ============ */
+function buildChartData(orders) {
+  var days = [];
+  var now = new Date();
+  
+  // Create an array for the last 7 days
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(now);
+    d.setDate(d.getDate() - i);
+    var dateStr = d.toISOString().split('T')[0]; // YYYY-MM-DD
+    var label = d.toLocaleDateString('en-NG', { weekday: 'short' }); // e.g., 'Mon'
+    days.push({ date: dateStr, label: label, total: 0 });
+  }
+
+  // Populate totals
+  orders.forEach(function(o) {
+    if (!o.created_at) return;
+    var oDate = new Date(o.created_at).toISOString().split('T')[0];
+    var match = days.find(function(d) { return d.date === oDate; });
+    if (match) {
+      match.total += (Number(o.grand_total) || 0);
+    }
+  });
+
+  return days;
+}
+
+function buildChartHTML(chartData) {
+  var max = Math.max.apply(Math, chartData.map(function(d) { return d.total; }));
+  if (max === 0) max = 1000; // Prevent division by zero for empty states
+
+  var html = '<div class="chart-card">';
+  html += '<h3>Sales (Last 7 Days)</h3>';
+  html += '<div class="chart-container">';
+  
+  chartData.forEach(function(day) {
+    var heightPct = (day.total / max) * 100;
+    if (heightPct < 2 && day.total > 0) heightPct = 2; // Minimum visible height
+    
+    html += '<div class="chart-bar-wrap">';
+    html += '  <div class="chart-bar" style="height: ' + heightPct + '%;" title="' + money(day.total) + '"></div>';
+    html += '  <div class="chart-label">' + day.label + '</div>';
+    html += '</div>';
+  });
+  
+  html += '</div></div>';
+  return html;
 }
 
 function buildPendingCard(r) {
