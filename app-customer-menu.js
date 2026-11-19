@@ -43,8 +43,137 @@ function initRestaurantMiniMap(lat, lng) {
     setTimeout(function () { if(_miniMap) _miniMap.invalidateSize(); }, 200);
   } catch (e) {}
 }
+function updateCartBar() {
+  var bar = document.getElementById('mx-cartbar');
+  if (!bar) return;
+  var data = cartLines();
+  var count = 0;
+  data.lines.forEach(function (l) { count += l.qty; });
+  if (!count) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  bar.querySelector('.mx-cb-count').textContent = count;
+  bar.querySelector('.mx-cb-total').textContent = money(data.foodTotal);
+}
 
 function renderRestaurantPage() {
+  var el = document.getElementById('screen-restaurant-page');
+  if (!el) return;
+  var r = getRestaurant(state.currentRestaurantId);
+  if (!r) { showScreen('customer-app'); return; }
+  var open = isRestaurantOpen(r);
+  var prods = getProductsFor(r.id);
+
+  var groups = [], map = {};
+  prods.forEach(function (p) {
+    var cat = p.category || 'Menu';
+    if (!map[cat]) { map[cat] = []; groups.push(cat); }
+    map[cat].push(p);
+  });
+
+  var menuHTML = groups.length ? groups.map(function (cat) {
+    return '<div class="menu-group" data-category="' + esc(cat) + '"><h3>' + esc(cat) + '</h3>' + map[cat].map(function (p) {
+      var canOrder = open && p.available !== false;
+      var qty = cartQty(p.id);
+      var control;
+      if (!canOrder) {
+        control = '<span class="unavail-tag">Unavailable</span>';
+      } else if (qty > 0) {
+        control = '<div class="stepper"><button onclick="changeQty(\'' + esc(p.id) + '\',-1)">\u2212</button><span class="qty">' + qty + '</span><button onclick="addToCart(\'' + esc(p.id) + '\')">+</button></div>';
+      } else {
+        control = '<button class="add-btn" onclick="addToCart(\'' + esc(p.id) + '\')">+</button>';
+      }
+      var blob = ((p.name || '') + ' ' + (p.description || '') + ' ' + (p.category || '')).toLowerCase();
+      var safeImg = p.image ? String(p.image).replace(/'/g, "\\'").replace(/"/g, '&quot;') : '';
+      return '<div class="menu-item mx-item' + (p.available === false ? ' unavailable' : '') + '" data-product-id="' + esc(p.id) + '" data-search="' + esc(blob) + '">' +
+        '<div class="mx-thumb" onclick="openImageLightbox(\'' + safeImg + '\')">' + imageHTML(p.image, 'rest-thumb') + '</div>' +
+        '<div class="mi-info"><h4>' + esc(p.name) + '</h4>' +
+          (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
+          '<p class="price">' + money(p.price) + '</p></div>' +
+        '<div class="mi-right">' + control + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }).join('') : '<div class="empty-state"><div class="big">\ud83c\udf7d\ufe0f</div><p>Menu coming soon.</p></div>';
+
+  var chatHTML = '';
+  var waNum = normalizeWhatsApp(r.whatsapp);
+  if (waNum) {
+    var waMsg = 'Hi ' + r.name + ' \ud83d\udc4b I saw your restaurant on Munch Express.';
+    chatHTML = '<div style="padding:12px 16px 0;">' +
+      '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#fff;text-decoration:none;padding:13px 18px;border-radius:12px;font-weight:700;font-size:14px;font-family:inherit;">Chat with ' + esc(r.name) + '</a>' +
+    '</div>';
+  }
+
+  var locationHTML = '';
+  if (r.address || (r.lat && r.lng)) {
+    locationHTML = '<div style="padding:12px 16px 0;">';
+    locationHTML += '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;">';
+    locationHTML += '<p style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin:0 0 10px;">Location</p>';
+    if (r.address) {
+      locationHTML += '<p style="font-size:14px;color:var(--text);margin:0 0 10px;font-weight:600;">' + esc(r.address) + '</p>';
+    }
+    if (r.lat && r.lng) {
+      locationHTML += '<div id="rest-mini-map" style="width:100%;height:160px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;background:#EFEDEA;"></div>';
+      var gmapUrl = 'https://maps.google.com/maps?q=' + r.lat + ',' + r.lng;
+      locationHTML += '<a href="' + gmapUrl + '" target="_blank" style="display:block;text-align:center;background:var(--teal-soft);color:var(--teal);text-decoration:none;padding:11px;border-radius:10px;font-size:13px;font-weight:800;">Open in Google Maps</a>';
+    }
+    locationHTML += '</div></div>';
+  }
+
+  var searchHTML = '';
+  if (prods.length) {
+    var chipsHTML = '';
+    if (groups.length > 1) {
+      var allCats = ['All'].concat(groups);
+      chipsHTML = '<div class="filter-chips" id="menu-category-chips" style="margin:0 -16px 8px;padding:0 16px;">';
+      for (var ci = 0; ci < allCats.length; ci++) {
+        var cc = allCats[ci];
+        var act = (_menuCategory === cc) ? ' active' : '';
+        chipsHTML += '<button class="chip' + act + '" data-cat="' + esc(cc) + '" onclick="setMenuCategory(this.dataset.cat)">' + categoryIcon(cc) + '<span>' + esc(cc) + '</span></button>';
+      }
+      chipsHTML += '</div>';
+    }
+    searchHTML = '<div class="menu-search mx-sticky">' + chipsHTML + '<input type="search" id="menu-search-input" placeholder="Search this menu..." oninput="filterRestaurantMenu(this.value)"></div>';
+  }
+
+  el.innerHTML =
+    '<div class="mx-head">' +
+      '<div class="mx-top">' +
+        '<button class="mx-back" onclick="openHome()" aria-label="Back">\u2190</button>' +
+        '<h2 class="mx-title">' + esc(r.name) + '</h2>' +
+        '<button class="mx-infobtn" onclick="toggleRestaurantInfo()" aria-label="Info">' +
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="mx-card">' +
+        '<div class="mx-logo">' + imageHTML(r.image, 'rest-thumb') + '</div>' +
+        '<div class="mx-meta">' +
+          '<p class="mx-rate"><span class="star">\u2605</span> ' + toNum(r.rating).toFixed(1) + ' \u00b7 ' + esc(r.category) + '</p>' +
+          '<div class="mx-pills">' + statusPill(open) +
+            '<span class="mx-pill">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + '</span>' +
+            '<span class="mx-pill">\ud83d\udef5 ' + money(r.deliveryFee) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      (r.description ? '<p class="mx-desc">"' + esc(r.description) + '"</p>' : '') +
+      (open ? '' : '<div class="closed-banner">This restaurant is closed.</div>') +
+    '</div>' +
+    '<div id="restaurant-info-panel" style="display:none; border-bottom:1px solid var(--border);">' + chatHTML + locationHTML + '</div>' +
+    searchHTML +
+    menuHTML +
+    '<div id="menu-no-results" class="empty-state" style="display:none;margin:12px 16px;"><div class="big">\ud83d\udd0d</div><p>No dishes match your search.</p></div>' +
+    '<div style="height:110px"></div>' +
+    '<div id="mx-cartbar" class="mx-cartbar" style="display:none">' +
+      '<div class="mx-cb-left"><span class="mx-cb-ico">\ud83d\uded2<b class="mx-cb-count">0</b></span><span class="mx-cb-total"></span></div>' +
+      '<button class="mx-cb-btn" onclick="openCart()">View Cart \u2192</button>' +
+    '</div>';
+
+  updateCartBar();
+  if (r.lat && r.lng && typeof L !== 'undefined') {
+    setTimeout(function () { initRestaurantMiniMap(r.lat, r.lng); }, 120);
+  }
+}
+
+function renderRestaurantPageOld() {
   var el = document.getElementById('screen-restaurant-page');
   if (!el) return;
   var r = getRestaurant(state.currentRestaurantId);
@@ -284,6 +413,8 @@ function updateProductControl(productId) {
   }
   var rightEl = itemEl.querySelector('.mi-right');
   if (rightEl) rightEl.innerHTML = control;
+    updateCartBar();
+
 }
 
 function statusPill(open) {
@@ -323,3 +454,10 @@ function openImageLightbox(src) {
   // Trigger the CSS animation
   setTimeout(function() { el.classList.add('open'); }, 10);
 }
+(function () {
+  var orig = window.updateCartBadge;
+  window.updateCartBadge = function () {
+    if (typeof orig === 'function') orig.apply(this, arguments);
+    updateCartBar();
+  };
+})();
