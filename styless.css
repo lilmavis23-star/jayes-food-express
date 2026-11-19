@@ -1422,3 +1422,41 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
 #featured-row .fx-body{padding:10px 12px 12px;}
 #featured-row .fx-name{margin:0;font-size:14px;font-weight:800;color:#1A1A1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #featured-row .fx-meta{margin:3px 0 0;font-size:12px;color:#6B7280;}
+
+/* ===== Menu screen ===== */
+#screen-restaurant-page .mx-head{padding:12px 16px 4px;}
+#screen-restaurant-page .mx-top{display:flex;align-items:center;gap:10px;}
+#screen-restaurant-page .mx-back{width:38px;height:38px;border-radius:50%;border:1px solid #EFEAE3;background:#fff;color:#2F6F63;font-size:18px;font-weight:800;cursor:pointer;flex:none;}
+#screen-restaurant-page .mx-title{flex:1;min-width:0;margin:0;font-size:17px;font-weight:800;color:#2F6F63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#screen-restaurant-page .mx-infobtn{width:38px;height:38px;border-radius:12px;background:#FFF1E6;border:none;color:#C2410C;display:grid;place-items:center;cursor:pointer;flex:none;}
+#screen-restaurant-page .mx-card{display:flex;gap:12px;align-items:center;margin-top:12px;background:#fff;border:1px solid #EFEAE3;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+#screen-restaurant-page .mx-logo{width:64px;height:64px;flex:0 0 64px;border-radius:14px;overflow:hidden;background:#F4F1EC;display:grid;place-items:center;font-size:30px;}
+#screen-restaurant-page .mx-logo img,#screen-restaurant-page .mx-logo .rest-thumb{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;}
+#screen-restaurant-page .mx-meta{flex:1;min-width:0;}
+#screen-restaurant-page .mx-rate{margin:0 0 6px;font-size:13px;font-weight:700;color:#1A1A1A;}
+#screen-restaurant-page .mx-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+#screen-restaurant-page .mx-pill{font-size:11px;font-weight:700;background:#F4F1EC;color:#4B5563;padding:4px 8px;border-radius:999px;}
+#screen-restaurant-page .mx-desc{margin:10px 2px 0;font-size:13px;color:#6B7280;font-style:italic;}
+
+#screen-restaurant-page .mx-sticky{position:sticky;top:var(--mx-top,71px);z-index:5;background:var(--bg,#F9F8F5);padding:10px 16px 6px;}
+
+#screen-restaurant-page .menu-group{padding:0 16px;}
+#screen-restaurant-page .menu-group>h3{font-size:16px;font-weight:800;color:#2F6F63;margin:16px 0 10px;border-left:4px solid #F97316;padding-left:10px;}
+#screen-restaurant-page .mx-item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #EFEAE3;border-radius:16px;padding:10px;margin:0 0 10px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+#screen-restaurant-page .mx-thumb{width:72px;height:72px;flex:0 0 72px;border-radius:12px;overflow:hidden;background:#F4F1EC;display:grid;place-items:center;font-size:30px;cursor:zoom-in;}
+#screen-restaurant-page .mx-thumb img,#screen-restaurant-page .mx-thumb .rest-thumb{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;}
+#screen-restaurant-page .mx-item .mi-info{flex:1;min-width:0;}
+#screen-restaurant-page .mx-item .mi-info h4{margin:0;font-size:15px;font-weight:800;color:#1A1A1A;}
+#screen-restaurant-page .mx-item .mi-info .desc{margin:2px 0 0;font-size:12px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#screen-restaurant-page .mx-item .mi-info .price{margin:4px 0 0;font-size:15px;font-weight:800;color:#C2410C;}
+#screen-restaurant-page .mx-item .mi-right{flex:none;}
+#screen-restaurant-page .mx-item .add-btn{width:40px;height:40px;border-radius:12px;border:none;background:#F97316;color:#fff;font-size:24px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(249,115,22,.3);}
+#screen-restaurant-page .mx-item.unavailable{opacity:.55;}
+#screen-restaurant-page .mx-item.filtered-out,#screen-restaurant-page .menu-group.filtered-out{display:none !important;}
+
+#screen-restaurant-page .mx-cartbar{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:80;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #EFEAE3;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);}
+#screen-restaurant-page .mx-cb-left{display:flex;align-items:center;gap:12px;}
+#screen-restaurant-page .mx-cb-ico{position:relative;font-size:22px;}
+#screen-restaurant-page .mx-cb-ico b{position:absolute;top:-8px;right:-10px;background:#F97316;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;}
+#screen-restaurant-page .mx-cb-total{font-size:17px;font-weight:800;color:#1A1A1A;}
+#screen-restaurant-page .mx-cb-btn{background:#F97316;color:#fff;border:none;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;}
