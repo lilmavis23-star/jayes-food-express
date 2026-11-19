@@ -103,13 +103,20 @@
           <div id="city-current" style="font-size:13px;font-weight:700;color:var(--muted);"></div>
           <button onclick="openCityPicker()" style="background:transparent;border:none;color:var(--teal);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;padding:4px 0;">Change city</button>
         </div>
+        <div id="promo-banner"></div>
         <div id="restaurant-controls">
           <div class="filter-chips" id="filter-chips"></div>
           <div class="search-wrap">
             <input type="search" id="search-input" placeholder="Search restaurants..." oninput="handleSearchInput(this.value)">
           </div>
         </div>
+                <div id="featured-section" style="display:none;">
+          <div class="sec-head"><h2>Featured</h2></div>
+          <div id="featured-row" class="featured-row"></div>
+        </div>
+        <div class="sec-head" id="all-head"><h2>All Restaurants</h2></div>
         <div id="restaurant-list"></div>
+
       </div>
     </section>
 
