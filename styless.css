@@ -1471,3 +1471,22 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
 #screen-restaurant-page .mx-cb-btn{background:#F97316;color:#fff;border:none;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;}
 body.cart-open .mx-cartbar{display:none !important;}
 body:has(.overlay.open) .mx-cartbar{display:none !important;}
+/* ===== Big promo banner ===== */
+#promo-banner{margin:0 0 16px;}
+.pb-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:24px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.pb-track::-webkit-scrollbar{display:none;}
+.pb-slide{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden;box-sizing:border-box;min-height:240px;padding:24px 18px 24px 20px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:24px;background:radial-gradient(circle at 0% 115%,rgba(47,111,99,.75),transparent 55%),#0B0B0D;}
+.pb-circle{position:absolute;right:-60px;top:-50px;width:250px;height:250px;border-radius:50%;background:linear-gradient(135deg,#FB923C,#EA580C);opacity:.95;z-index:0;}
+.pb-circle:after{content:"";position:absolute;left:-26px;bottom:-10px;width:90px;height:90px;border-radius:50%;background:rgba(251,191,36,.35);}
+.pb-text{position:relative;z-index:2;flex:1;min-width:0;}
+.pb-text h2{margin:0 0 8px;font-size:30px;line-height:1.02;font-weight:900;font-style:italic;letter-spacing:-.5px;}
+.pb-text h2 span{display:block;color:#fff;}
+.pb-text h2 em{display:block;color:#FBBF24;font-style:italic;}
+.pb-text p{margin:0 0 16px;font-size:13px;color:#D4D4D8;line-height:1.35;}
+.pb-btn{background:linear-gradient(90deg,#FBBF24,#F97316);color:#1A1A1A;border:none;border-radius:999px;padding:12px 20px;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(249,115,22,.4);}
+.pb-art{position:relative;z-index:2;flex:none;width:128px;display:grid;place-items:center;}
+.pb-emoji{font-size:104px;line-height:1;transform:rotate(-8deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));}
+.pb-img{width:150px;max-height:190px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));}
+.pb-dots{display:flex;gap:6px;justify-content:center;margin-top:10px;}
+.pb-dots span{width:6px;height:6px;border-radius:50%;background:#D6D3CD;transition:all .2s;}
+.pb-dots span.on{width:20px;border-radius:4px;background:#F97316;}
