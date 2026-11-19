@@ -259,6 +259,11 @@ function ratingBit(r) {
   if (rating === '5.0') return '<span class="rc-new">NEW</span>';
   return '<span class="rc-rating"><span class="star">\u2605</span> ' + rating + '</span>';
 }
+function isFeatured(r) {
+  if (r.featured !== true) return false;
+  if (!r.featuredUntil) return true;
+  return new Date(r.featuredUntil).getTime() > Date.now();
+}
 
 function renderRestaurantList() {
   renderPromoBanner();
@@ -305,7 +310,8 @@ function renderRestaurantList() {
 
   var showFeatured = (state.filter === 'All' && !state.search);
   var featuredList = showFeatured
-    ? allRestaurants.filter(function (r) { return r.featured === true; })
+        ? allRestaurants.filter(isFeatured)
+
     : [];
 
   var list = allRestaurants.filter(function (r) {
@@ -321,8 +327,8 @@ function renderRestaurantList() {
     return true;
   });
   if (featuredList.length) {
-    list = list.filter(function (r) { return r.featured !== true; });
-  }
+      list = list.filter(function (r) { return !isFeatured(r); });
+ }
 
   var openList = [];
   var closedList = [];
