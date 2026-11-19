@@ -190,28 +190,33 @@ function chooseCity(city) {
   showScreen('customer-app');
   toast('Showing restaurants in ' + city);
 }
+/* ===== Promo banner ===== */
 var PROMO_SLIDES = [
-  { l1: 'Cravings?', l2: 'We\u2019ve got you!', sub: 'Delicious meals. Fast delivery.', btn: 'Order Now', emoji: '\ud83c\udf54', img: '' },
-  { l1: 'Hungry?', l2: 'Order from the best.', sub: 'Local restaurants, one tap away.', btn: 'See Featured', emoji: '\ud83d\udef5', img: '' },
-  { l1: 'Pay by transfer.', l2: 'Track it live.', sub: 'Simple, safe ordering in Ijebu Ode.', btn: 'Start Ordering', emoji: '\ud83c\udf5b', img: '' }
+  { title: 'Cravings? We\u2019ve got you!', sub: 'Delicious meals. Fast delivery.', btn: 'Order Now', emoji: '\ud83c\udf54' },
+  { title: 'Hungry?', sub: 'Pay by transfer. Track your order live.', btn: 'See restaurants', emoji: '\ud83d\udef5' }
 ];
+var promoTimer = null;
+
+function promoGo(i) {
+  var s = PROMO_SLIDES[i];
+  if (s && s.url) { window.open(s.url, '_blank'); return; }
+  var h = document.getElementById('all-head');
+  var f = document.getElementById('featured-section');
+  var t = (f && f.style.display !== 'none') ? f : h;
+  if (t) t.scrollIntoView({ behavior: 'smooth' });
+}
 
 function renderPromoBanner() {
   var el = document.getElementById('promo-banner');
   if (!el || el.getAttribute('data-ready') === '1') return;
   el.setAttribute('data-ready', '1');
-  var h = '<div class="pb-track" id="promo-track">';
+  var h = '<div class="promo-track" id="promo-track">';
   PROMO_SLIDES.forEach(function (s, i) {
-    var art = s.img
-      ? '<img class="pb-img" src="' + esc(s.img) + '" alt="">'
-      : '<span class="pb-emoji">' + s.emoji + '</span>';
-    h += '<div class="pb-slide"><div class="pb-circle"></div>' +
-         '<div class="pb-text"><h2><span>' + esc(s.l1) + '</span><em>' + esc(s.l2) + '</em></h2>' +
-         '<p>' + esc(s.sub) + '</p>' +
-         '<button class="pb-btn" onclick="promoGo(' + i + ')">' + esc(s.btn) + ' \u2192</button></div>' +
-         '<div class="pb-art">' + art + '</div></div>';
+    h += '<div class="promo-slide"><div class="promo-text"><h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) +
+         '</p><button class="promo-btn" onclick="promoGo(' + i + ')">' + esc(s.btn) + ' \u2192</button></div>' +
+         '<div class="promo-emoji">' + s.emoji + '</div></div>';
   });
-  h += '</div><div class="pb-dots" id="promo-dots">';
+  h += '</div><div class="promo-dots" id="promo-dots">';
   PROMO_SLIDES.forEach(function (s, i) { h += '<span' + (i === 0 ? ' class="on"' : '') + '></span>'; });
   h += '</div>';
   el.innerHTML = h;
@@ -231,7 +236,6 @@ function renderPromoBanner() {
     track.scrollTo({ left: n * track.clientWidth, behavior: 'smooth' });
   }, 4500);
 }
-
 
 /* ===== Restaurant list ===== */
 function hideFeatured() {
