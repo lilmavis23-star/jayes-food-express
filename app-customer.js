@@ -375,13 +375,14 @@ function renderRestaurantList() {
 
 function buildFeaturedCard(r) {
   var open = isRestaurantOpen(r);
-  var s = '<article class="fc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
-  s += '<div class="fc-cover">' + restThumb(r) + statusTag(open) + '</div>';
-  s += '<div class="fc-body"><h3 class="fc-name">' + esc(r.name) + '</h3>';
-  s += '<p class="fc-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>';
+  var s = '<article class="fx' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="fx-cover">' + restThumb(r) + statusTag(open) + '</div>';
+  s += '<div class="fx-body"><h3 class="fx-name">' + esc(r.name) + '</h3>';
+  s += '<p class="fx-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>';
   s += '</article>';
   return s;
 }
+
 
 function buildRestaurantCard(r) {
   var open = isRestaurantOpen(r);
