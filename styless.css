@@ -1434,3 +1434,31 @@ header .cart-btn{background:#F97316 !important;color:#fff !important;}
 #bottom-nav .nav-item{color:#71717A !important;}
 #bottom-nav .nav-item.active{color:#F97316 !important;}
 #bottom-nav .nav-badge{background:#F97316 !important;color:#fff !important;}
+
+/* ===== Orange + Teal + Black ===== */
+:root{--teal-lite:#5EC4B0;--teal-deep:#2F6F63;--teal-dark:#12302B;}
+
+body,main{background:#0B0B0D !important;}
+
+header .brand .name{color:var(--teal-lite) !important;}
+header .cart-btn{background:var(--teal-deep) !important;color:#fff !important;}
+#header-support-btn{background:var(--teal-dark) !important;color:var(--teal-lite) !important;}
+
+#bottom-nav .nav-item.active{color:var(--teal-lite) !important;}
+
+#screen-customer-app #city-bar button{color:var(--teal-lite) !important;}
+.sec-head h2{border-left:4px solid #F97316;padding-left:10px;}
+#screen-customer-app .chip{border-color:var(--teal-dark);}
+#screen-customer-app .chip.active{background:#F97316;border-color:#F97316;}
+
+.rc,.fc{border-color:var(--teal-dark);}
+.rc-line,.fc-meta{color:#8FB5AD;}
+.rc-status.open{background:var(--teal-dark);color:var(--teal-lite);}
+
+.promo-slide{background:linear-gradient(120deg,#0B0B0D 0%,#0F2A26 55%,#2F6F63 150%);border-color:var(--teal-dark);}
+.promo-dots span.on{background:var(--teal-lite);}
+
+footer{background:#0B0B0D !important;border-top:1px solid var(--teal-dark) !important;color:#8FB5AD !important;}
+footer .f-brand{color:var(--teal-lite) !important;}
+footer .f-links button{color:var(--teal-lite) !important;}
+footer .f-copy{color:#52525B !important;}
