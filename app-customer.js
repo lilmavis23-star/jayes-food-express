@@ -133,69 +133,6 @@ function openRestaurantList() {
 
 function scrollToRestaurants() { openRestaurantList(); }
 
-function renderRestaurantList() {
-  var el = document.getElementById('restaurant-list');
-  if (!el) return;
-
-  if (!state.dataLoaded) {
-    if (state.dataLoadFailed) {
-      el.innerHTML = '<div class="empty-state"><div class="big">\ud83d\udce1</div><p>Could not load restaurants.</p><p class="mt8" style="font-size:.82rem;">Check your connection and refresh.</p></div>';
-    } else {
-      var sk = '<div class="skeleton-card"><div class="skel-cover"></div><div class="skel-body"><div class="skel-line skel-title"></div><div class="skel-line skel-meta"></div><div class="skel-line skel-meta short"></div></div></div>';
-      el.innerHTML = sk + sk + sk;
-    }
-    var ctrl = document.getElementById('restaurant-controls');
-    if (ctrl) ctrl.style.display = 'none';
-    return;
-  }
-
-  var city = getSelectedCity();
-  var allRestaurants = getVisibleRestaurants().filter(function (r) {
-    return r.approved === true;
-  });
-  if (city) {
-    allRestaurants = allRestaurants.filter(function (r) {
-      return (r.city || 'Ijebu Ode') === city;
-    });
-  }
-
-  var cityCurrent = document.getElementById('city-current');
-  if (cityCurrent) {
-    cityCurrent.textContent = city ? ('Showing: ' + city) : 'Showing all cities';
-  }
-
-  var controls = document.getElementById('restaurant-controls');
-  if (controls) controls.style.display = allRestaurants.length ? '' : 'none';
-
-  if (!allRestaurants.length) {
-    el.innerHTML = '<div class="empty-state"><div class="big">\ud83c\udfea</div><p>No restaurants ' + (city ? 'in ' + esc(city) : '') + ' yet.</p><p class="mt8" style="font-size:.82rem;">Try another city, or check back soon.</p></div>';
-    renderFilterChips([]);
-    return;
-  }
-
-  var list = allRestaurants.filter(function (r) {
-    if (state.filter !== 'All') {
-      if ((r.category || 'Other') !== state.filter) return false;
-    }
-    if (state.search) {
-      var q = state.search.toLowerCase();
-      var nm = (r.name || '').toLowerCase();
-      var ct = (r.category || '').toLowerCase();
-      if (nm.indexOf(q) === -1 && ct.indexOf(q) === -1) return false;
-    }
-    return true;
-  });
-
-  
-  var openList = [];
-  var closedList = [];
-
-  
-  list.forEach(function(r) {
-    if (isRestaurantOpen(r)) openList.push(r);
-    else closedList.push(r);
-  });
-
   
   function shuffleArray(array) {
     for (var i = array.length - 1; i > 0; i--) {
@@ -223,36 +160,6 @@ function renderRestaurantList() {
     html += buildRestaurantCard(list[i]);
   }
   el.innerHTML = html;
-}
-
-function buildRestaurantCard(r) {
-  var open = isRestaurantOpen(r);
-  var cover;
-  if (isImageSrc(r.image)) {
-    cover = '<img src="' + esc(r.image) + '" alt="" loading="lazy">';
-  } else {
-    cover = '<span class="rest-card-emoji">' + esc(r.image || '\ud83c\udf7d\ufe0f') + '</span>';
-  }
-  var dFee = toNum(r.deliveryFee);
-  var deliveryText = dFee > 0 ? 'Delivery ' + money(dFee) : 'Free delivery';
-  var rating = toNum(r.rating).toFixed(1);
-  var dtime = esc(r.deliveryTime || '30\u201345 min');
-  var cat = esc(r.category || 'Food');
-
-  var s = '<article class="rest-card' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
-  s += '<div class="rest-card-cover">' + cover + '</div>';
-  s += '<div class="rest-card-body">';
-  s += '<div class="rest-card-head">';
-  s += '<h3>' + esc(r.name) + '</h3>';
-  var ratingText = rating === '5.0' ? '<span style="font-size:11px; font-weight:800; background:var(--teal-soft); color:var(--teal); padding:2px 6px; border-radius:6px; letter-spacing:0.5px;">NEW</span>' : '<span class="star">\u2605</span> ' + rating;
-  s += '<span class="rest-card-rating">' + ratingText + '</span>';
-  s += '</div>';
-  s += '<p class="rest-card-line">' + cat + ' \u00b7 ' + dtime + '</p>';
-  s += '<p class="rest-card-line">' + deliveryText + '</p>';
-  s += '<div class="rest-card-status">' + statusPill(open) + '</div>';
-  s += '</div>';
-  s += '</article>';
-  return s;
 }
 
 function renderFilterChips(allRestaurants) {
@@ -309,4 +216,204 @@ function chooseCity(city) {
   renderRestaurantList();
   showScreen('customer-app');
   toast('Showing restaurants in ' + city);
+}
+/* ===== Promo banner ===== */
+var PROMO_SLIDES = [
+  { title: 'Cravings? We\u2019ve got you!', sub: 'Delicious meals. Fast delivery.', btn: 'Order Now', emoji: '\ud83c\udf54' },
+  { title: 'Hungry?', sub: 'Pay by transfer. Track your order live.', btn: 'See restaurants', emoji: '\ud83d\udef5' }
+];
+var promoTimer = null;
+
+function promoGo(i) {
+  var s = PROMO_SLIDES[i];
+  if (s && s.url) { window.open(s.url, '_blank'); return; }
+  var h = document.getElementById('all-head');
+  var f = document.getElementById('featured-section');
+  var t = (f && f.style.display !== 'none') ? f : h;
+  if (t) t.scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderPromoBanner() {
+  var el = document.getElementById('promo-banner');
+  if (!el || el.getAttribute('data-ready') === '1') return;
+  el.setAttribute('data-ready', '1');
+  var h = '<div class="promo-track" id="promo-track">';
+  PROMO_SLIDES.forEach(function (s, i) {
+    h += '<div class="promo-slide"><div class="promo-text"><h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) +
+         '</p><button class="promo-btn" onclick="promoGo(' + i + ')">' + esc(s.btn) + ' \u2192</button></div>' +
+         '<div class="promo-emoji">' + s.emoji + '</div></div>';
+  });
+  h += '</div><div class="promo-dots" id="promo-dots">';
+  PROMO_SLIDES.forEach(function (s, i) { h += '<span' + (i === 0 ? ' class="on"' : '') + '></span>'; });
+  h += '</div>';
+  el.innerHTML = h;
+
+  var track = document.getElementById('promo-track');
+  var dots = document.getElementById('promo-dots').children;
+  track.addEventListener('scroll', function () {
+    var idx = Math.round(track.scrollLeft / track.clientWidth);
+    for (var d = 0; d < dots.length; d++) dots[d].className = d === idx ? 'on' : '';
+  });
+  if (promoTimer) clearInterval(promoTimer);
+  promoTimer = setInterval(function () {
+    var home = document.getElementById('screen-customer-app');
+    if (!home || !home.classList.contains('active')) return;
+    var n = Math.round(track.scrollLeft / track.clientWidth) + 1;
+    if (n >= PROMO_SLIDES.length) n = 0;
+    track.scrollTo({ left: n * track.clientWidth, behavior: 'smooth' });
+  }, 4500);
+}
+
+/* ===== Restaurant list ===== */
+function hideFeatured() {
+  var s = document.getElementById('featured-section');
+  if (s) s.style.display = 'none';
+  var h = document.getElementById('all-head');
+  if (h) h.style.display = 'none';
+}
+
+function restThumb(r) {
+  if (isImageSrc(r.image)) return '<img src="' + esc(r.image) + '" alt="" loading="lazy">';
+  return esc(r.image || '\ud83c\udf7d\ufe0f');
+}
+
+function statusTag(open) {
+  return '<span class="rc-status ' + (open ? 'open' : 'shut') + '">' + (open ? 'Open' : 'Closed') + '</span>';
+}
+
+function ratingBit(r) {
+  var rating = toNum(r.rating).toFixed(1);
+  if (rating === '5.0') return '<span class="rc-new">NEW</span>';
+  return '<span class="rc-rating"><span class="star">\u2605</span> ' + rating + '</span>';
+}
+
+function renderRestaurantList() {
+  renderPromoBanner();
+  var el = document.getElementById('restaurant-list');
+  if (!el) return;
+
+  if (!state.dataLoaded) {
+    hideFeatured();
+    if (state.dataLoadFailed) {
+      el.innerHTML = '<div class="empty-state"><div class="big">\ud83d\udce1</div><p>Could not load restaurants.</p><p class="mt8" style="font-size:.82rem;">Check your connection and refresh.</p></div>';
+    } else {
+      var sk = '<div class="skeleton-card"><div class="skel-cover"></div><div class="skel-body"><div class="skel-line skel-title"></div><div class="skel-line skel-meta"></div><div class="skel-line skel-meta short"></div></div></div>';
+      el.innerHTML = sk + sk + sk;
+    }
+    var ctrl = document.getElementById('restaurant-controls');
+    if (ctrl) ctrl.style.display = 'none';
+    return;
+  }
+
+  var city = getSelectedCity();
+  var allRestaurants = getVisibleRestaurants().filter(function (r) {
+    return r.approved === true;
+  });
+  if (city) {
+    allRestaurants = allRestaurants.filter(function (r) {
+      return (r.city || 'Ijebu Ode') === city;
+    });
+  }
+
+  var cityCurrent = document.getElementById('city-current');
+  if (cityCurrent) {
+    cityCurrent.textContent = city ? ('Showing: ' + city) : 'Showing all cities';
+  }
+
+  var controls = document.getElementById('restaurant-controls');
+  if (controls) controls.style.display = allRestaurants.length ? '' : 'none';
+
+  if (!allRestaurants.length) {
+    hideFeatured();
+    el.innerHTML = '<div class="empty-state"><div class="big">\ud83c\udfea</div><p>No restaurants ' + (city ? 'in ' + esc(city) : '') + ' yet.</p><p class="mt8" style="font-size:.82rem;">Try another city, or check back soon.</p></div>';
+    renderFilterChips([]);
+    return;
+  }
+
+  var showFeatured = (state.filter === 'All' && !state.search);
+  var featuredList = showFeatured
+    ? allRestaurants.filter(function (r) { return r.featured === true; })
+    : [];
+
+  var list = allRestaurants.filter(function (r) {
+    if (state.filter !== 'All') {
+      if ((r.category || 'Other') !== state.filter) return false;
+    }
+    if (state.search) {
+      var q = state.search.toLowerCase();
+      var nm = (r.name || '').toLowerCase();
+      var ct = (r.category || '').toLowerCase();
+      if (nm.indexOf(q) === -1 && ct.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  if (featuredList.length) {
+    list = list.filter(function (r) { return r.featured !== true; });
+  }
+
+  var openList = [];
+  var closedList = [];
+  list.forEach(function (r) {
+    if (isRestaurantOpen(r)) openList.push(r);
+    else closedList.push(r);
+  });
+  function shuffleArray(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = array[i];
+      array[i] = array[j];
+      array[j] = temp;
+    }
+    return array;
+  }
+  shuffleArray(openList);
+  shuffleArray(closedList);
+  list = openList.concat(closedList);
+  renderFilterChips(allRestaurants);
+
+  var fSec = document.getElementById('featured-section');
+  var fRow = document.getElementById('featured-row');
+  if (fSec && fRow) {
+    if (featuredList.length) {
+      fRow.innerHTML = featuredList.map(function (r) { return buildFeaturedCard(r); }).join('');
+      fSec.style.display = '';
+    } else {
+      fRow.innerHTML = '';
+      fSec.style.display = 'none';
+    }
+  }
+  var head = document.getElementById('all-head');
+  if (head) head.style.display = list.length ? '' : 'none';
+
+  if (!list.length) {
+    if (featuredList.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="empty-state"><div class="big">\ud83d\udd0d</div><p>No restaurants match your search.</p><p class="mt8" style="font-size:.82rem;">Try a different category or clear the search.</p></div>';
+    return;
+  }
+
+  el.innerHTML = list.map(function (r) { return buildRestaurantCard(r); }).join('');
+}
+
+function buildFeaturedCard(r) {
+  var open = isRestaurantOpen(r);
+  var s = '<article class="fc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="fc-cover">' + restThumb(r) + statusTag(open) + '</div>';
+  s += '<div class="fc-body"><h3 class="fc-name">' + esc(r.name) + '</h3>';
+  s += '<p class="fc-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>';
+  s += '</article>';
+  return s;
+}
+
+function buildRestaurantCard(r) {
+  var open = isRestaurantOpen(r);
+  var dFee = toNum(r.deliveryFee);
+  var deliveryText = dFee > 0 ? 'Delivery ' + money(dFee) : 'Free delivery';
+  var s = '<article class="rc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="rc-img">' + restThumb(r) + '</div>';
+  s += '<div class="rc-info"><h3>' + esc(r.name) + '</h3>';
+  s += '<p class="rc-line">' + esc(r.category || 'Food') + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p>';
+  s += '<p class="rc-line">' + deliveryText + '</p></div>';
+  s += '<div class="rc-side">' + ratingBit(r) + statusTag(open) + '</div>';
+  s += '</article>';
+  return s;
 }
