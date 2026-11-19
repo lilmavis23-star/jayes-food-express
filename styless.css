@@ -1471,3 +1471,7 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
 #screen-restaurant-page .mx-cb-btn{background:#F97316;color:#fff;border:none;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;}
 body.cart-open .mx-cartbar{display:none !important;}
 body:has(.overlay.open) .mx-cartbar{display:none !important;}
+
+#featured-row .fx{flex:0 0 250px;width:250px}
+#featured-row .fx-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#featured-row .fx-body{padding-bottom:14px}
