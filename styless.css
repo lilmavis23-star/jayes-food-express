@@ -1414,14 +1414,23 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
 .rc-status.open{background:#E3F1EE;color:#2F6F63;}
 .rc-status.shut{background:#FDECEC;color:#DC2626;}
 
-#featured-row .fx{flex:0 0 210px;width:210px;scroll-snap-align:start;background:#fff;border:1px solid #EFEAE3;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05);}
-#featured-row .fx.closed{opacity:.55;}
-#featured-row .fx-cover{height:110px;background:#F4F1EC;position:relative;display:grid;place-items:center;font-size:40px;overflow:hidden;}
-#featured-row .fx-cover img{width:100%;height:100%;object-fit:cover;display:block;}
-#featured-row .fx-cover .rc-status{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);}
-#featured-row .fx-body{padding:10px 12px 12px;}
+#featured-row .fx{flex:0 0 225px;width:225px;scroll-snap-align:start;background:#fff;border:1px solid #EFEAE3;border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.07);}
+#featured-row .fx.closed{opacity:.6;}
+#featured-row .fx-cover{height:96px;position:relative;overflow:hidden;background:linear-gradient(135deg,#12302B,#2F6F63);}
+#featured-row .fx-bg{position:absolute;top:-10px;left:-10px;width:calc(100% + 20px);height:calc(100% + 20px);object-fit:cover;filter:blur(10px) brightness(.75);}
+#featured-row .fx-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35));pointer-events:none;}
+#featured-row .fx-open{position:absolute;top:8px;left:8px;z-index:2;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:#2F6F63;}
+#featured-row .fx-open i{width:7px;height:7px;border-radius:50%;background:#22C55E;display:block;}
+#featured-row .fx-open.off{color:#DC2626;}
+#featured-row .fx-open.off i{background:#DC2626;}
+#featured-row .fx-body{display:flex;align-items:center;gap:10px;padding:0 10px 12px;}
+#featured-row .fx-logo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:3px solid #fff;background:#fff;margin-top:-22px;overflow:hidden;display:grid;place-items:center;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.18);position:relative;z-index:2;}
+#featured-row .fx-logo img{width:100%;height:100%;object-fit:cover;display:block;}
+#featured-row .fx-info{flex:1;min-width:0;padding-top:8px;}
 #featured-row .fx-name{margin:0;font-size:14px;font-weight:800;color:#1A1A1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #featured-row .fx-meta{margin:3px 0 0;font-size:12px;color:#6B7280;}
+#featured-row .fx-go{width:28px;height:28px;flex:none;margin-top:8px;border-radius:50%;background:#EEF2F1;color:#2F6F63;display:grid;place-items:center;font-size:18px;font-weight:800;}
+
 
 /* ===== Menu screen ===== */
 #screen-restaurant-page .mx-head{padding:12px 16px 4px;}
@@ -1460,3 +1469,5 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
 #screen-restaurant-page .mx-cb-ico b{position:absolute;top:-8px;right:-10px;background:#F97316;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;}
 #screen-restaurant-page .mx-cb-total{font-size:17px;font-weight:800;color:#1A1A1A;}
 #screen-restaurant-page .mx-cb-btn{background:#F97316;color:#fff;border:none;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;}
+body.cart-open .mx-cartbar{display:none !important;}
+body:has(.overlay.open) .mx-cartbar{display:none !important;}
