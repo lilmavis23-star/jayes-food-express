@@ -325,11 +325,14 @@ function openCart() {
   renderCart();
   document.getElementById('cart-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('cart-open');
 }
 function closeCart() {
   document.getElementById('cart-overlay').classList.remove('open');
   document.body.style.overflow = '';
+  document.body.classList.remove('cart-open');
 }
+
 function renderCart() {
   var el = document.getElementById('cart-body');
   if (!el) return;
