@@ -464,3 +464,9 @@ function openImageLightbox(src) {
     updateCartBar();
   };
 })();
+
+document.addEventListener('click', function (e) {
+  var d = e.target.closest ? e.target.closest('.mx-desc') : null;
+  if (d) d.classList.toggle('open');
+});
+
