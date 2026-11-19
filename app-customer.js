@@ -135,7 +135,7 @@ function scrollToRestaurants() { openRestaurantList(); }
 
   
 
-function renderFilterChips(allRestaurants) {
+function renderFilterChipsOld(allRestaurants) {
   var wrap = document.getElementById('filter-chips');
   if (!wrap) return;
   var seen = { 'All': true };
@@ -315,9 +315,12 @@ function renderRestaurantList() {
     : [];
 
   var list = allRestaurants.filter(function (r) {
-    if (state.filter !== 'All') {
+      if (state.filter === LIKED) {
+      if (!isLiked(r.id)) return false;
+    } else if (state.filter !== 'All') {
       if ((r.category || 'Other') !== state.filter) return false;
     }
+
     if (state.search) {
       var q = state.search.toLowerCase();
       var nm = (r.name || '').toLowerCase();
@@ -370,7 +373,7 @@ function renderRestaurantList() {
     return;
   }
 
-  el.innerHTML = list.map(function (r) { return buildRestaurantCard(r); }).join('');
+   renderRestList(el, list);
 }
 
 function buildFeaturedCard(r) {
@@ -393,7 +396,7 @@ function buildFeaturedCard(r) {
 
 
 
-function buildRestaurantCard(r) {
+function buildRestaurantCardOld(r) {
   var open = isRestaurantOpen(r);
   var dFee = toNum(r.deliveryFee);
   var deliveryText = dFee > 0 ? 'Delivery ' + money(dFee) : 'Free delivery';
@@ -405,4 +408,83 @@ function buildRestaurantCard(r) {
   s += '<div class="rc-side">' + ratingBit(r) + statusTag(open) + '</div>';
   s += '</article>';
   return s;
+}
+
+/* ===== Likes (saved on this device) ===== */
+var LIKED = '__liked';
+var HEART_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+
+function getLikes() {
+  try { return JSON.parse(localStorage.getItem('munch_likes') || '[]'); } catch (e) { return []; }
+}
+function isLiked(id) { return getLikes().indexOf(id) !== -1; }
+
+function toggleLike(ev, id) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  var likes = getLikes(), i = likes.indexOf(id), on = i === -1;
+  if (on) likes.push(id); else likes.splice(i, 1);
+  try { localStorage.setItem('munch_likes', JSON.stringify(likes)); } catch (e) {}
+  var hs = document.querySelectorAll('.heart[data-id="' + id + '"]');
+  for (var k = 0; k < hs.length; k++) {
+    hs[k].classList.remove('pop');
+    hs[k].classList.toggle('on', on);
+    if (on) { void hs[k].offsetWidth; hs[k].classList.add('pop'); }
+  }
+  toast(on ? 'Added to Liked' : 'Removed from Liked');
+}
+
+/* ===== Restaurant grid + show more ===== */
+var restListCache = [], restShown = 8, restKey = '';
+
+function renderRestList(el, list) {
+  var key = state.filter + '|' + state.search + '|' + getSelectedCity();
+  if (key !== restKey) { restKey = key; restShown = 8; }
+  restListCache = list;
+  paintRestList(el);
+}
+
+function paintRestList(el) {
+  el = el || document.getElementById('restaurant-list');
+  if (!el) return;
+  var shown = restListCache.slice(0, restShown);
+  var h = '<div class="gc-grid">' + shown.map(function (r) { return buildRestaurantCard(r); }).join('') + '</div>';
+  var left = restListCache.length - shown.length;
+  if (left > 0) h += '<button class="gc-more" onclick="showMoreRestaurants()">Show more (' + left + ')</button>';
+  el.innerHTML = h;
+}
+
+function showMoreRestaurants() { restShown += 8; paintRestList(); }
+
+function buildRestaurantCard(r) {
+  var open = isRestaurantOpen(r);
+  var dFee = toNum(r.deliveryFee);
+  var fee = dFee > 0 ? money(dFee) + ' delivery' : 'Free delivery';
+  var img;
+  if (isImageSrc(r.image)) {
+    img = '<img class="gc-bg" src="' + esc(r.image) + '" alt="" loading="lazy"><img class="gc-fg" src="' + esc(r.image) + '" alt="" loading="lazy">';
+  } else {
+    img = '<span class="gc-emoji">' + esc(r.image || '\ud83c\udf7d\ufe0f') + '</span>';
+  }
+  var s = '<article class="gc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="gc-img">' + img + statusTag(open) +
+       '<button class="heart' + (isLiked(r.id) ? ' on' : '') + '" data-id="' + esc(r.id) + '" onclick="toggleLike(event,\'' + esc(r.id) + '\')" aria-label="Like">' + HEART_SVG + '</button></div>';
+  s += '<div class="gc-body"><h3>' + esc(r.name) + '</h3><p>' + esc(r.category || 'Food') + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p>';
+  s += '<div class="gc-foot">' + ratingBit(r) + '<span>' + fee + '</span></div></div></article>';
+  return s;
+}
+
+function renderFilterChips(allRestaurants) {
+  var wrap = document.getElementById('filter-chips');
+  if (!wrap) return;
+  var seen = { 'All': true };
+  allRestaurants.forEach(function (r) { seen[r.category || 'Other'] = true; });
+  var cats = Object.keys(seen);
+  cats.splice(1, 0, LIKED);
+  if (cats.indexOf(state.filter) === -1) state.filter = 'All';
+  wrap.innerHTML = cats.map(function (c) {
+    var active = state.filter === c ? ' active' : '';
+    var ico = c === LIKED ? HEART_SVG.replace('<svg ', '<svg class="chip-ico" ') : categoryIcon(c);
+    var label = c === LIKED ? 'Liked' : c;
+    return '<button class="chip' + active + '" data-cat="' + esc(c) + '" onclick="setFilter(this.dataset.cat)">' + ico + '<span>' + esc(label) + '</span></button>';
+  }).join('');
 }
