@@ -375,13 +375,22 @@ function renderRestaurantList() {
 
 function buildFeaturedCard(r) {
   var open = isRestaurantOpen(r);
+  var hasImg = isImageSrc(r.image);
+  var bg = hasImg ? '<img class="fx-bg" src="' + esc(r.image) + '" alt="" loading="lazy">' : '';
+  var logo = hasImg
+    ? '<img src="' + esc(r.image) + '" alt="" loading="lazy">'
+    : esc(r.image || '\ud83c\udf7d\ufe0f');
   var s = '<article class="fx' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
-  s += '<div class="fx-cover">' + restThumb(r) + statusTag(open) + '</div>';
-  s += '<div class="fx-body"><h3 class="fx-name">' + esc(r.name) + '</h3>';
-  s += '<p class="fx-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>';
+  s += '<div class="fx-cover">' + bg +
+       '<span class="fx-open ' + (open ? 'on' : 'off') + '"><i></i>' + (open ? 'Open Now' : 'Closed') + '</span></div>';
+  s += '<div class="fx-body"><div class="fx-logo">' + logo + '</div>' +
+       '<div class="fx-info"><h3 class="fx-name">' + esc(r.name) + '</h3>' +
+       '<p class="fx-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>' +
+       '<span class="fx-go">\u203a</span></div>';
   s += '</article>';
   return s;
 }
+
 
 
 function buildRestaurantCard(r) {
