@@ -134,33 +134,6 @@ function openRestaurantList() {
 function scrollToRestaurants() { openRestaurantList(); }
 
   
-  function shuffleArray(array) {
-    for (var i = array.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var temp = array[i];
-      array[i] = array[j];
-      array[j] = temp;
-    }
-    return array;
-  }
-  shuffleArray(openList);
-  shuffleArray(closedList);
-
-  
-  list = openList.concat(closedList);
-  renderFilterChips(allRestaurants);
-
-  if (!list.length) {
-    el.innerHTML = '<div class="empty-state"><div class="big">\ud83d\udd0d</div><p>No restaurants match your search.</p><p class="mt8" style="font-size:.82rem;">Try a different category or clear the search.</p></div>';
-    return;
-  }
-
-  var html = '';
-  for (var i = 0; i < list.length; i++) {
-    html += buildRestaurantCard(list[i]);
-  }
-  el.innerHTML = html;
-}
 
 function renderFilterChips(allRestaurants) {
   var wrap = document.getElementById('filter-chips');
