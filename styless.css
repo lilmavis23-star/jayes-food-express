@@ -1421,3 +1421,16 @@ a, button, input, select, textarea, .btn, .nav-item, .cart-btn, .quick-item, .ve
 .rc-status{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;}
 .rc-status.open{background:rgba(34,197,94,.15);color:#4ADE80;}
 .rc-status.shut{background:rgba(239,68,68,.15);color:#F87171;}
+
+/* ===== Black & orange shell ===== */
+body{background:#0B0B0D !important;}
+header{background:#0B0B0D !important;border-bottom:1px solid #26262B !important;}
+header .brand .name{color:#F97316 !important;}
+header .brand .tag{color:#A1A1AA !important;}
+header .cart-btn{background:#F97316 !important;color:#fff !important;}
+#header-support-btn{background:#17171A !important;color:#F97316 !important;}
+
+#bottom-nav{background:#0B0B0D !important;border-top:1px solid #26262B !important;}
+#bottom-nav .nav-item{color:#71717A !important;}
+#bottom-nav .nav-item.active{color:#F97316 !important;}
+#bottom-nav .nav-badge{background:#F97316 !important;color:#fff !important;}
