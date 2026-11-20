@@ -85,7 +85,8 @@ function renderRestaurantPage() {
       var blob = ((p.name || '') + ' ' + (p.description || '') + ' ' + (p.category || '')).toLowerCase();
       var safeImg = p.image ? String(p.image).replace(/'/g, "\\'").replace(/"/g, '&quot;') : '';
       return '<div class="menu-item mx-item' + (p.available === false ? ' unavailable' : '') + '" data-product-id="' + esc(p.id) + '" data-search="' + esc(blob) + '">' +
-        '<div class="mx-thumb" onclick="openImageLightbox(\'' + safeImg + '\')">' + imageHTML(p.image, 'rest-thumb') + '</div>' +
+       '<div class="mx-thumb" onclick="openDishSheet(\'' + esc(p.id) + '\')">'
+ + imageHTML(p.image, 'rest-thumb') + '</div>' +
         '<div class="mi-info"><h4>' + esc(p.name) + '</h4>' +
           (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') +
           '<p class="price">' + money(p.price) + '</p></div>' +
@@ -469,4 +470,83 @@ document.addEventListener('click', function (e) {
   var d = e.target.closest ? e.target.closest('.mx-desc') : null;
   if (d) d.classList.toggle('open');
 });
+
+/* ============ Dish detail sheet ============ */
+var _dishId = null;
+
+function dishFootHTML(p) {
+  var r = getRestaurant(p.restaurantId);
+  var canOrder = r && isRestaurantOpen(r) && p.available !== false;
+  if (!canOrder) return '<button class="ds-btn off" disabled>Unavailable right now</button>';
+  var qty = cartQty(p.id), id = esc(p.id);
+  if (qty > 0) {
+    return '<div class="ds-step"><button onclick="dishQty(\'' + id + '\',-1)">\u2212</button><b>' + qty +
+           '</b><button onclick="dishQty(\'' + id + '\',1)">+</button></div>' +
+           '<button class="ds-btn" onclick="closeDishSheet()">Done</button>';
+  }
+  return '<button class="ds-btn" onclick="dishAdd(\'' + id + '\')"><span>+</span> Add to cart \u00b7 ' + money(p.price) + '</button>';
+}
+
+function refreshDishSheet() {
+  var f = document.getElementById('ds-foot');
+  if (!f || !_dishId) return;
+  var p = getProduct(_dishId);
+  if (p) f.innerHTML = dishFootHTML(p);
+}
+
+function dishAdd(id) { addToCart(id); refreshDishSheet(); }
+function dishQty(id, d) { changeQty(id, d); refreshDishSheet(); }
+
+function openDishSheet(id) {
+  var p = getProduct(id);
+  if (!p) return;
+  _dishId = id;
+  var old = document.getElementById('dish-sheet');
+  if (old) old.remove();
+  var r = getRestaurant(p.restaurantId);
+  var photo = isImageSrc(p.image)
+    ? '<img src="' + esc(p.image) + '" alt="">'
+    : '<span class="ds-emoji">' + esc(p.image || '\ud83c\udf7d\ufe0f') + '</span>';
+  var chips = '';
+  if (r) {
+    chips = '<div class="ds-chips"><span>\ud83c\udfea ' + esc(r.name) + '</span>' +
+            '<span>\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + '</span>' +
+            '<span>\ud83d\udef5 ' + money(r.deliveryFee) + '</span></div>';
+  }
+  var el = document.createElement('div');
+  el.id = 'dish-sheet';
+  el.onclick = function (e) { if (e.target === el) closeDishSheet(); };
+  el.innerHTML =
+    '<div class="ds-card">' +
+      '<div class="ds-photo">' + photo +
+        '<button class="ds-close" onclick="closeDishSheet()" aria-label="Close">\u2715</button>' +
+        '<span class="ds-tag">' + esc(p.category || 'Menu') + '</span></div>' +
+      '<div class="ds-body"><h3 class="ds-name">' + esc(p.name) + '</h3>' +
+        '<p class="ds-price">' + money(p.price) + '</p>' + chips +
+        (p.description ? '<p class="ds-desc">' + esc(p.description) + '</p>' : '') + '</div>' +
+      '<div class="ds-foot" id="ds-foot">' + dishFootHTML(p) + '</div>' +
+    '</div>';
+  document.body.appendChild(el);
+  document.body.classList.add('sheet-open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(function () { el.classList.add('open'); }, 10);
+}
+
+function closeDishSheet() {
+  var el = document.getElementById('dish-sheet');
+  _dishId = null;
+  document.body.classList.remove('sheet-open');
+  document.body.style.overflow = '';
+  if (!el) return;
+  el.classList.remove('open');
+  setTimeout(function () { if (el.parentNode) el.remove(); }, 220);
+}
+
+(function () {
+  var orig = window.updateCartBadge;
+  window.updateCartBadge = function () {
+    if (typeof orig === 'function') orig.apply(this, arguments);
+    refreshDishSheet();
+  };
+})();
 
