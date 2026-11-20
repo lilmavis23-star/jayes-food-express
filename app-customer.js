@@ -214,8 +214,7 @@ function renderPromoBanner() {
   el.setAttribute('data-ready', '1');
   var h = '<div class="promo-track" id="promo-track">';
   PROMO_SLIDES.forEach(function (s, i) {
-   h += '<div class="promo-slide ' + (s.cls || '') + '"><div class="promo-text">
-<h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) +
+   h += '<div class="promo-slide ' + (s.cls || '') + '"><div class="promo-text"><h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) +
          '</p><button class="promo-btn" onclick="promoGo(' + i + ')">' + esc(s.btn) + ' \u2192</button></div>' +
          '<div class="promo-emoji">' + s.emoji + '</div></div>';
   });
