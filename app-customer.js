@@ -199,6 +199,8 @@ var promoTimer = null;
 
 function promoGo(i) {
   var s = PROMO_SLIDES[i];
+    if (s && s.action === 'vendor') { openVendorRegister(); return; }
+  if (s && s.action === 'rider') { showScreen('rider-signup'); return; }
   if (s && s.url) { window.open(s.url, '_blank'); return; }
   var h = document.getElementById('all-head');
   var f = document.getElementById('featured-section');
@@ -212,7 +214,8 @@ function renderPromoBanner() {
   el.setAttribute('data-ready', '1');
   var h = '<div class="promo-track" id="promo-track">';
   PROMO_SLIDES.forEach(function (s, i) {
-    h += '<div class="promo-slide"><div class="promo-text"><h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) +
+   h += '<div class="promo-slide ' + (s.cls || '') + '"><div class="promo-text">
+<h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) +
          '</p><button class="promo-btn" onclick="promoGo(' + i + ')">' + esc(s.btn) + ' \u2192</button></div>' +
          '<div class="promo-emoji">' + s.emoji + '</div></div>';
   });
@@ -488,3 +491,29 @@ function renderFilterChips(allRestaurants) {
     return '<button class="chip' + active + '" data-cat="' + esc(c) + '" onclick="setFilter(this.dataset.cat)">' + ico + '<span>' + esc(label) + '</span></button>';
   }).join('');
 }
+var PROMO_SLIDES = [
+  { title: 'Cravings? We\u2019ve got you!', sub: 'Delicious meals. Fast delivery.', btn: 'Order Now', emoji: '\ud83c\udf54' },
+  { title: 'Hungry?', sub: 'Pay by transfer. Track your order live.', btn: 'See restaurants', emoji: '\ud83c\udf5b' },
+  { title: 'Own a restaurant?', sub: 'Sell on Munch Express and reach more customers.', btn: 'Become a vendor', emoji: '\ud83c\udfea', action: 'vendor', cls: 'vendor' },
+  { title: 'Got a bike?', sub: 'Deliver food and earn per trip.', btn: 'Become a rider', emoji: '\ud83d\udef5', action: 'rider', cls: 'rider' }
+];
+
+function buildFeaturedCard(r) {
+  var open = isRestaurantOpen(r);
+  var hasImg = isImageSrc(r.image);
+  var bg = hasImg ? '<img class="fx-bg" src="' + esc(r.image) + '" alt="" loading="lazy">' : '';
+  var logo = hasImg
+    ? '<img src="' + esc(r.image) + '" alt="" loading="lazy">'
+    : esc(r.image || '\ud83c\udf7d\ufe0f');
+  var s = '<article class="fx' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="fx-cover">' + bg +
+       '<span class="fx-open ' + (open ? 'on' : 'off') + '"><i></i>' + (open ? 'Open Now' : 'Closed') + '</span>' +
+       '<button class="heart' + (isLiked(r.id) ? ' on' : '') + '" data-id="' + esc(r.id) + '" onclick="toggleLike(event,\'' + esc(r.id) + '\')" aria-label="Like">' + HEART_SVG + '</button></div>';
+  s += '<div class="fx-body"><div class="fx-logo">' + logo + '</div>' +
+       '<div class="fx-info"><h3 class="fx-name">' + esc(r.name) + '</h3>' +
+       '<p class="fx-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>' +
+       '<span class="fx-go">\u203a</span></div>';
+  s += '</article>';
+  return s;
+}
+
