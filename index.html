@@ -13,6 +13,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Munch">
 <meta name="mobile-web-app-capable" content="yes">
+  <style>
+#splash{display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;overflow:hidden;font-size:min(15vw,64px);background:radial-gradient(circle at 50% 55%,rgba(47,111,99,.45),transparent 55%),radial-gradient(circle at 85% 100%,rgba(249,115,22,.25),transparent 50%),#0B0B0D;transition:opacity .5s ease;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#splash.on{display:flex}
+#splash.out{opacity:0;pointer-events:none}
+html.splash-on{overflow:hidden}
+.sp-row{display:flex;align-items:center;gap:.16em}
+.sp-word{display:flex}
+.sp-word span{display:block;font-weight:900;font-size:1em;line-height:1;color:#fff;letter-spacing:-.02em;opacity:0}
+.sp-logo{width:.95em;height:.95em;flex:none;position:relative;z-index:3;opacity:0}
+.sp-logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .12em .3em rgba(249,115,22,.45))}
+#splash.run .sp-logo{animation:spLogoIn .8s .15s cubic-bezier(.2,.8,.2,1) forwards,spLogoPass .85s 2.4s cubic-bezier(.65,0,.35,1) forwards}
+#splash.run .sp-word span{animation:spDrop .6s calc(1s + var(--i)*.13s) cubic-bezier(.3,.7,.4,1) forwards,spHop .7s calc(2.55s + var(--i)*.11s) cubic-bezier(.4,0,.2,1) forwards}
+@keyframes spLogoIn{from{opacity:0;filter:blur(18px);transform:translateX(calc(var(--lx)*-1 - .9em)) scale(.9)}to{opacity:1;filter:blur(0);transform:translateX(calc(var(--lx)*-1))}}
+@keyframes spLogoPass{0%{opacity:1;transform:translateX(calc(var(--lx)*-1)) scale(1);filter:blur(0)}45%{transform:translateX(calc(var(--lx)*-.45)) scale(2.2);filter:blur(2px)}100%{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+@keyframes spDrop{0%{opacity:0;transform:translate(var(--sx),-2.2em)}55%{opacity:1;transform:translate(var(--sx),.08em)}75%{transform:translate(var(--sx),-.05em)}100%{opacity:1;transform:translate(var(--sx),0)}}
+@keyframes spHop{0%{opacity:1;transform:translate(var(--sx),0)}45%{transform:translate(calc(var(--sx)*.45),-.5em)}100%{opacity:1;transform:translate(0,0)}}
+</style>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -47,6 +64,50 @@
 </head>
 <body>
 <div id="app">
+  
+  <div id="splash" aria-hidden="true">
+  <div class="sp-row">
+    <div class="sp-word"><span>M</span><span>U</span><span>N</span><span>C</span><span>H</span></div>
+    <div class="sp-logo">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="splashGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs>
+        <rect width="40" height="40" rx="11" fill="url(#splashGrad)"/>
+        <path d="M13 12 L23 20 L13 28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 12 L32 20 L22 28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+      </svg>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'munch_intro_v1', splash = document.getElementById('splash');
+  if (!splash) return;
+  var force = /[?&]intro\b/.test(location.search);
+  var seen = false;
+  try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ((seen && !force) || reduce) { splash.parentNode.removeChild(splash); return; }
+  try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+  splash.classList.add('on');
+  document.documentElement.classList.add('splash-on');
+  var row = splash.querySelector('.sp-row');
+  var word = splash.querySelector('.sp-word');
+  var logo = splash.querySelector('.sp-logo');
+  var gap = parseFloat(getComputedStyle(row).columnGap) || 8;
+  word.style.setProperty('--sx', (logo.offsetWidth + gap) + 'px');
+  logo.style.setProperty('--lx', (word.offsetWidth + gap) + 'px');
+  for (var i = 0; i < word.children.length; i++) word.children[i].style.setProperty('--i', i);
+  splash.classList.add('run');
+  function done() {
+    splash.classList.add('out');
+    document.documentElement.classList.remove('splash-on');
+    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 600);
+  }
+  var t = setTimeout(done, 4300);
+  splash.addEventListener('click', function () { clearTimeout(t); done(); });
+})();
+</script>
+
 
 <header>
     <button class="brand" onclick="openHome()" aria-label="Munch Express home">
