@@ -17,21 +17,31 @@ function renderAdminScreen() {
   if (!el) return;
 
   var h = '';
-  h += '<div class="admin-header">';
-  h += '  <h2>Admin Panel</h2>';
-  h += '  <p>Manage Munch Express</p>';
+  h += '<div class="admin-dashboard">';
+  
+  // Header
+  h += '<div class="admin-dashboard-header">';
+  h += '  <h2>Admin Dashboard</h2>';
+  h += '  <p>Manage your platform efficiently</p>';
   h += '</div>';
   
-  h += '<div style="padding:0 16px 14px; display:flex; gap:10px;">';
-  h += '  <button onclick="openAdminSupport()" style="flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;box-shadow:var(--shadow);">Support Tickets</button>';
-  h += '  <button onclick="openAdminRiders()" style="flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;box-shadow:var(--shadow);position:relative;">Riders';
-  h += '    <span id="riders-pending-count" style="position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:2px solid #fff;">0</span>';
-  h += '  </button>';
+  // Quick Actions
+  h += '<div class="admin-quick-actions">';
+  h += '  <div class="admin-action-card" onclick="openAdminSupport()">';
+  h += '    <div class="left"><div class="icon-wrap support">🎧</div> Support</div>';
+  h += '  </div>';
+  h += '  <div class="admin-action-card" onclick="openAdminRiders()">';
+  h += '    <div class="left"><div class="icon-wrap riders">🏍️</div> Riders</div>';
+  h += '    <span id="riders-pending-count" class="badge" style="display:none;">0</span>';
+  h += '  </div>';
   h += '</div>';
 
-  h += '<div id="admin-body" style="padding-bottom:40px;">';
+  // Body Container
+  h += '<div id="admin-body">';
   h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading data...</p>';
   h += '</div>';
+  
+  h += '</div>'; // End admin-dashboard
   
   el.innerHTML = h;
 
@@ -69,13 +79,12 @@ function renderAdminBody(orders, restaurants, products) {
     stats[key].sales += Number(o.grand_total) || 0;
     totalRevenue += Number(o.grand_total) || 0;
     
-    // IMPORTANT: Only add the fee if it hasn't been paid yet!
+    // Only add the fee if it hasn't been paid yet
     if (!o.is_fee_paid) {
       stats[key].fees += Number(o.service_fee) || 0;
     }
   }
 
-  // Calculate Chart Data (Last 7 days)
   var chartData = buildChartData(orders);
 
   var dishCount = {};
@@ -91,14 +100,13 @@ function renderAdminBody(orders, restaurants, products) {
   }
 
   var totalFees = 0;
-  var feeOrders = 0;
   for (var k in stats) {
     if (stats.hasOwnProperty(k)) {
       totalFees += stats[k].fees;
-      if (stats[k].fees > 0) feeOrders += stats[k].orders;
     }
   }
 
+  // Sort approved restaurants by highest fees owed
   approved.sort(function (a, b) {
     var fa = stats[a.id] ? stats[a.id].fees : 0;
     var fb = stats[b.id] ? stats[b.id].fees : 0;
@@ -108,35 +116,36 @@ function renderAdminBody(orders, restaurants, products) {
 
   var html = '';
 
-  // 1. Pending Approvals
-  if (pending.length) {
-    html += '<div style="background:#FBEEE5;border:1px solid #F3D5BE;border-radius:16px;padding:16px;margin:0 16px 18px;">';
-    html += '<p style="font-size:12px;font-weight:800;color:#C66436;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;">Pending Approval</p>';
-    html += '<p style="font-size:13px;color:var(--muted);margin:0 0 14px;">' + pending.length + ' restaurant' + (pending.length === 1 ? '' : 's') + ' waiting for your review</p>';
-    for (var q = 0; q < pending.length; q++) {
-      html += buildPendingCard(pending[q]);
-    }
-    html += '</div>';
-  }
-
-  // 2. Top Stats (Revenue & Fees)
-  html += '<div class="admin-stats-grid">';
-  html += '  <div class="admin-stat-card">';
+  // 1. Metrics Grid
+  html += '<div class="admin-metrics-grid">';
+  html += '  <div class="admin-metric-card">';
   html += '    <div class="label">Total Revenue</div>';
   html += '    <div class="value teal">' + money(totalRevenue) + '</div>';
   html += '  </div>';
-  html += '  <div class="admin-stat-card">';
+  html += '  <div class="admin-metric-card">';
   html += '    <div class="label">Fees Owed</div>';
   html += '    <div class="value orange">' + money(totalFees) + '</div>';
   html += '  </div>';
   html += '</div>';
 
-  // 3. Chart
+  // 2. Chart
   html += buildChartHTML(chartData);
 
-  // 4. Restaurant List
-  html += '<div style="padding: 0 16px;">';
-  html += '<h3 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:12px;">Restaurants</h3>';
+  // 3. Pending Approvals (Compact)
+  if (pending.length) {
+    html += '<div class="admin-section-title">Pending Approvals <span style="font-size:12px;background:#FFF0E6;color:var(--orange);padding:2px 8px;border-radius:10px;">' + pending.length + '</span></div>';
+    html += '<div class="pending-container">';
+    html += '  <div class="pending-list">';
+    for (var q = 0; q < pending.length; q++) {
+      html += buildPendingCard(pending[q]);
+    }
+    html += '  </div>';
+    html += '</div>';
+  }
+
+  // 4. Restaurants Performance List
+  html += '<div class="admin-section-title">Restaurant Performance</div>';
+  html += '<div class="restaurant-list">';
   for (var x = 0; x < approved.length; x++) {
     var r = approved[x];
     var stat = stats[r.id] || { orders: 0, sales: 0, fees: 0 };
@@ -146,12 +155,16 @@ function renderAdminBody(orders, restaurants, products) {
 
   body.innerHTML = html;
 
+  // Update Riders Badge
   SupaRiders.listPending().then(function (riders) {
     var el = document.getElementById('riders-pending-count');
     if (!el) return;
-    el.textContent = riders.length;
-    if (riders.length === 0) el.style.background = 'var(--border)';
-    else el.style.background = 'var(--orange)';
+    if (riders.length > 0) {
+      el.textContent = riders.length;
+      el.style.display = 'inline-block';
+    } else {
+      el.style.display = 'none';
+    }
   }).catch(function () {});
 }
 
@@ -160,16 +173,14 @@ function buildChartData(orders) {
   var days = [];
   var now = new Date();
   
-  // Create an array for the last 7 days
   for (var i = 6; i >= 0; i--) {
     var d = new Date(now);
     d.setDate(d.getDate() - i);
-    var dateStr = d.toISOString().split('T')[0]; // YYYY-MM-DD
-    var label = d.toLocaleDateString('en-NG', { weekday: 'short' }); // e.g., 'Mon'
+    var dateStr = d.toISOString().split('T')[0];
+    var label = d.toLocaleDateString('en-NG', { weekday: 'short' });
     days.push({ date: dateStr, label: label, total: 0 });
   }
 
-  // Populate totals
   orders.forEach(function(o) {
     if (!o.created_at) return;
     var oDate = new Date(o.created_at).toISOString().split('T')[0];
@@ -184,85 +195,93 @@ function buildChartData(orders) {
 
 function buildChartHTML(chartData) {
   var max = Math.max.apply(Math, chartData.map(function(d) { return d.total; }));
-  if (max === 0) max = 1000; // Prevent division by zero for empty states
+  if (max === 0) max = 1000; 
 
-  var html = '<div class="chart-card">';
-  html += '<h3>Sales (Last 7 Days)</h3>';
-  html += '<div class="chart-container">';
+  var html = '<div class="admin-chart-card">';
+  html += '  <div class="admin-chart-header">';
+  html += '    <h3>Sales (Last 7 Days)</h3>';
+  html += '  </div>';
+  html += '  <div class="chart-container-modern">';
   
   chartData.forEach(function(day) {
     var heightPct = (day.total / max) * 100;
-    if (heightPct < 2 && day.total > 0) heightPct = 2; // Minimum visible height
+    if (heightPct < 2 && day.total > 0) heightPct = 2;
+    var displayVal = day.total > 0 ? money(day.total) : '';
     
-    html += '<div class="chart-bar-wrap">';
-    html += '  <div class="chart-bar" style="height: ' + heightPct + '%;" title="' + money(day.total) + '"></div>';
-    html += '  <div class="chart-label">' + day.label + '</div>';
-    html += '</div>';
+    html += '    <div class="chart-col">';
+    html += '      <div class="chart-val">' + displayVal + '</div>';
+    html += '      <div class="chart-bar" style="height: ' + heightPct + '%;"></div>';
+    html += '      <div class="chart-label">' + day.label + '</div>';
+    html += '    </div>';
   });
   
-  html += '</div></div>';
+  html += '  </div>';
+  html += '</div>';
   return html;
 }
 
 function buildPendingCard(r) {
   var phone = r.whatsapp || r.phone || '';
   var waNumber = normalizePhoneForWA(phone);
+  
+  // Kept your exact message
   var waMessage = 'Hi \uD83D\uDC4B I\u2019m Ola, founder of Munch Express.\n\nThank you for registering your restaurant. Before I approve your account, here\u2019s how the app works so we\u2019re on the same page:\n\nHOW MUNCH EXPRESS MAKES MONEY\n\u2022 Service fee per order, paid by the customer at checkout \u2014 added on top of their total, nothing comes out of your food price\n\u2022 Scales with order size: \u20a6150 for small orders, \u20a6300 for \u20a65k\u2013\u20a610k, \u20a6600 for \u20a610k\u2013\u20a620k, up to \u20a65,000 for \u20a6100k+ orders\n\u2022 You keep 100% of your menu prices and delivery fee\n\u2022 No signup fee. You pay nothing until you receive orders.\n\nWEEKLY COLLECTION\nEvery week I\u2019ll tally the service fees from your orders and send you the total. You transfer it to me \u2014 the fee money already landed in your bank with the food money.\n\nAPPROVAL\nI\u2019ll approve your restaurant once you confirm you agree to these terms. Reply \u201cI agree\u201d and I\u2019ll switch your account on within minutes.\n\nTake your time setting up your menu, bank details, and opening hours. If anything isn\u2019t clear, message me anytime \uD83D\uDE4F\n\n\u2014 Ola';
   var waUrl = waNumber ? ('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(waMessage)) : '';
 
-  var c = '<div style="background:#fff;border:1px solid #F3D5BE;border-radius:14px;padding:14px;margin-bottom:10px;">';
-  c += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0 0 2px;">' + esc(r.name || 'Unnamed') + '</p>';
-  c += '<p style="font-size:11px;color:var(--muted);margin:0 0 12px;">' + esc(r.city || '') + ' \u00b7 ' + esc(phone || 'No phone') + '</p>';
-  c += '<div style="display:flex;gap:8px;">';
+  var c = '<div class="pending-card">';
+  c += '  <div class="top-row">';
+  c += '    <div class="info">';
+  c += '      <h4>' + esc(r.name || 'Unnamed') + '</h4>';
+  c += '      <p>' + esc(r.city || 'Ijebu Ode') + ' • ' + esc(phone || 'No phone') + '</p>';
+  c += '    </div>';
+  c += '  </div>';
+  c += '  <div class="actions">';
   if (waUrl) {
-    c += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:#25D366;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;">\uD83D\uDCAC Chat</a>';
+    c += '    <a href="' + waUrl + '" target="_blank" rel="noopener" class="btn-mini chat">💬 Chat</a>';
   }
-  c += '<button onclick="adminApproveRestaurant(\'' + esc(r.id) + '\')" style="flex:1;background:#3E8B5F;color:#fff;border:none;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Approve</button>';
-  c += '<button onclick="adminRejectRestaurant(\'' + esc(r.id) + '\')" style="background:#B85A5A;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Reject</button>';
-  c += '</div>';
+  c += '    <button onclick="adminApproveRestaurant(\'' + esc(r.id) + '\')" class="btn-mini approve">Approve</button>';
+  c += '    <button onclick="adminRejectRestaurant(\'' + esc(r.id) + '\')" class="btn-mini reject">Reject</button>';
+  c += '  </div>';
   c += '</div>';
   return c;
 }
 
 function buildAdminRestaurantCard(r, stat, dishCount) {
-  var isNew = stat.orders === 0;
   var phone = r.whatsapp || r.phone || '';
   var waNumber = normalizePhoneForWA(phone);
   var waMessage = 'Hi \uD83D\uDC4B I\u2019m Ola, founder of Munch Express. Saw you registered \u2014 thank you for trusting the platform \uD83D\uDE4F';
   var waUrl = waNumber ? ('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(waMessage)) : '';
 
-  var card = '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;">';
-  card += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">';
-  card += '<div style="min-width:0;flex:1;">';
-  card += '<p style="font-size:15px;font-weight:800;color:var(--text);margin:0;">' + esc(r.name || 'Unnamed') + '</p>';
-  card += '<p style="font-size:11px;color:var(--muted);margin:2px 0 0;">' + esc(r.city || 'Ijebu Ode') + ' \u00b7 ' + esc(phone || 'No phone') + '</p>';
-  card += '</div>';
+  var card = '<div class="rest-perf-card">';
+  
+  // Header
+  card += '  <div class="rest-perf-header">';
+  card += '    <div>';
+  card += '      <h4 class="rest-perf-title">' + esc(r.name || 'Unnamed') + '</h4>';
+  card += '      <p class="rest-perf-meta">' + esc(r.city || 'Ijebu Ode') + ' • ' + esc(phone || 'No phone') + '</p>';
+  card += '    </div>';
   if (waUrl) {
-    card += '<a href="' + waUrl + '" target="_blank" rel="noopener" style="text-decoration:none;background:#25D366;color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;flex:none;">\uD83D\uDCAC Chat</a>';
+    card += '    <a href="' + waUrl + '" target="_blank" rel="noopener" class="btn-mini chat" style="padding:6px 10px;">💬 Chat</a>';
   }
-  card += '</div>';
+  card += '  </div>';
 
-  if (isNew) {
-    card += '<div style="margin-bottom:10px;"><span style="display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#FBEEE5;color:#C66436;letter-spacing:.04em;">NEW \u00b7 NO ORDERS YET</span></div>';
-  }
-  if (dishCount === 0) {
-    card += '<div style="margin-bottom:10px;"><span style="display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#FDECEC;color:#B85A5A;letter-spacing:.04em;">NO MENU YET</span></div>';
-  }
-
-  if (!isNew) {
-    card += '<div class="row-between"><span class="rs">Orders</span><span class="rt">' + stat.orders + '</span></div>';
-    card += '<div class="row-between"><span class="rs">Total Sales</span><span class="rt">' + money(stat.sales) + '</span></div>';
-    card += '<div class="row-between" style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px;">';
-    card += '<span class="rt" style="font-weight:800;">Fees Owed</span>';
-    card += '<span class="rt" style="color:var(--orange);font-weight:900;font-size:16px;">' + money(stat.fees) + '</span>';
-    card += '</div>';
-    
-    // Add the Mark Paid button if they owe money
-    if (stat.fees > 0) {
-      card += '<button onclick="markFeesPaid(\'' + esc(r.id) + '\', \'' + esc(r.name) + '\')" style="width:100%; margin-top:12px; background:var(--teal-soft); color:var(--teal); border:none; padding:10px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit;">Mark Fees Paid</button>';
-    }
+  // If NO orders yet
+  if (stat.orders === 0) {
+    card += '  <div style="background:var(--surface-2);border-radius:8px;padding:10px;text-align:center;font-size:12px;color:var(--muted);font-weight:600;">';
+    card += '    New • No orders yet • ' + dishCount + ' dishes added';
+    card += '  </div>';
   } else {
-    card += '<p style="font-size:12px;color:var(--muted);margin:0;">Just signed up \u00b7 ' + dishCount + ' dish' + (dishCount === 1 ? '' : 'es') + ' added</p>';
+    // Stats Grid
+    card += '  <div class="rest-perf-stats">';
+    card += '    <div class="stat-item"><span class="lbl">Orders</span><span class="val">' + stat.orders + '</span></div>';
+    card += '    <div class="stat-item"><span class="lbl">Total Sales</span><span class="val">' + money(stat.sales) + '</span></div>';
+    card += '    <div class="stat-item"><span class="lbl">Fees Owed</span><span class="val ' + (stat.fees > 0 ? 'orange' : 'green') + '">' + money(stat.fees) + '</span></div>';
+    card += '  </div>';
+
+    // Mark Paid Button
+    if (stat.fees > 0) {
+      card += '  <button onclick="markFeesPaid(\'' + esc(r.id) + '\', \'' + esc(r.name) + '\')" class="btn-mark-paid">✓ Mark Fees Paid</button>';
+    }
   }
 
   card += '</div>';
@@ -311,7 +330,7 @@ function adminRejectRestaurant(id) {
 function openAdminSupport() {
   var el = document.getElementById('screen-admin');
   el.innerHTML = 
-    '<div class="dash-head"><button class="back-btn" onclick="renderAdminScreen()">\u2190 Back</button><h2>Support Tickets</h2></div>' +
+    '<div class="dash-head"><button class="back-btn" onclick="renderAdminScreen()">← Back</button><h2>Support Tickets</h2></div>' +
     '<div id="admin-support-body" style="padding:0 16px 24px;"><p style="text-align:center;padding:30px;">Loading...</p></div>';
   
   sb.from('support_tickets').select('*').order('created_at', { ascending: false }).then(function(res) {
@@ -355,7 +374,7 @@ function renderAdminRiders() {
   if (!el) return;
   el.innerHTML =
     '<div class="dash-head">' +
-      '<button class="back-btn" onclick="renderAdminScreen();showScreen(\'admin\')">\u2190 Back</button>' +
+      '<button class="back-btn" onclick="renderAdminScreen();showScreen(\'admin\')">← Back</button>' +
       '<h2>Riders</h2>' +
       '<p>Applications awaiting review</p>' +
     '</div>' +
@@ -563,7 +582,6 @@ async function markFeesPaid(restaurantId, restaurantName) {
   if (!confirm('Mark all outstanding fees for ' + restaurantName + ' as PAID? This will reset their fee balance to ₦0.')) return;
   
   try {
-    // Find the correct Supabase variable (sb is used in app-rider.js)
     var client = window.sb || window.supabaseClient || window.supabase;
     if (!client) throw new Error("Database connection not found.");
 
@@ -576,7 +594,6 @@ async function markFeesPaid(restaurantId, restaurantName) {
     
   } catch (err) {
     console.error('Mark Fees Paid Error:', err);
-    // Show the actual error message from Supabase so we know what's wrong
     toast('Error: ' + (err.message || 'Could not mark fees paid.'));
   }
 }
