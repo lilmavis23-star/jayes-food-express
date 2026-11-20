@@ -16,35 +16,87 @@ function renderAdminScreen() {
   var el = document.getElementById('screen-admin');
   if (!el) return;
 
-  var h = '';
-  h += '<div class="admin-dashboard">';
+  var h = '<div class="admin-dashboard-wrapper">';
   
-  // Header
-  h += '<div class="admin-dashboard-header">';
-  h += '  <h2>Admin Dashboard</h2>';
-  h += '  <p>Manage your platform efficiently</p>';
-  h += '</div>';
-  
-  // Quick Actions
-  h += '<div class="admin-quick-actions">';
-  h += '  <div class="admin-action-card" onclick="openAdminSupport()">';
-  h += '    <div class="left"><div class="icon-wrap support">🎧</div> Support</div>';
+  // 1. Curved Header Background
+  h += '<div class="admin-curve-bg"></div>';
+
+  // 2. Main Content Area
+  h += '<div class="admin-content">';
+
+  // Top Bar with Brand and Icons
+  h += '<div class="admin-top-bar">';
+  h += '  <div class="admin-brand">';
+  h += '    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#FFE0C2; fill:#FFE0C2;"><path d="M3 11h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2z"/><path d="M5 11V9a7 7 0 0 1 14 0v2"/><path d="M8 11v2"/><path d="M12 11v2"/><path d="M16 11v2"/></svg>';
+  h += '    <div>Munch<br><span>Express</span></div>';
   h += '  </div>';
-  h += '  <div class="admin-action-card" onclick="openAdminRiders()">';
-  h += '    <div class="left"><div class="icon-wrap riders">🏍️</div> Riders</div>';
-  h += '    <span id="riders-pending-count" class="badge" style="display:none;">0</span>';
+  h += '  <div class="admin-top-icons">';
+  h += '    <div class="icon-btn-circle">';
+  h += '      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>';
+  h += '      <span class="badge-dot">3</span>';
+  h += '    </div>';
+  h += '    <div class="icon-btn-circle">';
+  h += '      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+  h += '    </div>';
   h += '  </div>';
   h += '</div>';
 
-  // Body Container
+  // Title
+  h += '<h1 class="admin-title">Admin Dashboard</h1>';
+  h += '<p class="admin-subtitle">Manage your platform efficiently</p>';
+
+  // Quick Actions (Support & Riders)
+  h += '<div class="admin-quick-grid">';
+  
+  h += '  <div class="quick-card" onclick="openAdminSupport()">';
+  h += '    <div class="quick-card-left">';
+  h += '      <div class="quick-icon support"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg></div>';
+  h += '      <div class="quick-info"><h4>Support Tickets</h4><p>Open Tickets</p></div>';
+  h += '    </div>';
+  h += '    <div class="quick-badge orange" id="support-badge" style="display:none;"></div>';
+  h += '  </div>';
+
+  h += '  <div class="quick-card" onclick="openAdminRiders()">';
+  h += '    <div class="quick-card-left">';
+  h += '      <div class="quick-icon riders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="18.5" cy="17.5" r="3.5"></circle><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path></svg></div>';
+  h += '      <div class="quick-info"><h4>Riders</h4><p>Active Riders</p></div>';
+  h += '    </div>';
+  h += '    <div class="quick-badge green" id="riders-pending-count" style="display:none;">0</div>';
+  h += '  </div>';
+  h += '</div>';
+
+  // Body Container (Metrics, Chart, Lists)
   h += '<div id="admin-body">';
-  h += '<p style="text-align:center;color:var(--muted);padding:30px 0;">Loading data...</p>';
+  h += '  <p style="text-align:center;color:var(--admin-text-muted);padding:30px 0;">Loading data...</p>';
   h += '</div>';
   
-  h += '</div>'; // End admin-dashboard
+  h += '</div>'; // End admin-content
+  
+  // Bottom Navigation
+  h += '<div class="admin-bottom-nav">';
+  h += '  <a href="#" class="admin-nav-item active" onclick="renderAdminScreen()">';
+  h += '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>';
+  h += '    <span>Dashboard</span>';
+  h += '  </a>';
+  h += '  <a href="#" class="admin-nav-item" onclick="toast(\'Coming soon\')">';
+  h += '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>';
+  h += '    <span>Restaurants</span>';
+  h += '  </a>';
+  h += '  <a href="#" class="admin-nav-item" onclick="openAdminRiders()">';
+  h += '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="18.5" cy="17.5" r="3.5"></circle><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path></svg>';
+  h += '    <span>Riders</span>';
+  h += '  </a>';
+  h += '  <a href="#" class="admin-nav-item" onclick="toast(\'Coming soon\')">';
+  h += '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
+  h += '    <span>Settings</span>';
+  h += '  </a>';
+  h += '</div>';
+
+  h += '</div>'; // End admin-dashboard-wrapper
   
   el.innerHTML = h;
 
+  // Fetch Data
   Promise.all([
     SupaAdmin.listAllOrders(),
     SupaAdmin.listAllRestaurants(),
@@ -54,7 +106,7 @@ function renderAdminScreen() {
   }).catch(function (err) {
     console.error('[Munch admin] Load failed:', err);
     var body = document.getElementById('admin-body');
-    if (body) body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px 0;">Could not load data.</p>';
+    if (body) body.innerHTML = '<p style="text-align:center;color:var(--admin-text-muted);padding:30px 0;">Could not load data.</p>';
   });
 }
 
@@ -79,7 +131,6 @@ function renderAdminBody(orders, restaurants, products) {
     stats[key].sales += Number(o.grand_total) || 0;
     totalRevenue += Number(o.grand_total) || 0;
     
-    // Only add the fee if it hasn't been paid yet
     if (!o.is_fee_paid) {
       stats[key].fees += Number(o.service_fee) || 0;
     }
@@ -94,11 +145,6 @@ function renderAdminBody(orders, restaurants, products) {
     dishCount[rid] = (dishCount[rid] || 0) + 1;
   }
 
-  if (!restaurants.length) {
-    body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:40px 0;">No restaurants yet.</p>';
-    return;
-  }
-
   var totalFees = 0;
   for (var k in stats) {
     if (stats.hasOwnProperty(k)) {
@@ -106,7 +152,6 @@ function renderAdminBody(orders, restaurants, products) {
     }
   }
 
-  // Sort approved restaurants by highest fees owed
   approved.sort(function (a, b) {
     var fa = stats[a.id] ? stats[a.id].fees : 0;
     var fb = stats[b.id] ? stats[b.id].fees : 0;
@@ -117,35 +162,61 @@ function renderAdminBody(orders, restaurants, products) {
   var html = '';
 
   // 1. Metrics Grid
-  html += '<div class="admin-metrics-grid">';
-  html += '  <div class="admin-metric-card">';
-  html += '    <div class="label">Total Revenue</div>';
-  html += '    <div class="value teal">' + money(totalRevenue) + '</div>';
+  html += '<div class="metrics-grid">';
+  
+  html += '  <div class="metric-card revenue">';
+  html += '    <div class="metric-icon" style="color:var(--admin-teal);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg></div>';
+  html += '    <div class="metric-info">';
+  html += '      <span class="label">Total Revenue</span>';
+  html += '      <div class="value">' + money(totalRevenue) + '</div>';
+  html += '    </div>';
   html += '  </div>';
-  html += '  <div class="admin-metric-card">';
-  html += '    <div class="label">Fees Owed</div>';
-  html += '    <div class="value orange">' + money(totalFees) + '</div>';
+  
+  html += '  <div class="metric-card fees">';
+  html += '    <div class="metric-icon" style="color:var(--admin-orange);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg></div>';
+  html += '    <div class="metric-info">';
+  html += '      <span class="label">Fees Owed</span>';
+  html += '      <div class="value">' + money(totalFees) + '</div>';
+  html += '    </div>';
   html += '  </div>';
+
   html += '</div>';
 
   // 2. Chart
   html += buildChartHTML(chartData);
 
-  // 3. Pending Approvals (Compact)
+  // 3. Pending Approvals
   if (pending.length) {
-    html += '<div class="admin-section-title">Pending Approvals <span style="font-size:12px;background:#FFF0E6;color:var(--orange);padding:2px 8px;border-radius:10px;">' + pending.length + '</span></div>';
+    html += '<div class="section-head" style="margin-top:0;">';
+    html += '  <h2>';
+    html += '    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--admin-orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+    html += '    Pending Approvals';
+    html += '  </h2>';
+    html += '  <a href="#" class="link-view-all" onclick="toast(\'View All Pending\')">View All &rarr;</a>';
+    html += '</div>';
+    
     html += '<div class="pending-container">';
+    html += '  <p class="pending-subtitle">' + pending.length + ' restaurants waiting for your review</p>';
     html += '  <div class="pending-list">';
+    
     for (var q = 0; q < pending.length; q++) {
       html += buildPendingCard(pending[q]);
     }
+    
     html += '  </div>';
     html += '</div>';
   }
 
-  // 4. Restaurants Performance List
-  html += '<div class="admin-section-title">Restaurant Performance</div>';
-  html += '<div class="restaurant-list">';
+  // 4. Restaurants Performance
+  html += '<div class="section-head">';
+  html += '  <h2>';
+  html += '    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--admin-orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>';
+  html += '    Restaurants';
+  html += '  </h2>';
+  html += '  <a href="#" class="link-view-all" onclick="toast(\'View All Restaurants\')">View All &rarr;</a>';
+  html += '</div>';
+
+  html += '<div class="rest-perf-list">';
   for (var x = 0; x < approved.length; x++) {
     var r = approved[x];
     var stat = stats[r.id] || { orders: 0, sales: 0, fees: 0 };
@@ -161,7 +232,7 @@ function renderAdminBody(orders, restaurants, products) {
     if (!el) return;
     if (riders.length > 0) {
       el.textContent = riders.length;
-      el.style.display = 'inline-block';
+      el.style.display = 'grid';
     } else {
       el.style.display = 'none';
     }
