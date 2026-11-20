@@ -498,3 +498,7 @@ body.cart-open .mx-cartbar,body:has(.overlay.open) .mx-cartbar{display:none !imp
 .ds-step button{width:42px;height:42px;border-radius:12px;background:#F97316;color:#fff;font-size:22px;font-weight:700;border:none}
 .ds-step b{min-width:32px;text-align:center;font-size:16px;font-weight:900;color:#1A1A1A}
 body.sheet-open .mx-cartbar{display:none !important}
+
+#dish-sheet .ds-photo{display:block}
+#dish-sheet .ds-photo img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+#dish-sheet .ds-emoji{position:absolute;inset:0;display:grid;place-items:center}
