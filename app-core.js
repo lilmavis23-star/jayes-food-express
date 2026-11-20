@@ -1,4 +1,4 @@
-'use strict';
+} 'use strict';
 
 var CART_KEY = 'jayes_cart';
 var SERVICE_FEE = 150;
@@ -373,4 +373,3 @@ function categorySelect(id, current, list, placeholder) {
     opts +
     '</select>';
 }
-
