@@ -15,8 +15,8 @@ var SHELL = [
   './vendor-app.js',
   './app-init.js',
   './manifest.json',
-  './icon.svg'
-  './app-admin-v2.js'
+  './icon.svg',
+  './app-admin-v2.js',
   './admin-v2.css'
 ];
 
