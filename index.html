@@ -80,95 +80,94 @@ html.splash-on{overflow:hidden}
   </div>
 </div>
 <script>
-
 (function () {
+  var KEY = 'munch_last_active';
+  var GAP_MIN = 30;   // minutes away before the intro plays again
+  var BG = '';        // set to 'splash.jpg' once you add the photo
+  var GAP = GAP_MIN * 60000;
   var splash = document.getElementById('splash');
   if (!splash) return;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playing = false, playId = 0, timer = null;
 
-  var SESSION_KEY = 'munch_intro_session';
-  var LAST_ACTIVE_KEY = 'munch_intro_last_active';
+  function getLast() { try { return parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) { return 0; } }
+  function touch() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
 
-  // Show intro again after 30 minutes of inactivity.
-  var INACTIVITY_LIMIT = 30 * 60 * 1000;
-
-  var now = Date.now();
-  var lastActive = 0;
-  var sameSession = false;
-
-  try {
-    lastActive = Number(sessionStorage.getItem(LAST_ACTIVE_KEY)) || 0;
-    sameSession = sessionStorage.getItem(SESSION_KEY) === 'active';
-  } catch (e) {}
-
-  // Detect a new session or a return after inactivity.
-  var isNewLoad = !sameSession ||
-    !lastActive ||
-    (now - lastActive >= INACTIVITY_LIMIT);
-
-  // Optional manual intro trigger: ?intro
-  var force = new URLSearchParams(location.search).has('intro');
-
-  var reduce = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if ((!isNewLoad && !force) || reduce) {
-    splash.remove();
-    return;
-  }
-
-  try {
-    sessionStorage.setItem(SESSION_KEY, 'active');
-    sessionStorage.setItem(LAST_ACTIVE_KEY, String(now));
-  } catch (e) {}
-
-  splash.classList.add('on');
-  document.documentElement.classList.add('splash-on');
-
-  var row = splash.querySelector('.sp-row');
-  var word = splash.querySelector('.sp-word');
-  var logo = splash.querySelector('.sp-logo');
-
-  var gap = parseFloat(getComputedStyle(row).columnGap) || 8;
-
-  word.style.setProperty('--sx', (logo.offsetWidth + gap) + 'px');
-  logo.style.setProperty('--lx', (word.offsetWidth + gap) + 'px');
-
-  for (var i = 0; i < word.children.length; i++) {
-    word.children[i].style.setProperty('--i', i);
-  }
-
-  splash.classList.add('run');
-
-  function done() {
+  function finish() {
+    playId++;
+    clearTimeout(timer);
     splash.classList.add('out');
     document.documentElement.classList.remove('splash-on');
-
     setTimeout(function () {
-      if (splash.parentNode) splash.remove();
+      if (splash.classList.contains('out')) {
+        splash.classList.remove('on', 'out', 'run');
+        playing = false;
+      }
     }, 600);
   }
 
-  var timer = setTimeout(done, 4300);
+  function play() {
+    if (playing || reduce) return;
+    playing = true;
+    var id = ++playId;
+    var photo = document.getElementById('spPhoto');
+    if (photo) photo.classList.remove('show');
+    splash.classList.remove('out', 'run');
+    splash.classList.add('on');
+    document.documentElement.classList.add('splash-on');
+    var row = splash.querySelector('.sp-row');
+    var word = splash.querySelector('.sp-word');
+    var logo = splash.querySelector('.sp-logo');
+    var gap = parseFloat(getComputedStyle(row).columnGap) || 8;
+    word.style.setProperty('--sx', (logo.offsetWidth + gap) + 'px');
+    logo.style.setProperty('--lx', (word.offsetWidth + gap) + 'px');
+    for (var i = 0; i < word.children.length; i++) word.children[i].style.setProperty('--i', i);
+    void splash.offsetWidth;
 
-  splash.addEventListener('click', function () {
-    clearTimeout(timer);
-    done();
+    function start() {
+      if (id !== playId || splash.classList.contains('run')) return;
+      splash.classList.add('run');
+      timer = setTimeout(finish, 4300);
+    }
+    if (BG) {
+      var im = new Image();
+      im.onload = function () {
+        if (photo) { photo.style.backgroundImage = 'url("' + BG + '")'; photo.classList.add('show'); }
+        start();
+      };
+      im.onerror = start;
+      im.src = BG;
+      setTimeout(start, 1500);
+    } else {
+      start();
+    }
+  }
+
+  function onHome() {
+    var h = document.getElementById('screen-customer-app');
+    return h && h.classList.contains('active') &&
+      !document.querySelector('.overlay.open') && !document.getElementById('dish-sheet');
+  }
+
+  splash.addEventListener('click', function () { if (playing) finish(); });
+
+  var forced = /[?&]intro\b/.test(location.search);
+  var last = getLast();
+  var isNew = !last || (Date.now() - last) > GAP;
+  touch();
+  if (isNew || forced) play();
+
+  setInterval(function () { if (!document.hidden) touch(); }, 20000);
+  window.addEventListener('pagehide', touch);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { touch(); return; }
+    var away = Date.now() - getLast();
+    if (away > GAP && !playing && onHome()) play();
+    touch();
   });
-
-  // Track activity so returning customers can be detected.
-  var updateActivity = function () {
-    try {
-      sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
-    } catch (e) {}
-  };
-
-  ['click', 'touchstart', 'keydown', 'scroll'].forEach(function (event) {
-    window.addEventListener(event, updateActivity, { passive: true });
-  });
-
 })();
-
 </script>
+
 
 
 <header>
