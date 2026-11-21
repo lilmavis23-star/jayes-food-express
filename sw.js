@@ -16,6 +16,8 @@ var SHELL = [
   './app-init.js',
   './manifest.json',
   './icon.svg'
+  './app-admin-v2.js'
+  './admin-v2.css
 ];
 
 self.addEventListener('install', function (e) {
