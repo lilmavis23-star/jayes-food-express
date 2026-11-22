@@ -35,6 +35,7 @@ var ADM_ICONS = {
   chev: '<polyline points="9 18 15 12 9 6"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   store: '<path d="M3 9l1-6h16l1 6"/><path d="M3 9v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M3 9h18"/><path d="M9 22V12h6v10"/>'
 };
 
@@ -200,12 +201,14 @@ function renderAdminBody(orders, restaurants, products) {
   }
 
   /* same maths as before: sales per restaurant, fees only while unpaid */
-  var stats = {}, totalRevenue = 0, feeOrders = 0;
+  var stats = {}, totalRevenue = 0, feeOrders = 0, cutoff30 = Date.now() - 30 * 86400000;
   for (i = 0; i < orders.length; i++) {
     var o = orders[i];
     var key = o.restaurant_id || 'unknown';
-    if (!stats[key]) stats[key] = { orders: 0, sales: 0, fees: 0 };
+    if (!stats[key]) stats[key] = { orders: 0, sales: 0, fees: 0, recent30: 0, delivered: 0 };
     stats[key].orders += 1;
+    if (o.status === 'delivered') stats[key].delivered += 1;
+    if (o.created_at && new Date(o.created_at).getTime() >= cutoff30) stats[key].recent30 += 1;
     stats[key].sales += Number(o.grand_total) || 0;
     totalRevenue += Number(o.grand_total) || 0;
     if (!o.is_fee_paid) {
@@ -375,9 +378,14 @@ function admRestCard(r, st, dishes) {
       openTag = '<span class="adm-open ' + (op ? 'on' : 'off') + '">' + (op ? 'Open now' : 'Closed') + '</span>';
     }
   } catch (e) {}
+  var tick = (r.verified && typeof cvTick === 'function') ? cvTick(15) : '';
 
-  var h = '<div class="adm-rc"><div class="adm-rc-head">' + admAvatar(r) +
-    '<div class="adm-row-info"><b>' + esc(r.name || 'Unnamed') + '</b><small>' + esc(r.city || 'Ijebu Ode') + ' \u00b7 ' + esc(phone || 'No phone') + '</small>' + openTag + '</div>' +
+  var h = '<div class="adm-rc">';
+  if (typeof isImageSrc === 'function' && isImageSrc(r.cover_url)) {
+    h += '<div class="adm-cover"><img src="' + esc(r.cover_url) + '" alt="" loading="lazy"></div>';
+  }
+  h += '<div class="adm-rc-head">' + admAvatar(r) +
+    '<div class="adm-row-info"><b>' + esc(r.name || 'Unnamed') + tick + '</b><small>' + esc(r.city || 'Ijebu Ode') + ' \u00b7 ' + esc(phone || 'No phone') + '</small>' + openTag + '</div>' +
     (url ? '<a class="adm-act chat" href="' + url + '" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">' + admIcon('chat', 17) + '</a>' : '') +
     '</div>';
 
@@ -391,12 +399,22 @@ function admRestCard(r, st, dishes) {
       '<div><small>Orders</small><b>' + st.orders + '</b></div>' +
       '<div><small>Sales</small><b>' + money(st.sales) + '</b></div>' +
       '<div class="fee"><small>Fees owed</small><b>' + money(st.fees) + '</b></div></div>';
+    h += '<div class="adm-perf">' +
+      '<span>\u2605 ' + (Number(r.rating) || 0).toFixed(1) + '</span>' +
+      '<span>Delivered ' + (st.delivered || 0) + '</span>' +
+      '<span>Last 30 days: ' + (st.recent30 || 0) + '</span></div>';
     if (st.fees > 0) {
       h += '<button class="adm-paid" data-id="' + esc(r.id) + '" data-name="' + esc(r.name || '') + '" onclick="admFeesPaid(this)">' + admIcon('check', 16) + ' Mark Fees Paid</button>';
     }
   } else {
     h += '<p class="adm-note">Just signed up \u00b7 ' + dishes + ' dish' + (dishes === 1 ? '' : 'es') + ' added</p>';
   }
+
+  h += '<div class="adm-vrow">' +
+    '<button class="adm-vbtn' + (r.verified ? ' off' : '') + '" data-id="' + esc(r.id) + '" data-name="' + esc(r.name || '') + '" data-v="' + (r.verified ? '0' : '1') + '" onclick="admToggleVerify(this)">' +
+      (r.verified ? admIcon('x', 15) + ' Remove blue tick' : admIcon('check', 15) + ' Give blue tick') + '</button>' +
+    '<button class="adm-vbtn cam" data-id="' + esc(r.id) + '" onclick="admCoverBtn(this)">' + admIcon('camera', 15) + ' Cover photo</button>' +
+    '</div>';
   return h + '</div>';
 }
 
@@ -552,3 +570,50 @@ function admOnScreen(name) {
     return res;
   };
 })();
+
+
+/* ---------- blue tick + cover photo (admin only) ---------- */
+function admFindRow(id) {
+  if (!_admData) return null;
+  for (var i = 0; i < _admData.restaurants.length; i++) if (_admData.restaurants[i].id === id) return _admData.restaurants[i];
+  return null;
+}
+
+function admRerenderRest() {
+  var w = document.getElementById('adm-rest-wrap');
+  if (w) w.innerHTML = admRestListHTML();
+}
+
+function admToggleVerify(btn) {
+  var id = btn.getAttribute('data-id');
+  var name = btn.getAttribute('data-name') || 'this restaurant';
+  var on = btn.getAttribute('data-v') === '1';
+  var msg = on ? 'Give ' + name + ' the blue tick? Customers will see it next to the name everywhere.' : 'Remove the blue tick from ' + name + '?';
+  if (!confirm(msg)) return;
+  var when = on ? new Date().toISOString() : null;
+  sb.from('restaurants').update({ verified: on, verified_at: when }).eq('id', id).select().single().then(function (res) {
+    if (res.error) { toast('Could not update: ' + res.error.message); return; }
+    if ((res.data && res.data.verified === true) !== on) {
+      toast('Not allowed. Check the admin email in the database rule.');
+      return;
+    }
+    var row = admFindRow(id);
+    if (row) { row.verified = on; row.verified_at = when; }
+    admRerenderRest();
+    toast(on ? 'Blue tick given' : 'Blue tick removed');
+    if (typeof SupaData !== 'undefined') SupaData.reloadRestaurants().then(function () {
+      if (typeof renderRestaurantList === 'function') renderRestaurantList();
+    }, function () {});
+  }, function (err) {
+    toast('Could not update: ' + ((err && err.message) || 'try again'));
+  });
+}
+
+function admCoverBtn(btn) {
+  var id = btn.getAttribute('data-id');
+  var row = admFindRow(id);
+  cvPickCover(id, row ? row.cover_url : '', function (url) {
+    if (row) row.cover_url = url;
+    admRerenderRest();
+  });
+}
