@@ -1,21 +1,13 @@
 'use strict';
+/* Munch Express — cover photos + blue verified tick.
+   Load this just BEFORE app-init.js (after app-customer.js and app-customer-menu.js).
+   - Reads two new columns from restaurants: cover_url and verified.
+   - Shows the tick + cover on Home cards, Featured cards and the menu page.
+   - Gives vendors a Cover photo card in Restaurant Settings.
+   - The tick can only be given or removed by the admin (see verified-setup.sql).
+   All styles are injected from this file. */
 
-/* Munch Express — Cover Photos + Verified Badge
-   Load BEFORE app-init.js and AFTER customer scripts.
-
-   Features:
-   - Reads restaurants.cover_url and restaurants.verified
-   - Cover photos on restaurant cards and Featured cards
-   - Blue verified badge
-   - Cover banner on restaurant menu page
-   - Vendor cover upload in Restaurant Settings
-   - Verification remains admin-controlled
-*/
-
-/* =========================
-   STYLES
-========================= */
-
+/* ---------- styles ---------- */
 var CV_CSS = [
   '.cv-tick{display:inline-block;vertical-align:-3px;margin-left:4px;flex:none}',
   '.gc-cover{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}',
@@ -49,20 +41,15 @@ var CV_CSS = [
 
 (function () {
   if (document.getElementById('cv-style')) return;
-
   var s = document.createElement('style');
   s.id = 'cv-style';
   s.textContent = CV_CSS;
   document.head.appendChild(s);
 })();
 
-/* =========================
-   DATABASE MAPPING
-========================= */
-
+/* ---------- read the two new columns ---------- */
 if (typeof rFromDB === 'function') {
   var _cvFrom = rFromDB;
-
   rFromDB = function (row) {
     var r = _cvFrom(row);
     r.verified = row.verified === true;
@@ -70,64 +57,36 @@ if (typeof rFromDB === 'function') {
     return r;
   };
 }
-
 if (typeof rToDB === 'function') {
   var _cvTo = rToDB;
-
+  /* only the cover can be written from the app; "verified" is never sent from here */
   rToDB = function (r) {
     var out = _cvTo(r);
-
-    if (r.coverUrl !== undefined) {
-      out.cover_url = r.coverUrl;
-    }
-
-    /* verified is intentionally NOT written here */
+    if (r.coverUrl !== undefined) out.cover_url = r.coverUrl;
     return out;
   };
 }
 
-/* =========================
-   VERIFIED BADGE
-========================= */
-
+/* ---------- the blue tick ---------- */
 var CV_SEAL = (function () {
-  var pts = [];
-  var N = 72;
-  var i;
-
+  var pts = [], N = 72, i;
   for (i = 0; i < N; i++) {
     var t = (i / N) * Math.PI * 2;
     var r = 10.3 * (1 + 0.075 * Math.cos(8 * t));
-
-    pts.push(
-      (12 + r * Math.cos(t)).toFixed(2) +
-      ' ' +
-      (12 + r * Math.sin(t)).toFixed(2)
-    );
+    pts.push((12 + r * Math.cos(t)).toFixed(2) + ' ' + (12 + r * Math.sin(t)).toFixed(2));
   }
-
   return 'M' + pts.join('L') + 'Z';
 })();
 
 function cvTick(size) {
   size = size || 16;
-
-  return '<svg class="cv-tick" onclick="cvTickInfo(event)" viewBox="0 0 24 24" width="' +
-    size +
-    '" height="' +
-    size +
-    '" role="img" aria-label="Verified">' +
+  return '<svg class="cv-tick" onclick="cvTickInfo(event)" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" role="img" aria-label="Verified">' +
     '<path d="' + CV_SEAL + '" fill="#1877F2"/>' +
-    '<path d="M7.4 12.3l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg>';
+    '<path d="M7.4 12.3l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
 function cvTickInfo(e) {
-  if (e) {
-    e.stopPropagation();
-    e.preventDefault();
-  }
-
+  if (e) { e.stopPropagation(); e.preventDefault(); }
   toast('Verified by Munch Express');
 }
 
@@ -135,316 +94,118 @@ function cvNameHTML(r, size) {
   return esc(r.name) + (r.verified ? cvTick(size || 15) : '');
 }
 
-/* =========================
-   COVER PHOTO UPLOAD
-========================= */
-
+/* ---------- cover photo: resize, upload, save ---------- */
 function cvResize(file, maxW) {
   return new Promise(function (resolve, reject) {
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-
+    var url = URL.createObjectURL(file), img = new Image();
     img.onload = function () {
-      var w = img.naturalWidth;
-      var h = img.naturalHeight;
-      var scale = Math.min(1, maxW / w);
-
+      var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, maxW / w);
       var c = document.createElement('canvas');
-      c.width = Math.round(w * scale);
-      c.height = Math.round(h * scale);
-
-      c.getContext('2d').drawImage(
-        img,
-        0,
-        0,
-        c.width,
-        c.height
-      );
-
+      c.width = Math.round(w * s);
+      c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-
-      c.toBlob(function (blob) {
-        if (blob) {
-          resolve(blob);
-        } else {
-          reject(new Error('Could not process that photo'));
-        }
-      }, 'image/jpeg', 0.82);
+      c.toBlob(function (b) { if (b) resolve(b); else reject(new Error('Could not process that photo')); }, 'image/jpeg', 0.82);
     };
-
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      reject(new Error('Could not read that photo'));
-    };
-
+    img.onerror = function () { reject(new Error('Could not read that photo')); };
     img.src = url;
   });
 }
 
 function cvUploadCover(file, rid, oldUrl) {
-  return cvResize(file, 1280)
-    .then(function (blob) {
-      return SupaImages.upload(blob, 'cover');
-    })
-    .then(function (url) {
-      return sb.from('restaurants')
-        .update({ cover_url: url })
-        .eq('id', rid)
-        .select()
-        .single()
-        .then(function (res) {
-          if (res.error) throw res.error;
-          return url;
-        });
-    })
-    .then(function (url) {
-      if (oldUrl && oldUrl !== url) {
-        try {
-          SupaImages.remove(oldUrl);
-        } catch (e) {}
-      }
-
-      var p =
-        (typeof SupaData !== 'undefined' &&
-         SupaData.reloadRestaurants)
-          ? SupaData.reloadRestaurants()
-          : Promise.resolve();
-
-      return p.then(
-        function () { return url; },
-        function () { return url; }
-      );
+  return cvResize(file, 1280).then(function (blob) {
+    return SupaImages.upload(blob, 'cover');
+  }).then(function (url) {
+    return sb.from('restaurants').update({ cover_url: url }).eq('id', rid).select().single().then(function (res) {
+      if (res.error) throw res.error;
+      return url;
     });
+  }).then(function (url) {
+    if (oldUrl && oldUrl !== url) { try { SupaImages.remove(oldUrl); } catch (e) {} }
+    var p = (typeof SupaData !== 'undefined' && SupaData.reloadRestaurants) ? SupaData.reloadRestaurants() : Promise.resolve();
+    return p.then(function () { return url; }, function () { return url; });
+  });
 }
 
 function cvPickCover(rid, oldUrl, done) {
   var inp = document.createElement('input');
-
   inp.type = 'file';
   inp.accept = 'image/*';
-
   inp.onchange = function () {
     var f = inp.files && inp.files[0];
-
     if (!f) return;
-
-    if (!f.type || f.type.indexOf('image/') !== 0) {
-      toast('Please select an image.');
-      return;
-    }
-
     toast('Uploading cover photo...');
-
-    cvUploadCover(f, rid, oldUrl)
-      .then(function (url) {
-        toast('Cover photo updated');
-
-        if (done) done(url);
-
-        if (typeof renderRestaurantList === 'function') {
-          try {
-            renderRestaurantList();
-          } catch (e) {}
-        }
-      })
-      .catch(function (e) {
-        console.error('[Munch] Cover upload failed:', e);
-
-        toast(
-          'Upload failed. ' +
-          ((e && e.message) || 'Try again.')
-        );
-      });
+    cvUploadCover(f, rid, oldUrl).then(function (url) {
+      toast('Cover photo updated');
+      if (done) done(url);
+      if (typeof renderRestaurantList === 'function') { try { renderRestaurantList(); } catch (e) {} }
+    }).catch(function (e) {
+      console.error('[Munch] Cover upload failed:', e);
+      toast('Upload failed. ' + ((e && e.message) || 'Try again.'));
+    });
   };
-
   inp.click();
 }
 
-/* =========================
-   HOME RESTAURANT CARD
-========================= */
-
+/* ---------- Home: grid card + Featured card (replace the originals) ---------- */
 function buildRestaurantCard(r) {
   var open = isRestaurantOpen(r);
   var dFee = toNum(r.deliveryFee);
   var fee = dFee > 0 ? money(dFee) + ' delivery' : 'Free delivery';
-
-  var hasCover = isImageSrc(r.coverUrl);
-  var hasImg = isImageSrc(r.image);
+  var hasCover = isImageSrc(r.coverUrl), hasImg = isImageSrc(r.image);
   var media;
-
   if (hasCover) {
-    media =
-      '<img class="gc-cover" src="' +
-      esc(r.coverUrl) +
-      '" alt="" loading="lazy">' +
-      (hasImg
-        ? '<span class="gc-logo"><img src="' +
-          esc(r.image) +
-          '" alt="" loading="lazy"></span>'
-        : '');
+    media = '<img class="gc-cover" src="' + esc(r.coverUrl) + '" alt="" loading="lazy">' +
+      (hasImg ? '<span class="gc-logo"><img src="' + esc(r.image) + '" alt="" loading="lazy"></span>' : '');
   } else if (hasImg) {
-    media =
-      '<img class="gc-bg" src="' +
-      esc(r.image) +
-      '" alt="" loading="lazy">' +
-      '<img class="gc-fg" src="' +
-      esc(r.image) +
-      '" alt="" loading="lazy">';
+    media = '<img class="gc-bg" src="' + esc(r.image) + '" alt="" loading="lazy"><img class="gc-fg" src="' + esc(r.image) + '" alt="" loading="lazy">';
   } else {
-    media =
-      '<span class="gc-emoji">' +
-      esc(r.image || '\ud83c\udf7d\ufe0f') +
-      '</span>';
+    media = '<span class="gc-emoji">' + esc(r.image || '\ud83c\udf7d\ufe0f') + '</span>';
   }
-
-  var s =
-    '<article class="gc' +
-    (open ? '' : ' closed') +
-    '" onclick="openRestaurantPage(\'' +
-    esc(r.id) +
-    '\')">';
-
-  s +=
-    '<div class="gc-img">' +
-    media +
-    statusTag(open) +
-    '<button class="heart' +
-    (isLiked(r.id) ? ' on' : '') +
-    '" data-id="' +
-    esc(r.id) +
-    '" onclick="toggleLike(event,\'' +
-    esc(r.id) +
-    '\)" aria-label="Like">' +
-    HEART_SVG +
-    '</button></div>';
-
-  s +=
-    '<div class="gc-body"><h3>' +
-    cvNameHTML(r, 15) +
-    '</h3><p>' +
-    esc(r.category || 'Food') +
-    ' · ' +
-    esc(r.deliveryTime || '30–45 min') +
-    '</p>';
-
-  s +=
-    '<div class="gc-foot">' +
-    ratingBit(r) +
-    '<span>' +
-    fee +
-    '</span></div></div></article>';
-
+  var s = '<article class="gc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="gc-img">' + media + statusTag(open) +
+       '<button class="heart' + (isLiked(r.id) ? ' on' : '') + '" data-id="' + esc(r.id) + '" aria-label="Like">' + HEART_SVG + '</button></div>';
+  s += '<div class="gc-body"><h3>' + cvNameHTML(r, 15) + '</h3><p>' + esc(r.category || 'Food') + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p>';
+  s += '<div class="gc-foot">' + ratingBit(r) + '<span>' + fee + '</span></div></div></article>';
   return s;
 }
-
-/* =========================
-   FEATURED CARD
-========================= */
 
 function buildFeaturedCard(r) {
   var open = isRestaurantOpen(r);
-  var hasImg = isImageSrc(r.image);
-  var hasCover = isImageSrc(r.coverUrl);
-
+  var hasImg = isImageSrc(r.image), hasCover = isImageSrc(r.coverUrl);
   var bg = hasCover
-    ? '<img class="fx-cov" src="' +
-      esc(r.coverUrl) +
-      '" alt="" loading="lazy">'
-    : (hasImg
-        ? '<img class="fx-bg" src="' +
-          esc(r.image) +
-          '" alt="" loading="lazy">'
-        : '');
-
+    ? '<img class="fx-cov" src="' + esc(r.coverUrl) + '" alt="" loading="lazy">'
+    : (hasImg ? '<img class="fx-bg" src="' + esc(r.image) + '" alt="" loading="lazy">' : '');
   var logo = hasImg
-    ? '<img src="' +
-      esc(r.image) +
-      '" alt="" loading="lazy">'
+    ? '<img src="' + esc(r.image) + '" alt="" loading="lazy">'
     : esc(r.image || '\ud83c\udf7d\ufe0f');
-
-  var s =
-    '<article class="fx' +
-    (open ? '' : ' closed') +
-    '" onclick="openRestaurantPage(\'' +
-    esc(r.id) +
-    '\')">';
-
-  s +=
-    '<div class="fx-cover">' +
-    bg +
-    '<span class="fx-open ' +
-    (open ? 'on' : 'off') +
-    '"><i></i>' +
-    (open ? 'Open Now' : 'Closed') +
-    '</span>' +
-    '<button class="heart' +
-    (isLiked(r.id) ? ' on' : '') +
-    '" data-id="' +
-    esc(r.id) +
-    '" onclick="toggleLike(event,\'' +
-    esc(r.id) +
-    '\)" aria-label="Like">' +
-    HEART_SVG +
-    '</button></div>';
-
-  s +=
-    '<div class="fx-body"><div class="fx-logo">' +
-    logo +
-    '</div><div class="fx-info"><h3 class="fx-name">' +
-    cvNameHTML(r, 15) +
-    '</h3><p class="fx-meta">' +
-    ratingBit(r) +
-    ' · ' +
-    esc(r.deliveryTime || '30–45 min') +
-    '</p></div><span class="fx-go">›</span></div>';
-
+  var s = '<article class="fx' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
+  s += '<div class="fx-cover">' + bg +
+       '<span class="fx-open ' + (open ? 'on' : 'off') + '"><i></i>' + (open ? 'Open Now' : 'Closed') + '</span>' +
+       '<button class="heart' + (isLiked(r.id) ? ' on' : '') + '" data-id="' + esc(r.id) + '" aria-label="Like">' + HEART_SVG + '</button></div>';
+  s += '<div class="fx-body"><div class="fx-logo">' + logo + '</div>' +
+       '<div class="fx-info"><h3 class="fx-name">' + cvNameHTML(r, 15) + '</h3>' +
+       '<p class="fx-meta">' + ratingBit(r) + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p></div>' +
+       '<span class="fx-go">\u203a</span></div>';
   s += '</article>';
-
   return s;
 }
 
-/* =========================
-   MENU PAGE COVER
-========================= */
-
+/* ---------- menu page: cover banner + tick next to the name ---------- */
 function cvDecorateMenu() {
   var scr = document.getElementById('screen-restaurant-page');
-
-  if (
-    !scr ||
-    typeof getRestaurant !== 'function' ||
-    typeof state === 'undefined'
-  ) return;
-
+  if (!scr || typeof getRestaurant !== 'function' || typeof state === 'undefined') return;
   var r = getRestaurant(state.currentRestaurantId);
   if (!r) return;
-
   var title = scr.querySelector('.mx-title');
-
   if (title && r.verified) {
-    title.innerHTML =
-      '<span class="cv-t">' +
-      esc(r.name) +
-      '</span>' +
-      cvTick(20);
+    title.innerHTML = '<span class="cv-t">' + esc(r.name) + '</span>' + cvTick(20);
   }
-
   var card = scr.querySelector('.mx-card');
-
-  if (
-    card &&
-    isImageSrc(r.coverUrl) &&
-    !scr.querySelector('.cv-banner')
-  ) {
+  if (card && isImageSrc(r.coverUrl) && !scr.querySelector('.cv-banner')) {
     var b = document.createElement('div');
-
     b.className = 'cv-banner';
-    b.innerHTML =
-      '<img src="' +
-      esc(r.coverUrl) +
-      '" alt="">';
-
+    b.innerHTML = '<img src="' + esc(r.coverUrl) + '" alt="">';
     card.parentNode.insertBefore(b, card);
     card.classList.add('has-cover');
   }
@@ -452,144 +213,97 @@ function cvDecorateMenu() {
 
 if (typeof renderRestaurantPage === 'function') {
   var _cvRenderMenu = renderRestaurantPage;
-
   renderRestaurantPage = function () {
     _cvRenderMenu.apply(this, arguments);
-
-    try {
-      cvDecorateMenu();
-    } catch (e) {
-      console.warn('[Munch] Cover decorate failed', e);
-    }
+    try { cvDecorateMenu(); } catch (e) { console.warn('[Munch] cover decorate failed', e); }
   };
 }
 
-/* =========================
-   VENDOR COVER SETTINGS
-========================= */
-
+/* ---------- vendor: Cover photo card in Restaurant Settings ---------- */
 function cvMine() {
-  return (
-    typeof currentVendorRestaurant !== 'undefined' &&
-    currentVendorRestaurant &&
-    currentVendorRestaurant.id
-  )
-    ? currentVendorRestaurant
-    : null;
+  return (typeof currentVendorRestaurant !== 'undefined' && currentVendorRestaurant && currentVendorRestaurant.id) ? currentVendorRestaurant : null;
 }
 
 function cvFresh(r) {
-  try {
-    return (
-      typeof SupaData !== 'undefined' &&
-      SupaData.getRestaurant(r.id)
-    ) || r;
-  } catch (e) {
-    return r;
-  }
+  try { return (typeof SupaData !== 'undefined' && SupaData.getRestaurant(r.id)) || r; } catch (e) { return r; }
 }
 
 function cvVendorCardHTML(r) {
   var f = cvFresh(r);
   var cover = f.coverUrl || '';
-
-  var prev = isImageSrc(cover)
-    ? '<img src="' + esc(cover) + '" alt="">'
-    : 'No cover photo yet';
-
+  var prev = isImageSrc(cover) ? '<img src="' + esc(cover) + '" alt="">' : 'No cover photo yet';
   var ver = f.verified
-    ? '<div class="cv-ver on">' +
-      cvTick(20) +
-      '<span>Your restaurant is verified by Munch Express.</span></div>'
-    : '<div class="cv-ver">' +
-      '<span>Not verified yet. Munch Express gives the blue tick to restaurants with great performance.</span></div>';
-
-  return (
-    '<h3>Cover photo</h3>' +
-    '<div class="cv-prev">' +
-    prev +
-    '</div>' +
-    '<button class="cv-btn" onclick="cvVendorPick()">' +
-    (cover ? 'Change cover photo' : 'Upload cover photo') +
-    '</button>' +
-    '<p class="cv-hint">Use a wide photo of your best dish or shop front. It shows on your restaurant card and menu page.</p>' +
-    ver
-  );
+    ? '<div class="cv-ver on">' + cvTick(20) + '<span>Your restaurant is verified by Munch Express.</span></div>'
+    : '<div class="cv-ver"><span>Not verified yet. Munch Express gives the blue tick to restaurants with great performance.</span></div>';
+  return '<h3>Cover photo</h3><div class="cv-prev">' + prev + '</div>' +
+    '<button class="cv-btn" onclick="cvVendorPick()">' + (cover ? 'Change cover photo' : 'Upload cover photo') + '</button>' +
+    '<p class="cv-hint">Use a wide photo of your best dish or shop front. It shows on your restaurant card and menu page.</p>' + ver;
 }
 
 function cvVendorPick() {
   var r = cvMine();
-
-  if (!r) {
-    toast('Restaurant not found.');
-    return;
-  }
-
+  if (!r) { toast('Restaurant not found.'); return; }
   var f = cvFresh(r);
-
   cvPickCover(r.id, f.coverUrl || '', function () {
     var c = document.getElementById('cv-card');
-
-    if (c) {
-      c.innerHTML = cvVendorCardHTML(r);
-    }
+    if (c) c.innerHTML = cvVendorCardHTML(r);
   });
 }
 
 function cvInjectVendorCard() {
   var scr = document.getElementById('screen-restaurant-settings');
-
-  if (
-    !scr ||
-    !scr.classList.contains('active') ||
-    document.getElementById('cv-card')
-  ) return;
-
+  if (!scr || !scr.classList.contains('active') || document.getElementById('cv-card')) return;
   var r = cvMine();
   if (!r) return;
-
   var d = document.createElement('div');
-
   d.id = 'cv-card';
   d.className = 'cv-card';
   d.innerHTML = cvVendorCardHTML(r);
-
   var first = scr.querySelector('.form-card');
-
-  if (first) {
-    first.parentNode.insertBefore(d, first);
-  } else {
-    scr.appendChild(d);
-  }
+  if (first) first.parentNode.insertBefore(d, first); else scr.appendChild(d);
 }
-
-/* =========================
-   SETTINGS SCREEN HOOK
-========================= */
 
 (function () {
   var sec = document.getElementById('screen-restaurant-settings');
-
   if (sec && window.MutationObserver) {
-    new MutationObserver(function () {
-      cvInjectVendorCard();
-    }).observe(sec, {
-      childList: true
-    });
+    new MutationObserver(function () { cvInjectVendorCard(); }).observe(sec, { childList: true });
   }
-
   var orig = window.showScreen;
-
   if (typeof orig !== 'function') return;
-
   window.showScreen = function (name) {
     var res = orig.apply(this, arguments);
-
     if (name === 'restaurant-settings') {
       setTimeout(cvInjectVendorCard, 80);
       setTimeout(cvInjectVendorCard, 500);
     }
-
     return res;
   };
 })();
+
+
+/* ---------- hearts: one listener for every heart (no inline handlers) ---------- */
+function cvToggleLike(id) {
+  var likes = [];
+  try { likes = JSON.parse(localStorage.getItem('munch_likes') || '[]'); } catch (e) { likes = []; }
+  var i = likes.indexOf(id), on = i === -1;
+  if (on) likes.push(id); else likes.splice(i, 1);
+  try { localStorage.setItem('munch_likes', JSON.stringify(likes)); } catch (e) {}
+  var hs = document.querySelectorAll('.heart');
+  for (var k = 0; k < hs.length; k++) {
+    if (hs[k].getAttribute('data-id') !== id) continue;
+    hs[k].classList.remove('pop');
+    hs[k].classList.toggle('on', on);
+    if (on) { void hs[k].offsetWidth; hs[k].classList.add('pop'); }
+  }
+  toast(on ? 'Added to Liked' : 'Removed from Liked');
+}
+
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  var h = t && t.closest ? t.closest('.heart') : null;
+  if (!h) return;
+  e.stopPropagation();
+  e.preventDefault();
+  var id = h.getAttribute('data-id');
+  if (id) cvToggleLike(id);
+}, true);
