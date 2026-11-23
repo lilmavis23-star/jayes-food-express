@@ -35,6 +35,9 @@ var ADM_ICONS = {
   chev: '<polyline points="9 18 15 12 9 6"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   store: '<path d="M3 9l1-6h16l1 6"/><path d="M3 9v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><path d="M3 9h18"/><path d="M9 22V12h6v10"/>'
 };
@@ -392,6 +395,12 @@ function admRestCard(r, st, dishes) {
   var tags = '';
   if (isNew) tags += '<span class="adm-tag new">NEW \u00b7 NO ORDERS YET</span>';
   if (!dishes) tags += '<span class="adm-tag nomenu">NO MENU YET</span>';
+  var fu = r.featured_until ? new Date(r.featured_until) : null;
+  if (r.featured === true && (!fu || fu.getTime() > Date.now())) {
+    tags += '<span class="adm-tag feat">\u2605 FEATURED' + (fu ? ' \u00b7 until ' + fu.getDate() + ' ' + ADM_MONTHS[fu.getMonth()] : '') + '</span>';
+  } else if (r.featured === true && fu) {
+    tags += '<span class="adm-tag">FEATURE ENDED</span>';
+  }
   if (tags) h += '<div class="adm-tags">' + tags + '</div>';
 
   if (!isNew) {
@@ -415,6 +424,7 @@ function admRestCard(r, st, dishes) {
       (r.verified ? admIcon('x', 15) + ' Remove blue tick' : admIcon('check', 15) + ' Give blue tick') + '</button>' +
     '<button class="adm-vbtn cam" data-id="' + esc(r.id) + '" onclick="admCoverBtn(this)">' + admIcon('camera', 15) + ' Cover photo</button>' +
     '</div>';
+  h += '<button class="adm-manage" data-id="' + esc(r.id) + '" onclick="admManage(this)">' + admIcon('sliders', 15) + ' Manage restaurant</button>';
   return h + '</div>';
 }
 
@@ -616,4 +626,186 @@ function admCoverBtn(btn) {
     if (row) row.cover_url = url;
     admRerenderRest();
   });
+}
+
+
+/* ---------- Manage sheet: feature, suspend, delete ---------- */
+(function () {
+  if (document.getElementById('adm-style2')) return;
+  var st = document.createElement('style');
+  st.id = 'adm-style2';
+  st.textContent = [
+    '.adm-tag.feat{background:#FFF4D6;color:#B7791F}',
+    '.adm-manage{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px;border-radius:12px;background:#1F2933;color:#fff;font-size:12.5px;font-weight:800}',
+    '.adm-act-row{cursor:pointer}',
+    '.adm-act-txt{flex:1;display:block}',
+    '.adm-act-txt b{display:block;font-size:14px;font-weight:800;color:#1F2933}',
+    '.adm-act-txt small{display:block;font-size:12px;color:#6B7280;margin-top:1px;font-weight:600}',
+    '.adm-act-row.danger .adm-act-txt b{color:#B85A5A}',
+    '.adm-tile.red{background:#FDECEC;color:#B85A5A}',
+    '.adm-resolve{display:inline-block;margin-left:8px;background:#E5F0ED;color:#245449;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
+function admActRow(icon, title, sub, act, cls) {
+  return '<button class="adm-note-row adm-act-row ' + (cls || '') + '" onclick="admCloseSheet();' + act + '">' +
+    '<span class="adm-tile ' + (cls === 'danger' ? 'red' : 'or') + '">' + admIcon(icon, 18) + '</span>' +
+    '<span class="adm-act-txt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + admIcon('chev', 18) + '</button>';
+}
+
+function admRefreshCustomer() {
+  if (typeof SupaData === 'undefined') return;
+  SupaData.reloadRestaurants().then(function () {
+    if (typeof renderRestaurantList === 'function') renderRestaurantList();
+  }, function () {});
+}
+
+function admFail(err) {
+  toast('Could not update: ' + ((err && err.message) || 'try again'));
+}
+
+function admManage(btn) {
+  var id = btn.getAttribute('data-id');
+  var r = admFindRow(id);
+  if (!r) return;
+  var fu = r.featured_until ? new Date(r.featured_until) : null;
+  var featNow = r.featured === true && (!fu || fu.getTime() > Date.now());
+  var rows = '';
+  if (featNow) {
+    rows += admActRow('star', 'Remove from Featured',
+      fu ? 'Featured until ' + fu.getDate() + ' ' + ADM_MONTHS[fu.getMonth()] : 'Featured with no end date',
+      "admSetFeatured('" + id + "',-1)", '');
+  } else {
+    rows += admActRow('star', 'Feature on Home', 'Show it in the Featured row', "admFeatureSheet('" + id + "')", '');
+  }
+  rows += admActRow('pause', 'Suspend restaurant', 'Hide it from customers. You can approve it again later', "admSuspend('" + id + "')", '');
+  rows += admActRow('trash', 'Delete restaurant', 'Permanently remove it and its menu', "admDelete('" + id + "')", 'danger');
+  admOpenSheet('<div class="adm-sheet-title">' + esc(r.name || 'Restaurant') + '</div>' + rows);
+}
+
+function admFeatureSheet(id) {
+  var r = admFindRow(id);
+  if (!r) return;
+  var opts = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'No end date']];
+  var rows = '';
+  for (var i = 0; i < opts.length; i++) {
+    rows += admActRow('star', opts[i][1], opts[i][0] ? 'Stops showing automatically' : 'Stays until you remove it',
+      "admSetFeatured('" + id + "'," + opts[i][0] + ")", '');
+  }
+  admOpenSheet('<div class="adm-sheet-title">Feature ' + esc(r.name || 'restaurant') + '</div>' + rows);
+}
+
+/* days: -1 = remove, 0 = no end date, n = n days */
+function admSetFeatured(id, days) {
+  var on = days >= 0;
+  var until = (on && days > 0) ? new Date(Date.now() + days * 86400000).toISOString() : null;
+  sb.from('restaurants').update({ featured: on, featured_until: until }).eq('id', id).select().single().then(function (res) {
+    if (res.error) { admFail(res.error); return; }
+    var row = admFindRow(id);
+    if (row) { row.featured = on; row.featured_until = until; }
+    admRerenderRest();
+    toast(on ? 'Now featured on Home' : 'Removed from Featured');
+    admRefreshCustomer();
+  }, admFail);
+}
+
+function admSuspend(id) {
+  var r = admFindRow(id);
+  if (!r) return;
+  var name = r.name || 'this restaurant';
+  if (!confirm('Suspend ' + name + '? Customers will stop seeing it. It moves back to Pending Approvals, where you can approve it again.')) return;
+  sb.from('restaurants').update({ approved: false }).eq('id', id).select().single().then(function (res) {
+    if (res.error) { admFail(res.error); return; }
+    toast('Restaurant suspended');
+    admRefreshCustomer();
+    renderAdminScreen();
+  }, admFail);
+}
+
+function admDelete(id) {
+  var r = admFindRow(id);
+  if (!r) return;
+  var name = r.name || 'this restaurant';
+  var st = _admView && _admView.stats ? _admView.stats[id] : null;
+  if (st && st.orders > 0) {
+    alert(name + ' has ' + st.orders + ' order' + (st.orders === 1 ? '' : 's') + ' on record. Deleting it would erase that order history and the fee records. Use Suspend instead.');
+    return;
+  }
+  if (!confirm('Permanently delete ' + name + ' and its whole menu? This cannot be undone.')) return;
+  var typed = prompt('Type DELETE to confirm');
+  if (!typed || typed.trim().toUpperCase() !== 'DELETE') { toast('Delete cancelled'); return; }
+
+  function done() {
+    try { if (r.cover_url) SupaImages.remove(r.cover_url); if (r.image_url) SupaImages.remove(r.image_url); } catch (e) {}
+    toast('Restaurant deleted');
+    admRefreshCustomer();
+    renderAdminScreen();
+  }
+  function attempt(afterMenu) {
+    sb.from('restaurants').delete().eq('id', id).select().then(function (res) {
+      if (res.error) {
+        if (!afterMenu && res.error.code === '23503') {
+          sb.from('products').delete().eq('restaurant_id', id).then(function (pr) {
+            if (pr.error) { toast('Could not delete the menu: ' + pr.error.message); return; }
+            attempt(true);
+          }, admFail);
+          return;
+        }
+        toast('Could not delete: ' + res.error.message);
+        return;
+      }
+      if (!res.data || !res.data.length) { toast('Nothing was deleted. Check the admin permission.'); return; }
+      done();
+    }, admFail);
+  }
+  attempt(false);
+}
+
+/* ---------- Support tickets: now with Mark resolved ---------- */
+function openAdminSupport() {
+  var el = document.getElementById('screen-admin');
+  if (!el) return;
+  el.innerHTML =
+    '<div class="dash-head"><button class="back-btn" onclick="renderAdminScreen()">\u2190 Back</button><h2>Support Tickets</h2></div>' +
+    '<div id="admin-support-body" style="padding:0 16px 24px;"><p style="text-align:center;padding:30px;">Loading...</p></div>';
+
+  sb.from('support_tickets').select('*').order('created_at', { ascending: false }).then(function (res) {
+    var body = document.getElementById('admin-support-body');
+    if (!body) return;
+    if (res.error || !res.data || !res.data.length) {
+      body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px;">No tickets yet.</p>';
+      return;
+    }
+    var list = res.data.slice().sort(function (a, b) { return (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1); });
+    var html = '';
+    list.forEach(function (t) {
+      var isOpen = t.status === 'open';
+      var date = new Date(t.created_at).toLocaleDateString();
+      var phone = String(t.customer_phone || '');
+      html += '<div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;">';
+      html += '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">';
+      html += '<strong style="color:var(--text);">' + esc(t.customer_name) + '</strong>';
+      html += '<span style="font-size:11px;font-weight:800;color:' + (isOpen ? 'var(--orange)' : 'var(--green)') + ';text-transform:uppercase;">' + esc(t.status) + '</span></div>';
+      html += '<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">' + esc(phone) + ' \u00b7 ' + date + '</p>';
+      html += '<p style="font-size:14px;color:var(--text);line-height:1.5;margin-bottom:12px;">' + esc(t.message) + '</p>';
+      html += '<a href="https://wa.me/234' + phone.replace(/^0/, '') + '" target="_blank" rel="noopener" style="display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;">Reply via WhatsApp</a>';
+      if (isOpen) html += '<button class="adm-resolve" onclick="admResolveTicket(\'' + esc(t.id) + '\')">Mark resolved</button>';
+      html += '</div>';
+    });
+    body.innerHTML = html;
+  }, function () {
+    var body = document.getElementById('admin-support-body');
+    if (body) body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px;">Could not load tickets.</p>';
+  });
+}
+
+function admResolveTicket(id) {
+  sb.from('support_tickets').update({ status: 'resolved' }).eq('id', id).select().then(function (res) {
+    if (res.error) { admFail(res.error); return; }
+    if (!res.data || !res.data.length) { toast('Not updated. Check the admin permission.'); return; }
+    toast('Ticket resolved');
+    _admCounts.openTickets = Math.max(0, _admCounts.openTickets - 1);
+    openAdminSupport();
+  }, admFail);
 }
