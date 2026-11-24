@@ -110,7 +110,7 @@ function tkPhase(status) {
   var s = String(status || 'awaiting').toLowerCase();
   if (/cancel|reject|declin/.test(s)) return -1;
   if (s === 'delivered' || s === 'completed' || s === 'done') return 3;
-  if (s === 'ready' || s === 'picked_up' || s === 'out_for_delivery' || s === 'on_the_way' || s === 'in_transit') return 2;
+  if (s === 'ready' || s === 'searching_rider' || s === 'rider_assigned' || s === 'picked_up' || s === 'out_for_delivery' || s === 'on_the_way' || s === 'in_transit') return 2;
   if (s === 'accepted' || s === 'preparing' || s === 'confirmed') return 1;
   return 0;
 }
