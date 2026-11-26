@@ -201,6 +201,7 @@ function promoGo(i) {
   var s = PROMO_SLIDES[i];
     if (s && s.action === 'vendor') { openVendorRegister(); return; }
   if (s && s.action === 'rider') { showScreen('rider-signup'); return; }
+  if (s && s.action === 'signup') { openCustAuth('signup'); return; }
   if (s && s.url) { window.open(s.url, '_blank'); return; }
   var h = document.getElementById('all-head');
   var f = document.getElementById('featured-section');
