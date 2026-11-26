@@ -510,3 +510,7 @@ body.sheet-open .mx-cartbar{display:none !important}
 .ca-after p{font-size:12.5px;color:#D4D4D8;margin:0 0 12px;line-height:1.4}
 .ca-after button{width:100%;padding:12px;border-radius:12px;background:#F97316;color:#fff;font-weight:800;font-size:14px}
 .promo-slide.account{background:linear-gradient(120deg,#12302B 0%,#F97316 170%)}
+
+.ca-pinbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;background:#E5F0ED;color:#2F6B62;font-weight:800;font-size:14px;border:1.5px dashed #9CC3BA}
+.ca-pinbtn.on{background:#2F6B62;color:#fff;border-style:solid}
+.ca-tag.pin{background:#E5F0ED;color:#2F6B62}
