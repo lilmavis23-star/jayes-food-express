@@ -311,15 +311,19 @@ function custRenderAccount() {
       '<div><b>' + esc(p.full_name || 'Munch customer') + '</b><small>' + esc(email) + '</small><small>' + esc(p.phone || 'No phone added') + '</small></div>' +
       '<button class="ca-edit" onclick="custEditProfile()">Edit</button></div></div>';
 
-    h += '<div class="ca-card"><div class="ca-sec-title"><h4>Saved addresses</h4><button class="ca-link" onclick="custAddAddress()">+ Add</button></div>';
+    h += '<div class="ca-card"><div class="ca-sec-title"><h4>Saved locations</h4><button class="ca-link" onclick="custAddAddress()">+ Add location</button>
+</div>';
     if (!_custAddr.length) {
-      h += '<p class="ca-empty">No saved addresses yet. Add one to check out faster.</p>';
+      h += '<p class="ca-empty">No saved locations yet. Add one and pin it on the map to check out faster.
+</p>';
     } else {
       for (var i = 0; i < _custAddr.length; i++) {
         var a = _custAddr[i];
         h += '<div class="ca-addr"><span class="ic">' + caIcon('pin', 17) + '</span><div class="tx"><b>' + esc(a.label || 'Address') +
-          (a.is_default ? '<span class="ca-tag">DEFAULT</span>' : '') + '</b><small>' + esc(a.address) + '</small>' +
-          '<div class="ca-mini">' +
+          (a.is_default ? '<span class="ca-tag">DEFAULT</span>' : '') + (a.lat && a.lng ? '<span class="ca-tag pin">PINNED</span>' : '')
+ + '</b><small>' + esc(a.address) + '</small>' +
+          '<div class="ca-mini"><button data-id="' + esc(a.id) + '" onclick="custPinAddr(this)">' + (a.lat && a.lng ? 'Update pin' : 'Pin on map') + '</button>' +
+
           (a.is_default ? '' : '<button data-id="' + esc(a.id) + '" onclick="custDefaultAddr(this)">Make default</button>') +
           '<button class="del" data-id="' + esc(a.id) + '" onclick="custDelAddr(this)">Delete</button></div></div></div>';
       }
@@ -423,7 +427,7 @@ function custEditProfile() {
 }
 
 
-function custAddAddress() {
+function custAddAddressOld() {
   if (!_cust || _cust.kind !== 'customer') return;
   showModal({
     title: 'Add address',
@@ -634,7 +638,9 @@ else caStart();
 var PROMO_BASE = (typeof PROMO_SLIDES !== 'undefined') ? PROMO_SLIDES.slice() : [];
 var PROMO_GUEST = { title: 'Create your free account', sub: 'Save your details and liked restaurants.', btn: 'Create account', emoji: '\ud83c\udf81', action: 'signup', cls: 'account' };
 
-function caCheckoutPrefill() {
+function caCheckoutPrefill()   pendingDeliveryLat = (def && def.lat) ? def.lat : null;
+  pendingDeliveryLng = (def && def.lng) ? def.lng : null;
+{
   if (!_cust || _cust.kind !== 'customer') return {};
   var p = _cust.profile || {};
   var def = null;
@@ -653,7 +659,8 @@ function caCheckoutAddrChips() {
   d.id = 'co-addr-chips';
   d.className = 'co-chips';
   d.innerHTML = _custAddr.map(function (a, i) {
-    return '<button type="button" data-i="' + i + '" onclick="caPickAddr(this)">' + esc(a.label || 'Address') + '</button>';
+    return '<button type="button" data-i="' + i + '" onclick="caPickAddr(this)">' + (a.lat && a.lng ? '\ud83d\udccd ' : '') + esc(a.label || 'Address')
+ + '</button>';
   }).join('');
   row.parentNode.insertBefore(d, row);
 }
@@ -663,6 +670,11 @@ function caPickAddr(btn) {
   var inp = document.getElementById('co-loc');
   if (a && inp) inp.value = a.address;
 }
+  if (a) {
+    pendingDeliveryLat = a.lat || null;
+    pendingDeliveryLng = a.lng || null;
+    if (typeof updatePinStatus === 'function') updatePinStatus();
+  }
 
 function caOrderPlaced(code, d) {
   try {
@@ -727,3 +739,59 @@ function caSyncPromo() {
     });
   };
 })();
+
+
+/* ===== Add location (with map pin) ===== */
+var _caPin = null;
+
+function caPickPin() {
+  if (typeof openMapPicker !== 'function') { toast('Map is unavailable.'); return; }
+  openMapPicker(_caPin ? _caPin.lat : null, _caPin ? _caPin.lng : null).then(function (r) {
+    if (!r) return;
+    _caPin = { lat: r.lat, lng: r.lng };
+    var b = document.getElementById('ca-pin-btn'), t = document.getElementById('ca-pin-txt');
+    if (b) b.classList.add('on');
+    if (t) t.textContent = 'Location pinned \u2713 (tap to change)';
+  });
+}
+
+function custAddAddress() {
+  if (!_cust || _cust.kind !== 'customer') return;
+  _caPin = null;
+  showModal({
+    title: 'Add location',
+    body: '<div class="field"><label for="ca-a-label">Label</label><input id="ca-a-label" placeholder="Home, Hostel, Work..."></div>' +
+      '<div class="field"><label for="ca-a-addr">Address</label><textarea id="ca-a-addr" rows="2" placeholder="Street, area, landmark"></textarea></div>' +
+      '<button type="button" class="ca-pinbtn" id="ca-pin-btn" onclick="caPickPin()">' + caIcon('pin', 16) + ' <span id="ca-pin-txt">Pin on map</span></button>',
+    actions: [
+      { label: 'Cancel', className: 'btn-outline' },
+      { label: 'Save', className: 'btn-orange', keepOpen: true, onClick: function () {
+        var label = fieldVal('ca-a-label'), addr = fieldVal('ca-a-addr');
+        if (addr.length < 5) { toast('Please enter the address.'); return; }
+        sb.from('customer_addresses').insert({
+          user_id: _cust.user.id, label: label || 'Address', address: addr,
+          lat: _caPin ? _caPin.lat : null, lng: _caPin ? _caPin.lng : null,
+          is_default: _custAddr.length === 0
+        }).then(function (res) {
+          if (res.error) { toast('Could not save location.'); return; }
+          closeModal();
+          toast('Location saved.');
+          custLoadAddresses().then(custRenderAccount);
+        }, function () { toast('Could not save location.'); });
+      } }
+    ]
+  });
+}
+
+function custPinAddr(btn) {
+  var id = btn.getAttribute('data-id'), a = null;
+  for (var i = 0; i < _custAddr.length; i++) { if (_custAddr[i].id === id) a = _custAddr[i]; }
+  openMapPicker(a ? a.lat : null, a ? a.lng : null).then(function (r) {
+    if (!r) return;
+    sb.from('customer_addresses').update({ lat: r.lat, lng: r.lng }).eq('id', id).then(function (res) {
+      if (res.error) { toast('Could not save pin.'); return; }
+      toast('Pin saved.');
+      custLoadAddresses().then(custRenderAccount);
+    }, function () { toast('Could not save pin.'); });
+  });
+}
