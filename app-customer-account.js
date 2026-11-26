@@ -629,3 +629,101 @@ function caStart() {
 caBuildNav();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', caStart);
 else caStart();
+
+/* ===== Checkout prefill, order linking, guest promo ===== */
+var PROMO_BASE = (typeof PROMO_SLIDES !== 'undefined') ? PROMO_SLIDES.slice() : [];
+var PROMO_GUEST = { title: 'Create your free account', sub: 'Save your details and liked restaurants.', btn: 'Create account', emoji: '\ud83c\udf81', action: 'signup', cls: 'account' };
+
+function caCheckoutPrefill() {
+  if (!_cust || _cust.kind !== 'customer') return {};
+  var p = _cust.profile || {};
+  var def = null;
+  for (var i = 0; i < _custAddr.length; i++) { if (_custAddr[i].is_default) { def = _custAddr[i]; break; } }
+  if (!def && _custAddr.length) def = _custAddr[0];
+  return { name: p.full_name || '', phone: p.phone || '', loc: def ? def.address : '', note: '' };
+}
+
+function caCheckoutAddrChips() {
+  if (!_cust || _cust.kind !== 'customer' || !_custAddr.length) return;
+  var row = document.querySelector('#checkout-body .location-row');
+  if (!row) return;
+  var old = document.getElementById('co-addr-chips');
+  if (old) old.remove();
+  var d = document.createElement('div');
+  d.id = 'co-addr-chips';
+  d.className = 'co-chips';
+  d.innerHTML = _custAddr.map(function (a, i) {
+    return '<button type="button" data-i="' + i + '" onclick="caPickAddr(this)">' + esc(a.label || 'Address') + '</button>';
+  }).join('');
+  row.parentNode.insertBefore(d, row);
+}
+
+function caPickAddr(btn) {
+  var a = _custAddr[parseInt(btn.getAttribute('data-i'), 10)];
+  var inp = document.getElementById('co-loc');
+  if (a && inp) inp.value = a.address;
+}
+
+function caOrderPlaced(code, d) {
+  try {
+    localStorage.setItem('munch_last_order', JSON.stringify({ code: code, phone: d.phone, name: d.name, ts: Date.now() }));
+  } catch (e) {}
+  if (_cust && _cust.kind === 'customer') caLinkPending();
+}
+
+function caLinkPending() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem('munch_last_order') || 'null'); } catch (e) {}
+  if (!o || !o.code || Date.now() - o.ts > 3 * 24 * 3600 * 1000) return;
+  sb.rpc('link_order_to_customer', { p_code: o.code, p_phone: o.phone }).then(function (res) {
+    if (!res.error && res.data === true) {
+      try { localStorage.removeItem('munch_last_order'); } catch (e) {}
+    }
+  }, function () {});
+}
+
+function caAfterOrder(code) {
+  var el = document.getElementById('checkout-body');
+  if (!el || !_cust || _cust.kind !== 'guest') return;
+  var d = document.createElement('div');
+  d.className = 'ca-after';
+  d.innerHTML = '<b>Order faster next time?</b><p>Create a free account to save your details, liked restaurants and order history.</p>' +
+    '<button type="button" onclick="caAfterSignup()">Create free account</button>';
+  el.insertBefore(d, el.lastElementChild);
+}
+
+function caAfterSignup() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem('munch_last_order') || 'null'); } catch (e) {}
+  closeCheckout();
+  openCustAuth('signup');
+  if (o) {
+    var n = document.getElementById('ca-s-name'), p = document.getElementById('ca-s-phone');
+    if (n && o.name) n.value = o.name;
+    if (p && o.phone) p.value = o.phone;
+  }
+}
+
+function caSyncPromo() {
+  if (!PROMO_BASE.length || typeof PROMO_SLIDES === 'undefined') return;
+  var next = PROMO_BASE.slice();
+  if (_cust && _cust.kind === 'guest') next.splice(2, 0, PROMO_GUEST);
+  if (next.length === PROMO_SLIDES.length) return;
+  PROMO_SLIDES = next;
+  var b = document.getElementById('promo-banner');
+  if (b && typeof renderPromoBanner === 'function') {
+    b.removeAttribute('data-ready');
+    renderPromoBanner();
+  }
+}
+
+(function () {
+  var orig = window.custLoad;
+  window.custLoad = function () {
+    return orig.apply(this, arguments).then(function (c) {
+      if (c && c.kind === 'customer') { caLinkPending(); custLoadAddresses(); }
+      caSyncPromo();
+      return c;
+    });
+  };
+})();
