@@ -26,6 +26,8 @@ function openCheckout() {
     pendingDeliveryLng = null;
     checkoutStep = 1;
     tempCheckoutData = {};
+        if (typeof caCheckoutPrefill === 'function') tempCheckoutData = caCheckoutPrefill();
+
 
     renderCheckout();
     
@@ -140,6 +142,7 @@ function renderCheckout() {
 
     updatePinStatus();
   }
+      if (typeof caCheckoutAddrChips === 'function') caCheckoutAddrChips();
 
   // ==========================================
   // STEP 2: ORDER SUMMARY & PAYMENT
@@ -350,6 +353,7 @@ function submitCheckout() {
     .then(function (row) {
       pendingReceiptBlob = null;
       setCart(null);
+            if (typeof caOrderPlaced === 'function') caOrderPlaced(row.order_code, tempCheckoutData);
       showOrderConfirmation(row.order_code, r.name, grand);
     })
     .catch(function (err) {
@@ -378,6 +382,8 @@ function showOrderConfirmation(code, restaurantName, total) {
     '<p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">Save this code. You can use it to track your order.</p>' +
     '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\'' + esc(code) + '\')" style="margin-bottom:10px;">Copy Order Code</button>' +
     '<button class="btn btn-orange btn-block" onclick="closeCheckout();openHome()">Done</button>';
+      if (typeof caAfterOrder === 'function') caAfterOrder(code);
+
 }
 
 function copyOrderCode(code) {
