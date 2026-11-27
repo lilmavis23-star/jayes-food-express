@@ -26,8 +26,11 @@ function openCheckout() {
     pendingDeliveryLng = null;
     checkoutStep = 1;
     tempCheckoutData = {};
-        if (typeof caCheckoutPrefill === 'function') tempCheckoutData = caCheckoutPrefill();
 
+    /* logged-in customers: prefill name, phone, default location and its map pin */
+    try {
+      if (typeof caCheckoutPrefill === 'function') tempCheckoutData = caCheckoutPrefill() || {};
+    } catch (e) { tempCheckoutData = {}; }
 
     renderCheckout();
     
@@ -141,8 +144,12 @@ function renderCheckout() {
       '<p class="mt8" style="text-align:center"><button class="btn-ghost" onclick="closeCheckout();openCart()">← Back to cart</button></p>';
 
     updatePinStatus();
-  }
+
+    /* logged-in customers: show their saved-location chips (kept INSIDE this step-1 block) */
+    try {
       if (typeof caCheckoutAddrChips === 'function') caCheckoutAddrChips();
+    } catch (e) {}
+  }
 
   // ==========================================
   // STEP 2: ORDER SUMMARY & PAYMENT
@@ -353,7 +360,10 @@ function submitCheckout() {
     .then(function (row) {
       pendingReceiptBlob = null;
       setCart(null);
-            if (typeof caOrderPlaced === 'function') caOrderPlaced(row.order_code, tempCheckoutData);
+      /* remember the order so a logged-in customer's account can claim it */
+      try {
+        if (typeof caOrderPlaced === 'function') caOrderPlaced(row.order_code, tempCheckoutData);
+      } catch (e) {}
       showOrderConfirmation(row.order_code, r.name, grand);
     })
     .catch(function (err) {
@@ -382,8 +392,11 @@ function showOrderConfirmation(code, restaurantName, total) {
     '<p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">Save this code. You can use it to track your order.</p>' +
     '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\'' + esc(code) + '\')" style="margin-bottom:10px;">Copy Order Code</button>' +
     '<button class="btn btn-orange btn-block" onclick="closeCheckout();openHome()">Done</button>';
-      if (typeof caAfterOrder === 'function') caAfterOrder(code);
 
+  /* guests: offer a free account (safe if the account file is missing) */
+  try {
+    if (typeof caAfterOrder === 'function') caAfterOrder(code);
+  } catch (e) {}
 }
 
 function copyOrderCode(code) {
