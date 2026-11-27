@@ -348,16 +348,14 @@ function custRenderAccount() {
     h += caLegalHTML();
 
   } else {
-    h += '<div class="ca-hero"><h3>Order faster with an account</h3><p>It is free, and you can still order as a guest any time.</p>' +
-      '<ul class="ca-perks"><li>' + caIcon('check', 16) + ' Save your name, phone and addresses</li>' +
-      '<li>' + caIcon('check', 16) + ' Keep your liked restaurants on any phone</li>' +
-      '<li>' + caIcon('check', 16) + ' See and repeat your past orders</li></ul>' +
+    h += '<div class="ca-hero"><h3>Welcome to Munchxpress 👋</h3><p>Your next favourite meal is just a few taps away. Create an account for a smoother ordering experience, or jump straight in.</p>' +
       '<div class="ca-btns"><button class="ca-btn pri" onclick="openCustAuth(\'signup\')">Create account</button>' +
-      '<button class="ca-btn sec" onclick="openCustAuth(\'login\')">Log in</button></div></div>';
-    h += '<div class="ca-card">' + caRow('receipt', 'Track an order', 'Use your order code and phone number', 'openOrdersTab()') + caHelpRow() + '</div>';
+      '<button class="ca-btn sec" onclick="openCustAuth(\'login\')">Log in</button></div>' +
+      '<p style="margin-top:12px;font-size:12px;text-align:center;">No account? You can still order as a guest.</p></div>';
+    h += '<div class="ca-card">' + caRow('receipt', 'Track an order', 'Follow your order with your tracking code', 'openOrdersTab()') + caHelpRow() + '</div>';
     h += caBusinessCard();
     h += caLegalHTML();
-  }
+    }
 
   el.innerHTML = h + '</div>';
 }
@@ -516,7 +514,7 @@ function openCustAuth(mode) {
     '<div class="ca-tabs"><button id="ca-tab-login" onclick="custAuthMode(\'login\')">Log in</button>' +
     '<button id="ca-tab-signup" onclick="custAuthMode(\'signup\')">Sign up</button></div>' +
     '<form class="ca-form" id="ca-login" onsubmit="return custLogin(event)" novalidate>' +
-      '<p class="ca-sub">Welcome back. Log in to see your saved details.</p>' +
+      '<p class="ca-sub">Welcome back.</p>' +
       '<div class="field"><label for="ca-l-email">Email</label><input id="ca-l-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
       '<div class="field"><label for="ca-l-pass">Password</label><div class="ca-pw"><input id="ca-l-pass" type="password" autocomplete="current-password" placeholder="Your password">' +
         '<button type="button" onclick="caTogglePw(\'ca-l-pass\',this)">Show</button></div></div>' +
