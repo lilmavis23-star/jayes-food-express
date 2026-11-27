@@ -172,6 +172,7 @@ html.splash-on{overflow:hidden}
 
 
 
+
 <header>
     <button class="brand" onclick="openHome()" aria-label="Munch Express home">
       <span class="logo">
@@ -187,18 +188,20 @@ html.splash-on{overflow:hidden}
           <path d="M22 12 L32 20 L22 28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
         </svg>
       </span>
-      <span><span class="name">Munch Express</span><br><span class="tag">Place your order now</span></span>
+      <span class="brand-txt"><span class="name">Munch Express</span><span class="tag">Good food, delivered</span></span>
     </button>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button id="header-support-btn" onclick="openSupport()" style="display:none; background:var(--teal-soft); color:var(--teal); border:none; width:40px; height:40px; border-radius:50%; align-items:center; justify-content:center; cursor:pointer;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+    <div class="hdr-right">
+      <button class="hdr-city" id="header-city" onclick="openCityPicker()" style="display:none" aria-label="Change city">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="header-city-name">Ijebu Ode</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
-     <button class="cart-btn" onclick="openTrackOrder()" style="background:var(--teal); padding:10px 16px;">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        Track
+      <button class="hdr-icon" id="header-support-btn" onclick="openSupport()" style="display:none" aria-label="Help">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
       </button>
     </div>
   </header>
+
 
   <main>
     <!-- ============ CITY PICKER ============ -->
@@ -664,7 +667,7 @@ html.splash-on{overflow:hidden}
 <script src="app-vendor-orders.js"></script>
 <script src="app-vendor-order-details.js"></script>
 <script src="app-vendor-nav.js?v=1"></script>
-<script src="app-customer-account.js?v=1"></script>
+<script src="app-customer-account.js?v=2"></script>
 <script src="app-init.js?v=3"></script>
 <script src="app-pwa-hint.js"></script>
 </body>
