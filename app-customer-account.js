@@ -57,8 +57,8 @@ var CA_CSS = [
   '.ca-btn.pri{background:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.35)}',
   '.ca-btn.sec{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}',
   '.ca-me{display:flex;align-items:center;gap:12px}',
-  '.ca-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(234,88,12,.3)}',
-  '.ca-me>div{min-width:0;flex:1}',
+  '.ca-av{width:56px;height:56px;min-width:56px;flex:none;border-radius:50%;background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(234,88,12,.3)}',
+  '.ca-me>div:not(.ca-av){min-width:0;flex:1}',
   '.ca-me b{display:block;font-size:17px;font-weight:900;color:#1F2933;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   '.ca-me small{display:block;font-size:12.5px;color:#6B7280;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   '.ca-edit{padding:8px 14px;border-radius:999px;background:#F4F1EC;color:#2F6B62;font-weight:800;font-size:12.5px;flex:none}',
@@ -98,6 +98,25 @@ var CA_CSS = [
   '.ca-note button{color:#D95D00;font-weight:800;font-size:12px}',
   '.ca-fgt{display:block;text-align:right;margin:-4px 0 12px;font-size:13px;font-weight:800;color:#2F6B62}',
   '.ca-skel{height:92px;border-radius:20px;margin-top:14px;background:linear-gradient(90deg,#EFEDEA 25%,#F7F5F2 50%,#EFEDEA 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}',
+  '.ca-head h2{flex:1}',
+  '.oh-track{margin-left:auto}',
+  '.oh-sec{font-size:13px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 8px}',
+  '.oh-card{background:#fff;border:1px solid #ECE8E2;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px rgba(43,47,51,.05);animation:caUp .35s both}',
+  '.oh-top{display:flex;justify-content:space-between;align-items:center;gap:8px}',
+  '.oh-top b{font-size:15px;font-weight:800;color:#1F2933;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.oh-badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;flex:none;letter-spacing:.02em}',
+  '.oh-badge.wait{background:#F7EEDE;color:#B8843F}',
+  '.oh-badge.acc{background:#E5F0ED;color:#2F6B62}',
+  '.oh-badge.ready{background:#E5F3EB;color:#3E8B5F}',
+  '.oh-badge.done{background:#EFEDEA;color:#6E747A}',
+  '.oh-badge.bad{background:#FDECEC;color:#B85A5A}',
+  '.oh-meta{font-size:12px;color:#9CA3AF;margin:3px 0 8px}',
+  '.oh-meta i{font-style:normal;font-family:monospace;color:#6B7280}',
+  '.oh-items{font-size:13px;color:#4B5563;line-height:1.4;margin:0}',
+  '.oh-bot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed #ECE8E2}',
+  '.oh-total{font-size:16px;font-weight:900;color:#C2410C}',
+  '.oh-btn{padding:10px 18px;border-radius:12px;background:#F97316;color:#fff;font-weight:800;font-size:13.5px;box-shadow:0 4px 10px rgba(249,115,22,.3)}',
+  '.oh-btn.alt{background:#E5F0ED;color:#2F6B62;box-shadow:none}',
   '@keyframes caUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}'
 ].join('\n');
 
@@ -115,7 +134,7 @@ function caEnsureScreens() {
   caEnsureStyles();
   var host = document.querySelector('main');
   if (!host) return;
-  ['account', 'cust-auth'].forEach(function (n) {
+  ['account', 'cust-auth', 'orders'].forEach(function (n) {
     if (!document.getElementById('screen-' + n)) {
       var sec = document.createElement('section');
       sec.id = 'screen-' + n;
@@ -126,6 +145,7 @@ function caEnsureScreens() {
   if (typeof SCREENS !== 'undefined' && SCREENS.indexOf('account') === -1) {
     SCREENS.push('account');
     SCREENS.push('cust-auth');
+    SCREENS.push('orders');
   }
 }
 
@@ -161,11 +181,23 @@ var CA_NAV_ON = {
   'customer-app': 'nav-home',
   'restaurant-page': 'nav-rest',
   'track-order': 'nav-orders',
+  'orders': 'nav-orders',
   'account': 'nav-account',
   'cust-auth': 'nav-account'
 };
 
+function caSyncHeader(name) {
+  var b = document.getElementById('header-city'), t = document.getElementById('header-city-name');
+  if (!b) return;
+  b.style.display = CA_NAV_ON[name] ? 'inline-flex' : 'none';
+  if (t) {
+    var c = (typeof getSelectedCity === 'function') ? getSelectedCity() : '';
+    t.textContent = c || 'All cities';
+  }
+}
+
 function caAfterScreen(name) {
+  caSyncHeader(name);
   var nav = document.getElementById('bottom-nav');
   var on = CA_NAV_ON[name];
   if (nav) nav.style.display = on ? 'flex' : 'none';
@@ -189,8 +221,9 @@ function caAfterScreen(name) {
 
 
 function openOrdersTab() {
-  /* step 6 turns this into order history for logged-in customers */
-  openTrackOrder();
+  if (!_cust) { custLoad().then(openOrdersTab); return; }
+  if (_cust.kind === 'customer') custOpenOrders();
+  else openTrackOrder();
 }
 
 
@@ -348,14 +381,16 @@ function custRenderAccount() {
     h += caLegalHTML();
 
   } else {
-    h += '<div class="ca-hero"><h3>Welcome to Munchxpress 👋</h3><p>Your next favourite meal is just a few taps away. Create an account for a smoother ordering experience, or jump straight in.</p>' +
+    h += '<div class="ca-hero"><h3>Order faster with an account</h3><p>It is free, and you can still order as a guest any time.</p>' +
+      '<ul class="ca-perks"><li>' + caIcon('check', 16) + ' Save your name, phone and addresses</li>' +
+      '<li>' + caIcon('check', 16) + ' Keep your liked restaurants on any phone</li>' +
+      '<li>' + caIcon('check', 16) + ' See and repeat your past orders</li></ul>' +
       '<div class="ca-btns"><button class="ca-btn pri" onclick="openCustAuth(\'signup\')">Create account</button>' +
-      '<button class="ca-btn sec" onclick="openCustAuth(\'login\')">Log in</button></div>' +
-      '<p style="margin-top:12px;font-size:12px;text-align:center;">No account? You can still order as a guest.</p></div>';
-    h += '<div class="ca-card">' + caRow('receipt', 'Track an order', 'Follow your order with your tracking code', 'openOrdersTab()') + caHelpRow() + '</div>';
+      '<button class="ca-btn sec" onclick="openCustAuth(\'login\')">Log in</button></div></div>';
+    h += '<div class="ca-card">' + caRow('receipt', 'Track an order', 'Use your order code and phone number', 'openOrdersTab()') + caHelpRow() + '</div>';
     h += caBusinessCard();
     h += caLegalHTML();
-    }
+  }
 
   el.innerHTML = h + '</div>';
 }
@@ -514,7 +549,7 @@ function openCustAuth(mode) {
     '<div class="ca-tabs"><button id="ca-tab-login" onclick="custAuthMode(\'login\')">Log in</button>' +
     '<button id="ca-tab-signup" onclick="custAuthMode(\'signup\')">Sign up</button></div>' +
     '<form class="ca-form" id="ca-login" onsubmit="return custLogin(event)" novalidate>' +
-      '<p class="ca-sub">Welcome back.</p>' +
+      '<p class="ca-sub">Welcome back. Log in to see your saved details.</p>' +
       '<div class="field"><label for="ca-l-email">Email</label><input id="ca-l-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
       '<div class="field"><label for="ca-l-pass">Password</label><div class="ca-pw"><input id="ca-l-pass" type="password" autocomplete="current-password" placeholder="Your password">' +
         '<button type="button" onclick="caTogglePw(\'ca-l-pass\',this)">Show</button></div></div>' +
@@ -697,8 +732,8 @@ function caOrderPlaced(code, d) {
 function caLinkPending() {
   var o = null;
   try { o = JSON.parse(localStorage.getItem('munch_last_order') || 'null'); } catch (e) {}
-  if (!o || !o.code || Date.now() - o.ts > 3 * 24 * 3600 * 1000) return;
-  sb.rpc('link_order_to_customer', { p_code: o.code, p_phone: o.phone }).then(function (res) {
+  if (!o || !o.code || Date.now() - o.ts > 3 * 24 * 3600 * 1000) return Promise.resolve();
+  return sb.rpc('link_order_to_customer', { p_code: o.code, p_phone: o.phone }).then(function (res) {
     if (!res.error && res.data === true) {
       try { localStorage.removeItem('munch_last_order'); } catch (e) {}
     }
@@ -752,10 +787,166 @@ function caSyncPromo() {
 })();
 
 
+/* ===== Orders: history, live status, reorder ===== */
+var _custOrders = [];
+var _custOrdersLoaded = false;
+var _custOrdersErr = false;
+var _custOrdTimer = null;
+
+var CA_STATUS = {
+  awaiting: ['Awaiting confirmation', 'wait'], pending: ['Awaiting confirmation', 'wait'],
+  accepted: ['Preparing', 'acc'], preparing: ['Preparing', 'acc'],
+  ready: ['Ready', 'ready'], delivered: ['Delivered', 'done'], completed: ['Delivered', 'done'],
+  cancelled: ['Cancelled', 'bad'], canceled: ['Cancelled', 'bad'], rejected: ['Declined', 'bad'], declined: ['Declined', 'bad']
+};
+
+function caIsOngoing(o) {
+  var s = String(o.status || '').toLowerCase();
+  return ['delivered', 'completed', 'cancelled', 'canceled', 'rejected', 'declined', 'refunded'].indexOf(s) === -1;
+}
+
+function caOrderItems(o) {
+  var it = o.items;
+  if (typeof it === 'string') { try { it = JSON.parse(it); } catch (e) { it = []; } }
+  return Array.isArray(it) ? it : [];
+}
+
+function caStatus(o) {
+  var s = String(o.status || 'awaiting').toLowerCase();
+  return CA_STATUS[s] || [s.charAt(0).toUpperCase() + s.slice(1), 'wait'];
+}
+
+function caDate(v) {
+  try {
+    var d = new Date(v);
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' +
+      d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+
+function custLoadOrders() {
+  if (!_cust || _cust.kind !== 'customer') { _custOrders = []; _custOrdersLoaded = true; return Promise.resolve([]); }
+  return sb.from('orders').select('*').eq('customer_id', _cust.user.id)
+    .order('created_at', { ascending: false }).limit(60)
+    .then(function (res) {
+      _custOrdersErr = !!(res && res.error);
+      _custOrders = (res && !res.error && res.data) ? res.data : [];
+      _custOrdersLoaded = true;
+      return _custOrders;
+    }, function () { _custOrdersErr = true; _custOrdersLoaded = true; return _custOrders; });
+}
+
+function custOpenOrders() {
+  caEnsureScreens();
+  _custOrdersLoaded = false;
+  showScreen('orders');
+  custRenderOrders();
+  caLinkPending().then(custLoadOrders).then(custRenderOrders);
+  if (_custOrdTimer) clearInterval(_custOrdTimer);
+  _custOrdTimer = setInterval(function () {
+    var s = document.getElementById('screen-orders');
+    if (!s || !s.classList.contains('active')) return;
+    if (!_custOrders.some(caIsOngoing)) return;
+    custLoadOrders().then(custRenderOrders);
+  }, 20000);
+}
+
+function custOrderCard(o) {
+  var st = caStatus(o), ongoing = caIsOngoing(o);
+  var items = caOrderItems(o);
+  var names = items.slice(0, 3).map(function (it) { return (toNum(it.qty) || 1) + '\u00d7 ' + esc(it.name || 'Item'); }).join(', ');
+  if (items.length > 3) names += ' +' + (items.length - 3) + ' more';
+  var r = (typeof getRestaurant === 'function') ? getRestaurant(o.restaurant_id) : null;
+  var rname = o.restaurant_name || (r ? r.name : 'Restaurant');
+  var total = o.grand_total != null ? o.grand_total : (o.total != null ? o.total : o.food_total);
+  return '<div class="oh-card"><div class="oh-top"><b>' + esc(rname) + '</b><span class="oh-badge ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+    '<div class="oh-meta">' + esc(caDate(o.created_at)) + (o.order_code ? ' \u00b7 <i>#' + esc(o.order_code) + '</i>' : '') + '</div>' +
+    '<p class="oh-items">' + (names || 'Order details unavailable') + '</p>' +
+    '<div class="oh-bot"><span class="oh-total">' + money(toNum(total)) + '</span>' +
+    (ongoing
+      ? '<button class="oh-btn alt" onclick="openTrackOrder()">Track order</button>'
+      : '<button class="oh-btn" data-id="' + esc(o.id) + '" onclick="custReorder(this)">Reorder</button>') +
+    '</div></div>';
+}
+
+function custRenderOrders() {
+  var el = document.getElementById('screen-orders');
+  if (!el) return;
+  var h = '<div class="ca"><div class="ca-head"><h2>Orders</h2><button class="ca-edit oh-track" onclick="openTrackOrder()">Track by code</button></div>';
+  if (!_custOrdersLoaded) {
+    el.innerHTML = h + '<div class="ca-skel"></div><div class="ca-skel"></div></div>';
+    return;
+  }
+  if (_custOrdersErr) {
+    h += '<div class="ca-card"><p class="ca-empty">Could not load your orders right now. Check your connection and try again.</p>' +
+      '<button class="oh-btn" onclick="custOpenOrders()">Try again</button></div>';
+  } else if (!_custOrders.length) {
+    h += '<div class="ca-card" style="text-align:center;padding:26px 16px"><div style="font-size:42px;margin-bottom:6px">\ud83e\uddfe</div>' +
+      '<b style="font-size:16px;color:#1F2933">No orders yet</b>' +
+      '<p class="ca-empty">Orders you place while logged in will show up here, with a Reorder button.</p>' +
+      '<button class="oh-btn" onclick="openHome()">Browse restaurants</button></div>';
+  } else {
+    var on = _custOrders.filter(caIsOngoing), past = _custOrders.filter(function (o) { return !caIsOngoing(o); });
+    if (on.length) h += '<div class="oh-sec">Ongoing</div>' + on.map(custOrderCard).join('');
+    if (past.length) h += '<div class="oh-sec">Past orders</div>' + past.map(custOrderCard).join('');
+  }
+  el.innerHTML = h + '</div>';
+}
+
+function custReorder(btn) {
+  var id = btn.getAttribute('data-id'), o = null;
+  for (var i = 0; i < _custOrders.length; i++) { if (String(_custOrders[i].id) === String(id)) o = _custOrders[i]; }
+  if (!o) return;
+  var r = getRestaurant(o.restaurant_id);
+  if (!r) { toast('This restaurant is no longer available.'); return; }
+  if (!isRestaurantOpen(r)) { toast(r.name + ' is currently closed.'); return; }
+
+  var prods = getProductsFor(r.id), lines = [], missing = 0;
+  caOrderItems(o).forEach(function (it) {
+    var nm = String(it.name || '').trim().toLowerCase(), found = null;
+    for (var k = 0; k < prods.length; k++) {
+      if (String(prods[k].name || '').trim().toLowerCase() === nm) { found = prods[k]; break; }
+    }
+    if (found && found.available !== false) lines.push({ productId: found.id, qty: toNum(it.qty) || 1 });
+    else missing++;
+  });
+  if (!lines.length) { toast('Those items are no longer on the menu.'); return; }
+
+  function apply() {
+    var c = getCart();
+    var items = (c && c.restaurantId === r.id && c.items) ? c.items.slice() : [];
+    lines.forEach(function (ln) {
+      var hit = null;
+      for (var j = 0; j < items.length; j++) { if (items[j].productId === ln.productId) hit = items[j]; }
+      if (hit) hit.qty = toNum(hit.qty) + ln.qty; else items.push({ productId: ln.productId, qty: ln.qty });
+    });
+    setCart({ restaurantId: r.id, items: items });
+    toast(missing ? ('Added. ' + missing + ' item(s) are no longer available.') : 'Items added to your cart.');
+    openCart();
+  }
+
+  var cur = getCart();
+  if (cur && cur.restaurantId !== r.id && cur.items && cur.items.length) {
+    showModal({
+      title: 'Start a new order?',
+      body: '<p>Your cart has items from another restaurant. Replace it with this order from <strong>' + esc(r.name) + '</strong>?</p>',
+      actions: [
+        { label: 'Cancel', className: 'btn-outline' },
+        { label: 'Replace cart', className: 'btn-orange', onClick: function () { setCart(null); apply(); } }
+      ]
+    });
+    return;
+  }
+  apply();
+}
+
+
 /* ----- startup ----- */
 function caStart() {
   caEnsureScreens();
   caBuildNav();
+  var act = document.querySelector('.screen.active');
+  if (act) caSyncHeader(act.id.replace('screen-', ''));
   custLoad();
   try {
     SupaAuth.onAuthChange(function (ev) {
