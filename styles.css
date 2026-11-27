@@ -514,3 +514,19 @@ body.sheet-open .mx-cartbar{display:none !important}
 .ca-pinbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;background:#E5F0ED;color:#2F6B62;font-weight:800;font-size:14px;border:1.5px dashed #9CC3BA}
 .ca-pinbtn.on{background:#2F6B62;color:#fff;border-style:solid}
 .ca-tag.pin{background:#E5F0ED;color:#2F6B62}
+
+/* ===== Header v2 (paste at the bottom of styless.css) ===== */
+header{padding:calc(10px + var(--safe-t)) 14px 10px;gap:10px}
+header .brand{flex:1;min-width:0;gap:10px}
+header .brand .logo{width:40px;height:40px;border-radius:13px;box-shadow:0 4px 12px rgba(217,93,0,.28)}
+.brand-txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15}
+header .brand .name{font-size:17px;font-weight:900;letter-spacing:-.025em;color:var(--teal);white-space:nowrap}
+header .brand .tag{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.hdr-right{display:flex;align-items:center;gap:8px;flex:none}
+.hdr-city{display:inline-flex;align-items:center;gap:5px;max-width:136px;padding:9px 11px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:13px;border:1px solid #CFE3DE}
+.hdr-city svg{width:15px;height:15px;flex:none}
+.hdr-city span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-city:active{background:#D5E8E3}
+.hdr-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--teal-soft);color:var(--teal);border:1px solid #CFE3DE}
+/* the city now lives in the header, so hide the old "Showing: ..." row on Home */
+#city-bar{display:none !important}
