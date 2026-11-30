@@ -1,12 +1,17 @@
-'use strict';
-/* Munch Express — Vendor PIN Security */
 
-var currentPinAttempt = "";
-var pinMode = "verify"; 
-window.isVendorUnlocked = false; // Forces it to be global
+'use strict';
+
+/* =========================================================
+   MUNCHXPRESS — CENTRAL SUPABASE VENDOR PIN SECURITY
+   PINs are stored as hashes in Supabase, never localStorage.
+========================================================= */
+
+var currentPinAttempt = '';
+var pinMode = 'verify';
+var pinProcessing = false;
+window.isVendorUnlocked = false;
 
 function promptVendorPin() {
-  var lockUntil = localStorage.getItem('munch_pin_lock_until');
   var keypad = document.getElementById('pin-keypad');
   var titleEl = document.getElementById('pin-title');
   var subEl = document.getElementById('pin-sub');
@@ -14,64 +19,97 @@ function promptVendorPin() {
   var pinScreen = document.getElementById('screen-vendor-pin');
 
   if (!titleEl || !keypad || !pinScreen) {
-    alert('CRITICAL ERROR: PIN screen HTML is missing from index.html');
+    alert('PIN screen HTML is missing.');
     return;
   }
 
-  var allScreens = document.querySelectorAll('.screen');
-  for (var i = 0; i < allScreens.length; i++) {
-    allScreens[i].classList.remove('active');
-    allScreens[i].style.display = 'none';
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) {
+    screens[i].classList.remove('active');
+    screens[i].style.display = 'none';
   }
+
   pinScreen.classList.add('active');
   pinScreen.style.display = 'block';
   window.scrollTo(0, 0);
 
-  if (lockUntil && Date.now() < parseInt(lockUntil)) {
-    var minsLeft = Math.ceil((parseInt(lockUntil) - Date.now()) / 60000);
-    titleEl.textContent = 'Profile Locked';
-    subEl.textContent = 'Too many failed attempts.';
-    errEl.textContent = 'Try again in ' + minsLeft + ' minute' + (minsLeft > 1 ? 's' : '') + '.';
-    keypad.style.display = 'none';
-    return;
-  }
-
-  localStorage.removeItem('munch_pin_lock_until');
-  localStorage.removeItem('munch_pin_fails');
-  keypad.style.display = 'grid';
-
-  var savedPin = localStorage.getItem('munch_vendor_pin');
-  
-  if (!savedPin) {
-    pinMode = "setup";
-    titleEl.textContent = 'Create a PIN';
-    subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
-  } else {
-    pinMode = "verify";
-    titleEl.textContent = 'Enter PIN';
-    subEl.textContent = 'Enter your 4-digit security PIN.';
-  }
-
-  currentPinAttempt = "";
+  window.isVendorUnlocked = false;
+  currentPinAttempt = '';
+  pinProcessing = false;
   updatePinDots();
-  errEl.textContent = "";
+
+  titleEl.textContent = 'Checking security...';
+  subEl.textContent = 'Please wait while we verify your account.';
+  errEl.textContent = '';
+  keypad.style.display = 'none';
+
+  sb.rpc('vendor_pin_status')
+    .then(function (res) {
+      if (res.error) throw res.error;
+
+      var status = res.data || {};
+
+      if (status.locked) {
+        var mins = Math.max(
+          1,
+          Math.ceil((new Date(status.locked_until).getTime() - Date.now()) / 60000)
+        );
+
+        titleEl.textContent = 'Profile Locked';
+        subEl.textContent = 'Too many failed attempts.';
+        errEl.textContent = 'Try again in ' + mins + ' minute' + (mins === 1 ? '' : 's') + '.';
+        keypad.style.display = 'none';
+        return;
+      }
+
+      keypad.style.display = 'grid';
+
+      if (!status.has_pin) {
+        pinMode = 'setup';
+        titleEl.textContent = 'Create a PIN';
+        subEl.textContent = 'Set a 4-digit PIN to secure your dashboard.';
+      } else {
+        pinMode = 'verify';
+        titleEl.textContent = 'Enter PIN';
+        subEl.textContent = 'Enter your 4-digit security PIN.';
+      }
+
+      currentPinAttempt = '';
+      updatePinDots();
+    })
+    .catch(function (err) {
+      console.error('[Munch] PIN status error:', err);
+      titleEl.textContent = 'Security unavailable';
+      subEl.textContent = 'We could not connect to your security settings.';
+      errEl.textContent = err.message || 'Please check your connection and try again.';
+      keypad.style.display = 'none';
+    });
 }
+
 
 function pressPin(num) {
-  if (currentPinAttempt.length >= 4) return;
-  currentPinAttempt += num;
+  if (pinProcessing || currentPinAttempt.length >= 4) return;
+
+  currentPinAttempt += String(num);
   updatePinDots();
-  if (currentPinAttempt.length === 4) setTimeout(processPin, 200); 
+
+  if (currentPinAttempt.length === 4) {
+    setTimeout(processPin, 200);
+  }
 }
 
+
 function deletePin() {
-  if (currentPinAttempt.length === 0) return;
+  if (pinProcessing || currentPinAttempt.length === 0) return;
+
   currentPinAttempt = currentPinAttempt.slice(0, -1);
   updatePinDots();
 }
 
+
 function updatePinDots() {
   var dots = document.querySelectorAll('.pin-dot');
+
   for (var i = 0; i < dots.length; i++) {
     if (i < currentPinAttempt.length) {
       dots[i].style.background = 'var(--teal)';
@@ -83,42 +121,101 @@ function updatePinDots() {
   }
 }
 
+
 function processPin() {
-  var savedPin = localStorage.getItem('munch_vendor_pin');
+  if (pinProcessing || currentPinAttempt.length !== 4) return;
+
+  pinProcessing = true;
+
+  var enteredPin = currentPinAttempt;
   var errEl = document.getElementById('pin-error');
+  var titleEl = document.getElementById('pin-title');
+  var keypad = document.getElementById('pin-keypad');
 
-  if (pinMode === "setup") {
-    localStorage.setItem('munch_vendor_pin', currentPinAttempt);
-    toast('PIN created successfully');
-    window.isVendorUnlocked = true; 
-    showVendorDashboard(); 
-    return;
-  }
+  if (errEl) errEl.textContent = 'Verifying...';
 
-  if (currentPinAttempt === savedPin) {
-    localStorage.removeItem('munch_pin_fails'); 
-    currentPinAttempt = "";
-    updatePinDots();
-    window.isVendorUnlocked = true; 
-    showVendorDashboard();
-  } else {
-    var fails = parseInt(localStorage.getItem('munch_pin_fails') || '0') + 1;
-    localStorage.setItem('munch_pin_fails', fails);
-    currentPinAttempt = "";
-    updatePinDots();
-    
-    if (fails >= 3) {
-      var lockTime = Date.now() + (25 * 60 * 1000);
-      localStorage.setItem('munch_pin_lock_until', lockTime);
-      promptVendorPin(); 
-    } else {
-      errEl.textContent = 'Incorrect PIN. ' + (3 - fails) + ' attempt' + ((3 - fails) > 1 ? 's' : '') + ' remaining.';
+  var rpcName = pinMode === 'setup'
+    ? 'setup_vendor_pin'
+    : 'verify_vendor_pin';
+
+  var rpcArgs = { p_pin: enteredPin };
+
+  sb.rpc(rpcName, rpcArgs)
+    .then(function (res) {
+      if (res.error) throw res.error;
+
+      var result = res.data || {};
+
+      currentPinAttempt = '';
+      updatePinDots();
+
+      if (result.success) {
+        pinProcessing = false;
+        window.isVendorUnlocked = true;
+
+        if (pinMode === 'setup') {
+          toast('Your security PIN has been created.');
+        }
+
+        showVendorDashboard();
+        return;
+      }
+
+      if (result.locked) {
+        pinProcessing = false;
+
+        if (titleEl) titleEl.textContent = 'Profile Locked';
+        if (errEl) {
+          errEl.textContent =
+            'Too many failed attempts. Try again in ' +
+            (result.minutes_remaining || 25) + ' minutes.';
+        }
+
+        if (keypad) keypad.style.display = 'none';
+        return;
+      }
+
+      if (result.needs_setup) {
+        pinProcessing = false;
+        promptVendorPin();
+        return;
+      }
+
+      pinProcessing = false;
+
+      if (errEl) {
+        if (result.attempts_remaining !== undefined) {
+          errEl.textContent =
+            'Incorrect PIN. ' + result.attempts_remaining +
+            ' attempt' + (result.attempts_remaining === 1 ? '' : 's') +
+            ' remaining.';
+        } else {
+          errEl.textContent = 'PIN verification failed. Please try again.';
+        }
+      }
+
       var card = document.querySelector('#screen-vendor-pin .auth-card');
+
       if (card) {
         card.style.transform = 'translateX(-5px)';
-        setTimeout(function() { card.style.transform = 'translateX(5px)'; }, 100);
-        setTimeout(function() { card.style.transform = 'translateX(0)'; }, 200);
+        setTimeout(function () {
+          card.style.transform = 'translateX(5px)';
+        }, 100);
+        setTimeout(function () {
+          card.style.transform = 'translateX(0)';
+        }, 200);
       }
-    }
-  }
+    })
+    .catch(function (err) {
+      console.error('[Munch] PIN operation failed:', err);
+
+      currentPinAttempt = '';
+      updatePinDots();
+      pinProcessing = false;
+
+      if (errEl) {
+        errEl.textContent =
+          err.message || 'Could not complete PIN verification. Try again.';
+      }
+    });
 }
