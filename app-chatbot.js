@@ -619,3 +619,113 @@ if (m) m.scrollTop = m.scrollHeight;
 }
 
 function cbBubble(m) {
+var d = document.createElement('div');
+d.className = 'cb-m ' + m.who;
+d.innerHTML = cbFmt(m.text);
+if (m.btns && m.btns.length) {
+var row = document.createElement('div');
+row.className = 'cb-btns';
+m.btns.forEach(function (b) {
+var x = document.createElement('button');
+x.type = 'button';
+x.className = 'cb-btn' + (b[1] === 'human' ? ' hum' : '');
+x.setAttribute('data-act', b[1]);
+if (b[2] != null) x.setAttribute('data-arg', b[2]);
+x.textContent = b[0];
+row.appendChild(x);
+});
+d.appendChild(row);
+}
+return d;
+}
+
+function cbRender(quick) {
+var box = document.getElementById('cb-msgs');
+if (!box) return;
+box.innerHTML = '';
+CB_BOT.msgs.forEach(function (m) { box.appendChild(cbBubble(m)); });
+var q = document.getElementById('cb-quick');
+if (q) {
+q.innerHTML = '';
+(quick || CB_BOT.quick || []).forEach(function (t) {
+var c = document.createElement('button');
+c.type = 'button';
+c.className = 'cb-chip';
+c.setAttribute('data-q', t);
+c.textContent = t;
+q.appendChild(c);
+});
+}
+cbScroll();
+}
+
+function cbBotSays(r) {
+var box = document.getElementById('cb-msgs');
+CB_BOT.busy = true;
+var typing = null;
+if (box) {
+typing = document.createElement('div');
+typing.className = 'cb-m bot';
+typing.innerHTML = '<span class="cb-dots"><i></i><i></i><i></i></span>';
+box.appendChild(typing);
+cbScroll();
+}
+var delay = Math.min(900, 380 + String(r.text || '').length * 3);
+setTimeout(function () {
+CB_BOT.msgs.push({ who: 'bot', text: r.text, btns: r.btns || [] });
+CB_BOT.quick = r.quick || [];
+CB_BOT.busy = false;
+cbRender(CB_BOT.quick);
+if (r.go === 'human') setTimeout(cbHuman, 700);
+}, delay);
+}
+
+function cbUserSays(text) {
+text = String(text || '').trim();
+if (!text || CB_BOT.busy) return;
+CB_BOT.msgs.push({ who: 'me', text: text });
+CB_BOT.quick = [];
+cbRender([]);
+var reply;
+try { reply = cbRespond(text); }
+catch (e) { reply = { text: 'Something went wrong on my side. Please tap **Talk to a human** and our team will help.', btns: [['Talk to a human', 'human']] }; }
+cbBotSays(reply);
+}
+
+function cbSendFromInput() {
+var i = document.getElementById('cb-input');
+if (!i) return;
+var v = i.value;
+i.value = '';
+cbUserSays(v);
+}
+
+function cbOpenSupportChat() {
+if (!cbMount()) return;
+cbShowChat();
+if (!CB_BOT.greeted) {
+CB_BOT.greeted = true;
+CB_BOT.msgs.push({ who: 'bot', text: cbGreeting() + ' I\'m the Munch Express assistant. I can help with ordering, delivery, payments, tracking and more. What do you need?', btns: [] });
+CB_BOT.quick = CB_Q;
+}
+cbRender(CB_BOT.quick);
+var i = document.getElementById('cb-input');
+if (i) setTimeout(function () { try { i.focus(); } catch (e) {} }, 350);
+}
+
+/* take over openSupport() without touching app-support.js */
+function cbInstall() {
+var orig = window.openSupport;
+window.openSupport = function () {
+if (typeof orig === 'function') orig.apply(this, arguments);
+else {
+var ov = document.getElementById('support-overlay');
+if (ov) ov.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+cbOpenSupportChat();
+};
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cbInstall);
+else cbInstall();
