@@ -18,7 +18,8 @@ var SHELL = [
   './icon.svg',
   './app-admin-v2.js',
   './admin-v2.css',
-  './app-customer-account.js'
+  './app-customer-account.js',
+  './app-welcome.js'
 ];
 
 self.addEventListener('install', function (e) {
