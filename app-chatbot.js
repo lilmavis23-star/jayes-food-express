@@ -169,12 +169,10 @@ return { text: (prefix || '') + open.length + ' restaurant' + (open.length > 1 ?
 
 function cbRestaurantCard(r) {
 var open = cbIsOpen(r);
-var fee = Number(r.deliveryFee) || 0;
 var t = '**' + r.name + '** \u2014 ' + (open ? 'open now \u2705' : 'closed right now \u274c') + '\n' +
 (r.category ? r.category + ' \u00b7 ' : '') + 'about ' + (r.deliveryTime || '30\u201345 min') + '\n' +
 'Hours: ' + cbTime(r.openingTime) + ' \u2013 ' + cbTime(r.closingTime) + '\n' +
-(fee > 0 ? 'Standard delivery fee: ' + cbMoney(fee) : 'Delivery: free') +
-(fee > 0 ? ' (the exact fee depends on your pinned location)' : '');
+'You\'ll see the delivery fee at checkout.';
 var btns = [];
 if (open) btns.push(['Open ' + (r.name.length > 20 ? r.name.slice(0, 19) + '\u2026' : r.name), 'restaurant', r.id]);
 else btns.push(['Which are open?', 'say', 'which restaurants are open']);
@@ -234,14 +232,18 @@ btns: [['Change city', 'city']]
 };
 }
 
+function cbOfferPct() { return (typeof WELCOME !== 'undefined' && WELCOME.pct) ? Math.round(WELCOME.pct * 100) : 15; }
+function cbOfferCap() { return (typeof WELCOME !== 'undefined' && WELCOME.cap) ? WELCOME.cap : 30000; }
+function cbIsMember() { try { return !!(window._cust && window._cust.kind === 'customer'); } catch (e) { return false; } }
+
 function cbDeliveryFeeReply() {
-var rate = (typeof DELIVERY_RATE_PER_KM === 'number') ? DELIVERY_RATE_PER_KM : 250;
-var min = (typeof MINIMUM_DELIVERY_FEE === 'number') ? MINIMUM_DELIVERY_FEE : 500;
-return {
-text: 'Delivery is priced by distance. If you **pin your exact location** at checkout, the fee is about ' + cbMoney(rate) +
-' per km (minimum ' + cbMoney(min) + '). Without a pin, the restaurant\'s standard fee applies.\nYou\'ll see the exact fee on the payment step, before you pay.',
-btns: [['How do I pin my location?', 'say', 'how do i pin my location']]
-};
+var t = 'Your delivery fee is shown at **checkout**, after you pin your delivery location. That way it\'s exact for where you are.';
+var btns = [['How do I pin my location?', 'say', 'how do i pin my location']];
+if (!cbIsMember()) {
+t += '\n\n\ud83c\udf81 New here? Sign up and your first order gets **free delivery + ' + cbOfferPct() + '% off**.';
+btns.unshift(['Claim my offer', 'signup']);
+}
+return { text: t, btns: btns };
 }
 
 function cbGreeting() {
@@ -253,7 +255,7 @@ return part + (n ? ', ' + n : '') + '! \ud83d\udc4b';
 
 /* ––––– the knowledge base: add or edit intents here ––––– */
 /* kw  = keywords / phrases (lowercase). text = reply. btns = [label, action, arg]. quick = suggestion chips.
-esc = also offer “Talk to a human”. p = tie-break priority. exact = only when the whole message is one of kw. */
+esc = also offer "Talk to a human". p = tie-break priority. exact = only when the whole message is one of kw. */
 var CB_Q = ['How do I order?', 'Delivery fee', 'Track my order', 'Payment help', 'Which restaurants are open?', 'Talk to a human'];
 
 var CB_INTENTS = [
@@ -303,7 +305,7 @@ text: ['I\'m sorry about that. Our team handles refunds case by case. Please tap
 text: ['I\'m really sorry about that. \ud83d\ude14 Please tap **Talk to a human** and tell us your order code and what went wrong, and our team will make it right.'] },
 { id: 'tech', p: 3, esc: true, kw: ['not working', 'doesnt work', 'does not work', 'error', 'bug', 'glitch', 'cant checkout', 'cannot checkout', 'checkout not working', 'stuck', 'failed', 'crash', 'blank', 'not loading', 'wont load', 'slow', 'freeze', 'frozen', 'website down', 'app not working'],
 text: ['Sorry about that! Please try: \n1. Refresh the page (or close and reopen the app)\n2. Check your internet connection\n3. Try again\n\nStill stuck? Tap **Talk to a human** and describe what you see (a screenshot helps).'] },
-{ id: 'restaurants_open', p: 2, kw: ['open now', 'which restaurants', 'what restaurants', 'restaurants open', 'who is open', 'whos open', 'restaurants near me', 'restaurants available', 'available restaurants', 'list restaurants', 'show restaurants', 'all restaurants', 'restaurant list', 'places to eat', 'where can i eat', 'what is open', 'anywhere open', 'any restaurant', 'which one is open', 'best restaurant', 'recommend', 'suggest', 'what should i eat', 'hungry', 'what can i eat', 'food near me'],
+{ id: 'restaurants_open', p: 2, kw: ['open now', 'which restaurants', 'what restaurants', 'restaurants open', 'who is open', 'whos open', 'restaurants near me', 'restaurants available', 'available restaurants', 'list restaurants', 'show restaurants', 'all restaurants', 'restaurant list', 'places to eat', 'where can i eat', 'what is open', 'anywhere open', 'any restaurant', 'which one is open', 'best restaurant', ' restaurant', 'myrecommend', 'suggest', 'what should i eat', 'hungry', 'what can i eat', 'food near me'],
 fn: function () { return cbOpenListReply(''); } },
 { id: 'restaurant_closed', p: 2, kw: ['why is it closed', 'why closed', 'restaurant closed', 'restaurant is closed', 'its closed', 'cant order', 'cannot order', 'unavailable', 'not available', 'no restaurants', 'nothing open', 'all closed'],
 fn: function () { return cbOpenListReply('Closed restaurants can\'t take orders. Each restaurant sets its own opening hours. \n\n'); } },
@@ -319,7 +321,7 @@ btns: [['Go to Home', 'home']] },
 text: ['Open the **Orders** tab (log in to see your history). Each past order has a **Reorder** button that adds the same items to your cart using today\'s menu prices.'],
 btns: [['Open Orders', 'orders']] },
 { id: 'account_create', p: 2, kw: ['create account', 'sign up', 'signup', 'register', 'make account', 'open account', 'new account', 'join', 'registration', 'do i need an account', 'need an account', 'account benefits', 'why account', 'create an account'],
-text: ['You can create a free account from the **Account** tab. It saves your details and delivery locations, keeps your liked restaurants and shows your past orders with a **Reorder** button. You can still order as a guest anytime.'],
+text: ['Create a free account from the **Account** tab and your first order gets **free delivery + 15% off**. You also get saved delivery locations, liked restaurants and your past orders with a **Reorder** button. You can still order as a guest anytime.'],
 btns: [['Create account', 'signup'], ['Log in', 'login']] },
 { id: 'login_problem', p: 2, kw: ['login', 'log in', 'sign in', 'signin', 'cant login', 'cannot login', 'cant log in', 'forgot password', 'forgotten password', 'reset password', 'change password', 'password', 'wrong password', 'email not confirmed', 'confirm email', 'verification email', 'didnt get email', 'no email', 'confirmation email', 'incorrect password'],
 text: ['Use the same email you signed up with. **Forgot your password?** Tap **Forgot password** on the login screen and we\'ll email you a reset link. New account? Check your inbox (and spam folder) for the confirmation email first.'],
@@ -327,7 +329,7 @@ btns: [['Log in', 'login'], ['Reset password', 'forgot']] },
 { id: 'vendor_help', p: 3, kw: ['vendor login', 'vendor dashboard', 'add food', 'add dish', 'add menu', 'upload menu', 'update menu', 'edit menu', 'hide dish', 'vendor pin', 'vendor password', 'set opening hours', 'bank details for restaurant', 'my menu', 'orders not showing', 'not receiving orders', 'vendor notifications', 'ntfy'],
 text: ['Vendors manage everything from the vendor dashboard: log in via **Account \u2192 Sell on Munch Express**. You can add or hide dishes, set opening hours and bank details, and accept orders. Stuck? Tap **Talk to a human**.'],
 btns: [['Vendor login', 'vendorlogin'], ['Talk to a human', 'human']] },
-{ id: 'vendor_signup', p: 2, kw: ['become a vendor', 'become vendor', 'sell on', 'sell food', 'register my restaurant', 'register restaurant', 'add my restaurant', 'list my restaurant', 'join as restaurant', 'i own a restaurant', 'my restaurant', 'vendor', 'restaurant owner', 'open a shop', 'partner', 'partnership', 'be a vendor', 'vendor account', 'i have a restaurant'],
+{ id: 'vendor_signup', p: 2, kw: ['become a vendor', 'become vendor', 'sell on', 'sell food', 'register my restaurant', 'register restaurant', 'add my restaurant', 'list my restaurant', 'join as restaurant', 'i own a restaurant', 'vendor', 'restaurant owner', 'open a shop', 'partner', 'partnership', 'be a vendor', 'vendor account', 'i have a restaurant'],
 text: ['Want to sell on Munch Express? Go to **Account \u2192 Sell on Munch Express** and create a vendor account. Our team reviews new restaurants, then you can add your menu and start receiving orders.'],
 btns: [['Become a vendor', 'vendor']] },
 { id: 'rider_signup', p: 2, kw: ['rider', 'become a rider', 'be a rider', 'dispatch rider', 'delivery job', 'delivery rider', 'bike job', 'work with you', 'work for you', 'job', 'earn money', 'join as rider', 'rider application', 'ride for', 'deliver for you', 'keke', 'motorcycle', 'okada', 'hiring', 'vacancy'],
@@ -348,9 +350,15 @@ text: ['Munch Express is an online food ordering service for **Ijebu Ode, Sagamu
 btns: [['About us', 'info', 'About'], ['Meet the founder', 'info', 'Founder']] },
 { id: 'app_install', p: 2, kw: ['install', 'add to home screen', 'home screen', 'download the app', 'download', 'app store', 'play store', 'is there an app', 'mobile app', 'android app', 'ios app', 'iphone app', 'apk', 'pwa'],
 text: ['You can install Munch Express like an app:\n\u2022 **iPhone:** open it in Safari, tap **Share \u2192 Add to Home Screen**\n\u2022 **Android:** tap the browser menu **\u22ee \u2192 Install app / Add to Home screen**'] },
-{ id: 'promo', p: 2, kw: ['discount', 'promo', 'promo code', 'coupon', 'voucher', 'free delivery', 'offer', 'offers', 'deal', 'deals', 'cashback', 'sale', 'gift card', 'referral', 'bonus'],
-text: ['We don\'t have promo codes at the moment. Keep an eye on the banner on the Home screen and the **Featured** restaurants for deals. \ud83c\udf89'],
-btns: [['Go to Home', 'home']] },
+{ id: 'promo', p: 2, kw: ['discount', 'promo', 'promo code', 'coupon', 'voucher', 'free delivery', 'offer', 'offers', 'deal', 'deals', 'cashback', 'sale', 'gift card', 'referral', 'bonus', 'welcome offer', 'first order', 'sign up offer', '15 percent', '15%'],
+fn: function () {
+var cap = '\u20a6' + String(cbOfferCap()).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+if (cbIsMember()) {
+return { text: 'Your welcome offer (**free delivery + ' + cbOfferPct() + '% off** your first order, on up to ' + cap + ' of food) is applied automatically at checkout while it\'s unused. \ud83c\udf81', btns: [['Browse restaurants', 'home']] };
+}
+return { text: '\ud83c\udf81 **Sign up and get free delivery + ' + cbOfferPct() + '% off your first order.** The ' + cbOfferPct() + '% applies to up to ' + cap + ' of food. It\'s applied automatically at checkout once you have an account.',
+btns: [['Claim my offer', 'signup'], ['Log in', 'login']] };
+} },
 { id: 'privacy', p: 2, esc: true, kw: ['privacy', 'terms', 'terms and conditions', 'policy', 'my data', 'personal data', 'data protection', 'delete my account', 'delete account', 'gdpr'],
 text: ['You can read how we handle your information in our Terms and Privacy Policy. To delete your account or data, tap **Talk to a human**.'],
 btns: [['Terms', 'info', 'Terms'], ['Privacy', 'info', 'Privacy']] },
