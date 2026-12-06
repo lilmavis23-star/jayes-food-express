@@ -672,26 +672,5 @@ html.splash-on{overflow:hidden}
 <script src="app-welcome.js"></script>
 <script src="app-init.js?v=3"></script>
 <script src="app-pwa-hint.js"></script>
-<script>
-window.addEventListener('load', function () {
-  setTimeout(function () {
-    var names = [].map.call(document.scripts, function (s) { return s.getAttribute('src') || '(inline)'; })
-      .filter(function (x) { return /app-|welcome|chatbot|checkout|supabase|sw/.test(x); });
-    var t = [
-      'welcome file ran: ' + (typeof WELCOME !== 'undefined'),
-      'new cart in use: ' + (typeof renderCart === 'function' && renderCart.toString().indexOf('calculated at checkout') > -1),
-      'home card still has fee code: ' + (typeof buildRestaurantCard === 'function' && /\bfee\b|dFee/.test(buildRestaurantCard.toString())),
-      'service worker active: ' + !!(navigator.serviceWorker && navigator.serviceWorker.controller),
-      '', 'Scripts in load order:'
-    ].concat(names);
-    var d = document.createElement('pre');
-    d.style.cssText = 'position:fixed;z-index:99999;left:8px;right:8px;top:60px;background:#fff;color:#000;border:2px solid #f97316;border-radius:12px;padding:12px;font:12px/1.4 monospace;white-space:pre-wrap;max-height:80vh;overflow:auto';
-    d.textContent = t.join('\n');
-    d.onclick = function () { d.remove(); };
-    document.body.appendChild(d);
-  }, 1500);
-});
-</script>
-
 </body>
 </html>
