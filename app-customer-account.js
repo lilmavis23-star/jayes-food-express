@@ -10,7 +10,26 @@ var _cust = null;          /* { kind: 'guest' | 'customer' | 'other', user, prof
 var _custAddr = [];
 var _custAuthMode = 'login';
 
+var _caSignupReferralCode = '';
 
+function caGetReferralCode() {
+  var code = '';
+
+  try {
+    var params = new URLSearchParams(window.location.search);
+    code = params.get('ref') || params.get('referral') || '';
+  } catch (e) {}
+
+  if (!code && window.location.hash) {
+    try {
+      var hash = window.location.hash.replace(/^#/, '');
+      var hp = new URLSearchParams(hash);
+      code = hp.get('ref') || hp.get('referral') || '';
+    } catch (e) {}
+  }
+
+  return String(code || '').trim().toUpperCase();
+}
 var CA_ICONS = {
 home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
 utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
@@ -514,37 +533,66 @@ custLoadAddresses().then(custRenderAccount);
 
 /* —– signup + login —– */
 function openCustAuth(mode) {
-caEnsureScreens();
-_custAuthMode = mode === 'signup' ? 'signup' : 'login';
-var el = document.getElementById('screen-cust-auth');
-if (!el) return;
-el.innerHTML =
-'<div class="ca">' +
-'<div class="ca-head"><button class="ca-back" onclick="openAccount()" aria-label="Back">\u2190</button><h2 id="ca-title"></h2></div>' +
-'<div class="ca-tabs"><button id="ca-tab-login" onclick="custAuthMode(\'login\')">Log in</button>' +
-'<button id="ca-tab-signup" onclick="custAuthMode(\'signup\')">Sign up</button></div>' +
-'<form class="ca-form" id="ca-login" onsubmit="return custLogin(event)" novalidate>' +
-'<p class="ca-sub">Welcome back. Log in to see your saved details.</p>' +
-'<div class="field"><label for="ca-l-email">Email</label><input id="ca-l-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
-'<div class="field"><label for="ca-l-pass">Password</label><div class="ca-pw"><input id="ca-l-pass" type="password" autocomplete="current-password" placeholder="Your password">' +
-'<button type="button" onclick="caTogglePw(\'ca-l-pass\',this)">Show</button></div></div>' +
-'<button type="button" class="ca-fgt" onclick="openForgotPassword()">Forgot password?</button>' +
-'<button class="btn btn-orange btn-block" type="submit">Log in</button>' +
-'<p class="ca-note">New here? <button type="button" onclick="custAuthMode(\'signup\')">Create an account</button></p>' +
-'</form>' +
-'<form class="ca-form" id="ca-signup" onsubmit="return custSignup(event)" novalidate>' +
-'<p class="ca-sub">Create your account to save your details and manage your orders. Guests can still order without an account.</p>' +
-'<div class="field"><label for="ca-s-name">Full name</label><input id="ca-s-name" autocomplete="name" placeholder="e.g. Ola Adeyemi"></div>' +
-'<div class="field"><label for="ca-s-phone">Phone number</label><input id="ca-s-phone" type="tel" autocomplete="tel" placeholder="080XXXXXXXX"></div>' +
-'<div class="field"><label for="ca-s-email">Email</label><input id="ca-s-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
-'<div class="field"><label for="ca-s-pass">Password</label><div class="ca-pw"><input id="ca-s-pass" type="password" autocomplete="new-password" placeholder="Minimum 8 characters">' +
-'<button type="button" onclick="caTogglePw(\'ca-s-pass\',this)">Show</button></div></div>' +
-'<button class="btn btn-orange btn-block" type="submit">Create account</button>' +
-'<p class="ca-note">By signing up you agree to our <button type="button" onclick="showInfo(\'Terms\')">Terms</button> and <button type="button" onclick="showInfo(\'Privacy\')">Privacy Policy</button>.</p>' +
-'</form>' +
-'</div>';
-showScreen('cust-auth');
-custAuthMode(_custAuthMode);
+  caEnsureScreens();
+
+  _custAuthMode = mode === 'signup' ? 'signup' : 'login';
+
+  var el = document.getElementById('screen-cust-auth');
+  if (!el) return;
+
+  var urlReferral = caGetReferralCode();
+
+  if (urlReferral) {
+    _caSignupReferralCode = urlReferral;
+  }
+
+  el.innerHTML =
+    '<div class="ca">' +
+    '<div class="ca-head"><button class="ca-back" onclick="openAccount()" aria-label="Back">\u2190</button><h2 id="ca-title"></h2></div>' +
+
+    '<div class="ca-tabs"><button id="ca-tab-login" onclick="custAuthMode(\'login\')">Log in</button>' +
+    '<button id="ca-tab-signup" onclick="custAuthMode(\'signup\')">Sign up</button></div>' +
+
+    '<form class="ca-form" id="ca-login" onsubmit="return custLogin(event)" novalidate>' +
+    '<p class="ca-sub">Welcome back. Log in to see your saved details.</p>' +
+
+    '<div class="field"><label for="ca-l-email">Email</label><input id="ca-l-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
+
+    '<div class="field"><label for="ca-l-pass">Password</label><div class="ca-pw"><input id="ca-l-pass" type="password" autocomplete="current-password" placeholder="Your password">' +
+    '<button type="button" onclick="caTogglePw(\'ca-l-pass\',this)">Show</button></div></div>' +
+
+    '<button type="button" class="ca-fgt" onclick="openForgotPassword()">Forgot password?</button>' +
+    '<button class="btn btn-orange btn-block" type="submit">Log in</button>' +
+
+    '<p class="ca-note">New here? <button type="button" onclick="custAuthMode(\'signup\')">Create an account</button></p>' +
+    '</form>' +
+
+    '<form class="ca-form" id="ca-signup" onsubmit="return custSignup(event)" novalidate>' +
+
+    '<p class="ca-sub">Create your account to save your details and manage your orders. Guests can still order without an account.</p>' +
+
+    '<div class="field"><label for="ca-s-name">Full name</label><input id="ca-s-name" autocomplete="name" placeholder="e.g. Ola Adeyemi"></div>' +
+
+    '<div class="field"><label for="ca-s-phone">Phone number</label><input id="ca-s-phone" type="tel" autocomplete="tel" placeholder="080XXXXXXXX"></div>' +
+
+    '<div class="field"><label for="ca-s-email">Email</label><input id="ca-s-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
+
+    '<div class="field"><label for="ca-s-referral">Referral code (optional)</label>' +
+    '<input id="ca-s-referral" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="Enter your friend\'s code" value="' + esc(_caSignupReferralCode) + '">' +
+    '<small style="display:block;color:#6B7280;font-size:11px;margin-top:5px">Have a friend on Munchxpress? Enter their referral code.</small></div>' +
+
+    '<div class="field"><label for="ca-s-pass">Password</label><div class="ca-pw"><input id="ca-s-pass" type="password" autocomplete="new-password" placeholder="Minimum 8 characters">' +
+    '<button type="button" onclick="caTogglePw(\'ca-s-pass\',this)">Show</button></div></div>' +
+
+    '<button class="btn btn-orange btn-block" type="submit">Create account</button>' +
+
+    '<p class="ca-note">By signing up you agree to our <button type="button" onclick="showInfo(\'Terms\')">Terms</button> and <button type="button" onclick="showInfo(\'Privacy\')">Privacy Policy</button>.</p>' +
+
+    '</form>' +
+    '</div>';
+
+  showScreen('cust-auth');
+  custAuthMode(_custAuthMode);
 }
 
 function custAuthMode(mode) {
@@ -567,51 +615,128 @@ btn.textContent = i.type === 'password' ? 'Show' : 'Hide';
 }
 
 function custSignup(e) {
-if (e && e.preventDefault) e.preventDefault();
-var name = fieldVal('ca-s-name'), phone = fieldVal('ca-s-phone');
-var email = fieldVal('ca-s-email').toLowerCase();
-var pe = document.getElementById('ca-s-pass'), pass = pe ? pe.value : '';
-var ok = true;
-ok = markInvalid('ca-s-name', name.length < 2) && ok;
-ok = markInvalid('ca-s-phone', phone.replace(/\D/g, '').length < 7) && ok;
-ok = markInvalid('ca-s-email', !/^\S+@\S+.\S+$/.test(email)) && ok;
-ok = markInvalid('ca-s-pass', pass.length < 8) && ok;
-if (!ok) { toast('Please complete all fields correctly.'); return false; }
+  if (e && e.preventDefault) e.preventDefault();
 
-var btn = e.target.querySelector('button[type=submit]');
-if (btn) { btn.disabled = true; btn.textContent = 'Creating\u2026'; }
+  var name = fieldVal('ca-s-name');
+  var phone = fieldVal('ca-s-phone');
+  var email = fieldVal('ca-s-email').toLowerCase();
 
-SupaAuth.signUp(email, pass, { role: 'customer', full_name: name, phone: phone })
-.then(function (data) {
-var already = data && data.user && data.user.identities && data.user.identities.length === 0;
-if (already) { toast('An account with this email already exists. Try logging in.'); custAuthMode('login'); return; }
-if (!data.session) {
-showModal({
-title: 'Check your inbox',
-body: '<p style="font-size:.9rem;color:var(--text);margin-bottom:10px;">We sent a confirmation link to <strong>' + esc(email) + '</strong>. Tap it to activate your account.</p>' +
-'<p style="font-size:.82rem;color:var(--muted);margin:0;">Can\'t find it? Check your spam folder, or tap Resend.</p>',
-actions: [
-{ label: 'Resend Email', className: 'btn-teal', keepOpen: true, onClick: function () {
-sb.auth.resend({ type: 'signup', email: email }).then(function (res) {
-if (res.error) throw res.error;
-toast('Confirmation email sent.');
-}).catch(function (err) { toast(err.message || 'Could not resend.'); });
-} },
-{ label: 'Go to Log in', className: 'btn-orange', onClick: function () { custAuthMode('login'); } }
-]
-});
-return;
-}
-return custLoad().then(openAccount);
-})
-.catch(function (err) {
-console.error('[Munch] Customer signup failed:', err);
-var msg = err.message || 'Could not create account.';
-if (/already registered/i.test(msg)) msg = 'An account with this email already exists. Try logging in.';
-toast(msg);
-})
-.then(function () { if (btn) { btn.disabled = false; btn.textContent = 'Create account'; } });
-return false;
+  var referralInput = document.getElementById('ca-s-referral');
+  var referralCode = referralInput
+    ? String(referralInput.value || '').trim().toUpperCase()
+    : '';
+
+  var pe = document.getElementById('ca-s-pass');
+  var pass = pe ? pe.value : '';
+
+  var ok = true;
+
+  ok = markInvalid('ca-s-name', name.length < 2) && ok;
+  ok = markInvalid('ca-s-phone', phone.replace(/\D/g, '').length < 7) && ok;
+  ok = markInvalid('ca-s-email', !/^\S+@\S+\.\S+$/.test(email)) && ok;
+  ok = markInvalid('ca-s-pass', pass.length < 8) && ok;
+
+  if (!ok) {
+    toast('Please complete all fields correctly.');
+    return false;
+  }
+
+  var btn = e.target.querySelector('button[type=submit]');
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Creating\u2026';
+  }
+
+  var metadata = {
+    role: 'customer',
+    full_name: name,
+    phone: phone
+  };
+
+  if (referralCode) {
+    metadata.referral_code = referralCode;
+  }
+
+  SupaAuth.signUp(email, pass, metadata)
+
+    .then(function (data) {
+      var already = data && data.user &&
+        data.user.identities &&
+        data.user.identities.length === 0;
+
+      if (already) {
+        toast('An account with this email already exists. Try logging in.');
+        custAuthMode('login');
+        return;
+      }
+
+      if (!data.session) {
+        showModal({
+          title: 'Check your inbox',
+
+          body:
+            '<p style="font-size:.9rem;color:var(--text);margin-bottom:10px;">We sent a confirmation link to <strong>' +
+            esc(email) +
+            '</strong>. Tap it to activate your account.</p>' +
+
+            '<p style="font-size:.82rem;color:var(--muted);margin:0;">Can\'t find it? Check your spam folder, or tap Resend.</p>',
+
+          actions: [
+            {
+              label: 'Resend Email',
+              className: 'btn-teal',
+              keepOpen: true,
+
+              onClick: function () {
+                sb.auth.resend({
+                  type: 'signup',
+                  email: email
+                }).then(function (res) {
+                  if (res.error) throw res.error;
+                  toast('Confirmation email sent.');
+                }).catch(function (err) {
+                  toast(err.message || 'Could not resend.');
+                });
+              }
+            },
+
+            {
+              label: 'Go to Log in',
+              className: 'btn-orange',
+              onClick: function () {
+                custAuthMode('login');
+              }
+            }
+          ]
+        });
+
+        return;
+      }
+
+      return custLoad().then(openAccount);
+    })
+
+    .catch(function (err) {
+      console.error('[Munch] Customer signup failed:', err);
+
+      var msg = err.message || 'Could not create account.';
+
+      if (/already registered/i.test(msg)) {
+        msg = 'An account with this email already exists. Try logging in.';
+      }
+
+      toast(msg);
+    })
+
+    .then(function () {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Create account';
+      }
+    });
+
+  return false;
 }
 
 function custLogin(e) {
@@ -718,14 +843,18 @@ return;
 }
 
 function caAfterSignup() {
-var o = _lastGuestOrder;
-closeCheckout();
-openCustAuth('signup');
-if (o) {
-var n = document.getElementById('ca-s-name'), p = document.getElementById('ca-s-phone');
-if (n && o.name) n.value = o.name;
-if (p && o.phone) p.value = o.phone;
-}
+  var o = _lastGuestOrder;
+
+  closeCheckout();
+  openCustAuth('signup');
+
+  if (o) {
+    var n = document.getElementById('ca-s-name');
+    var p = document.getElementById('ca-s-phone');
+
+    if (n && o.name) n.value = o.name;
+    if (p && o.phone) p.value = o.phone;
+  }
 }
 
 function caSyncPromo() {
