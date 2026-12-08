@@ -1,5 +1,7 @@
 'use strict';
-/* Munch Express — multi-step checkout, distance-based delivery fee & receipt upload. */
+/* Munch Express — multi-step checkout, distance-based delivery fee & receipt upload.
+   Old welcome offer / free-delivery / 15% discount logic has been removed.
+   Referral rewards and MunchCash are handled server-side by Supabase. */
 
 var pendingReceiptBlob = null;
 var pendingDeliveryLat = null;
@@ -40,7 +42,6 @@ function openCheckout() {
 
     renderCheckout();
 
-    // Open the overlay safely
     var overlay = document.getElementById('checkout-overlay');
     if (overlay) overlay.classList.add('open');
 
@@ -68,7 +69,6 @@ function updateCheckoutStepper(step) {
   if (!nav) return;
 
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
-
   var items = nav.querySelectorAll('[data-step-num]');
 
   for (var i = 0; i < items.length; i++) {
@@ -144,8 +144,8 @@ function renderCheckout() {
         '<div class="field"><label for="co-phone">Phone number *</label><input id="co-phone" type="tel" placeholder="080XXXXXXXX" value="' + esc(phone) + '"></div>' +
         '<div class="field"><label>Order option</label>' +
           '<div class="radio-row">' +
-            '<label class="radio-card' + (isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Delivery\')">Delivery</label>' +
-            '<label class="radio-card' + (!isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (!isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Pickup\')">Pickup</label>' +
+            '<label class="radio-card' + (isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\\'Delivery\\')">Delivery</label>' +
+            '<label class="radio-card' + (!isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (!isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\\'Pickup\\')">Pickup</label>' +
           '</div></div>' +
         '<div class="field">' +
           '<label for="co-loc">Delivery location' + (isDel ? ' *' : '') + '</label>' +
@@ -160,9 +160,7 @@ function renderCheckout() {
         '<div class="field"><label for="co-note">Order note / instructions</label><textarea id="co-note" rows="2" placeholder="Optional">' + esc(tempCheckoutData.note || '') + '</textarea></div>' +
       '</div>';
 
-    var offerHTML = (typeof welcomeNudgeHTML === 'function') ? welcomeNudgeHTML('checkout') : '';
-
-    el.innerHTML = offerHTML + formHTML +
+    el.innerHTML = formHTML +
       '<button class="btn btn-orange btn-block" onclick="saveStep1AndContinue()" style="height:52px;font-size:16px;">Continue to Payment →</button>' +
       '<p class="mt8" style="text-align:center"><button class="btn-ghost" onclick="closeCheckout();openCart()">← Back to cart</button></p>';
 
@@ -175,8 +173,7 @@ function renderCheckout() {
       }
     } catch (e) {}
   }
-
-  // ==========================================
+    // ==========================================
   // STEP 2: ORDER SUMMARY & PAYMENT
   // ==========================================
   else if (checkoutStep === 2) {
@@ -215,20 +212,14 @@ function renderCheckout() {
 
     tempCheckoutData.calculatedDeliveryFee = deliveryFeeToUse;
 
-    var elig = (typeof welcomeEligible === 'function') && welcomeEligible();
-    var disc = elig ? welcomeDiscount(data.foodTotal) : 0;
-    var feeCharged = elig ? 0 : deliveryFeeToUse;
-
+    /* No welcome discount or free-delivery override. */
     var grand =
-      data.foodTotal -
-      disc +
-      feeCharged +
+      data.foodTotal +
+      deliveryFeeToUse +
       (data.disposableFee || 0) +
       (data.serviceFee || 0);
 
-    tempCheckoutData.discount = disc;
     tempCheckoutData.grandTotal = grand;
-    tempCheckoutData.welcome = elig;
 
     var summaryHTML =
       '<div class="form-card"><h3>ORDER SUMMARY — ' + esc(r.name) + '</h3>' +
@@ -241,20 +232,10 @@ function renderCheckout() {
 
         '<div class="row-between mt8"><span class="rs">Food Total</span><span class="rt">' + money(data.foodTotal) + '</span></div>' +
 
-        (disc > 0
-          ? '<div class="row-between"><span class="rs wo-free">Welcome offer (' +
-            (typeof welcomePct === 'function' ? welcomePct() : 15) +
-            '% off)</span><span class="rt wo-free">−' + money(disc) + '</span></div>'
-          : '') +
-
         (isDel
           ? '<div class="row-between"><span class="rs">Delivery ' +
             (isDistanceCalculated ? '(' + distanceKm.toFixed(1) + ' km)' : '') +
-            '</span><span class="rt">' +
-            (elig
-              ? '<span class="wo-old">' + money(deliveryFeeToUse) + '</span><span class="wo-free">FREE</span>'
-              : money(deliveryFeeToUse)) +
-            '</span></div>'
+            '</span><span class="rt">' + money(deliveryFeeToUse) + '</span></div>'
           : '') +
 
         (data.disposableFee > 0
@@ -287,7 +268,7 @@ function renderCheckout() {
         '</div>';
     } else {
       bankHTML =
-        '<div class="form-card"><div style="background:#FBEEE5;padding:14px;border-radius:12px;color:#8A4520;font-size:13px;">This restaurant hasn\'t set up bank details yet.</div></div>';
+        '<div class="form-card"><div style="background:#FBEEE5;padding:14px;border-radius:12px;color:#8A4520;font-size:13px;">This restaurant hasn\\'t set up bank details yet.</div></div>';
     }
 
     var nextBtn = hasBank
@@ -306,7 +287,7 @@ function renderCheckout() {
       '<div class="form-card"><h3>STEP 3 — UPLOAD RECEIPT</h3>' +
         '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Take a screenshot of your transfer confirmation and upload it here.</p>' +
         '<input type="file" id="receipt-file" accept="image/*" onchange="handleReceiptUpload(this)" style="display:none;">' +
-        '<div id="receipt-preview" onclick="document.getElementById(\'receipt-file\').click()" ' +
+        '<div id="receipt-preview" onclick="document.getElementById(\\'receipt-file\\').click()" ' +
           'style="border:2px dashed var(--border);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--bg);">' +
 
           (pendingReceiptBlob
@@ -357,18 +338,8 @@ function saveStep1AndContinue() {
     note: note
   };
 
-  if (
-    typeof welcomeLoad === 'function' &&
-    typeof welcomeIsCustomer === 'function' &&
-    welcomeIsCustomer()
-  ) {
-    welcomeLoad().then(
-      function () { goToCheckoutStep(2); },
-      function () { goToCheckoutStep(2); }
-    );
-  } else {
-    goToCheckoutStep(2);
-  }
+  /* Continue directly; no old welcome-offer loading or discount logic. */
+  goToCheckoutStep(2);
 }
 
 function copyBankDetails() {
@@ -518,12 +489,6 @@ function submitCheckout() {
       pendingReceiptBlob = null;
       setCart(null);
 
-      try {
-        if (typeof welcomeLoad === 'function') {
-          setTimeout(welcomeLoad, 400);
-        }
-      } catch (e) {}
-
       /* remember the order so a logged-in customer’s account can claim it */
       try {
         if (typeof caOrderPlaced === 'function') {
@@ -556,12 +521,7 @@ function showOrderConfirmation(code, restaurantName, total) {
         '<svg viewBox="0 0 16 16" style="width:38px;height:38px;"><path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</div>' +
       '<h2 style="font-size:22px;color:var(--text);margin-bottom:6px;">Order Placed!</h2>' +
-      '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\'ve sent your order to <strong>' + esc(restaurantName) + '</strong>.</p>' +
-
-      (tempCheckoutData && tempCheckoutData.welcome
-        ? '<p style="font-size:13px;color:#2E7D52;font-weight:700;margin:-12px 0 18px;">🎁 Welcome offer applied: free delivery + 15% off</p>'
-        : '') +
-
+      '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\\'ve sent your order to <strong>' + esc(restaurantName) + '</strong>.</p>' +
     '</div>' +
 
     '<div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;">' +
@@ -571,10 +531,9 @@ function showOrderConfirmation(code, restaurantName, total) {
 
     '<p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">Save this code. You can use it to track your order.</p>' +
 
-    '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\'' + esc(code) + '\')" style="margin-bottom:10px;">Copy Order Code</button>' +
+    '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\\'' + esc(code) + '\\')" style="margin-bottom:10px;">Copy Order Code</button>' +
     '<button class="btn btn-orange btn-block" onclick="closeCheckout();openHome()">Done</button>';
 
-  /* guests: offer a free account (safe if the account file is missing) */
   try {
     if (typeof caAfterOrder === 'function') {
       caAfterOrder(code);
