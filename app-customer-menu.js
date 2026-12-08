@@ -151,7 +151,6 @@ function renderRestaurantPage() {
           '<p class="mx-rate"><span class="star">\u2605</span> ' + toNum(r.rating).toFixed(1) + ' \u00b7 ' + esc(r.category) + '</p>' +
           '<div class="mx-pills">' + statusPill(open) +
             '<span class="mx-pill">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + '</span>' +
-            '<span class="mx-pill">\ud83d\udef5 ' + money(r.deliveryFee) + '</span>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -264,7 +263,7 @@ function renderRestaurantPageOld() {
       '<div class="rest-hero-main">' + imageHTML(r.image, 'rest-thumb') +
         '<div style="flex:1;min-width:0;"><h2>' + esc(r.name) + '</h2>' +
           '<p class="muted"><span class="star">\u2605</span> ' + toNum(r.rating).toFixed(1) + ' \u00b7 ' + esc(r.category) + '</p>' +
-          '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + ' \u00b7 Delivery ' + money(r.deliveryFee) + '</p>' +
+          '<p class="muted">\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + '</p>' +
           statusPill(open) +
         '</div>' +
         '<button onclick="toggleRestaurantInfo()" style="flex:none; width:38px; height:38px; border-radius:12px; background:var(--orange-soft); border:none; display:flex; align-items:center; justify-content:center; color:var(--orange-dark); cursor:pointer; margin-left:8px;">' +
@@ -350,13 +349,12 @@ function renderCart() {
       '<div class="cl-side"><span class="lt">' + money(l.line) + '</span><button class="remove-btn" onclick="removeFromCart(\'' + esc(l.product.id) + '\')">Remove</button></div>' +
     '</div>';
   }).join('');
-  var grand = data.foodTotal + data.deliveryFee + data.disposableFee + (data.serviceFee || 0);
+  var grand = data.foodTotal + data.disposableFee + (data.serviceFee || 0);
   el.innerHTML =
     '<p class="cart-rest">Ordering from <strong>' + esc(r ? r.name : 'Restaurant') + '</strong></p>' +
     linesHTML +
     '<div class="totals">' +
       '<div class="row"><span>Food Total</span><span>' + money(data.foodTotal) + '</span></div>' +
-      '<div class="row"><span>Delivery Fee</span><span>' + money(data.deliveryFee) + '</span></div>' +
       (data.disposableFee > 0 ? '<div class="row"><span>Disposable Pack</span><span>' + money(data.disposableFee) + '</span></div>' : '') +
       (data.serviceFee > 0 ? '<div class="row"><span>Service Fee</span><span>' + money(data.serviceFee) + '</span></div>' : '') +
       '<div class="row grand"><span>Grand Total</span><span>' + money(grand) + '</span></div>' +
@@ -511,7 +509,7 @@ function openDishSheet(id) {
   if (r) {
     chips = '<div class="ds-chips"><span>\ud83c\udfea ' + esc(r.name) + '</span>' +
             '<span>\ud83d\udd52 ' + esc(r.deliveryTime || '30\u201345 min') + '</span>' +
-            '<span>\ud83d\udef5 ' + money(r.deliveryFee) + '</span></div>';
+            '</div>';
   }
   var el = document.createElement('div');
   el.id = 'dish-sheet';
