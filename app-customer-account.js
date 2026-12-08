@@ -9,9 +9,10 @@ Roll back: remove its <script> line from index.html. */
 var _cust = null;          /* { kind: 'guest' | 'customer' | 'other', user, profile } */
 var _custAddr = [];
 var _custAuthMode = 'login';
-
 var _caSignupReferralCode = '';
-
+var _caMunchcash = null;
+var _caMunchcashLoading = false;
+var _caMunchcashError = false;
 function caGetReferralCode() {
   var code = '';
 
@@ -57,6 +58,29 @@ return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill
 
 /* —– styles (injected once) —– */
 var CA_CSS = [
+'.ca-mc{background:linear-gradient(135deg,#171A19,#263D35);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 5px 16px rgba(0,0,0,.12)}',
+'.ca-mc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}',
+'.ca-mc-label{font-size:12px;color:#D1D5DB;font-weight:700}',
+'.ca-mc-balance{font-size:30px;font-weight:900;letter-spacing:-.04em;margin:5px 0 14px}',
+'.ca-mc-codebox{background:rgba(255,255,255,.09);border:1px dashed rgba(255,255,255,.35);border-radius:13px;padding:12px;margin-top:10px}',
+'.ca-mc-code{font-size:23px;font-weight:900;letter-spacing:.16em;color:#FDBA74}',
+'.ca-mc-actions{display:flex;gap:8px;margin-top:10px}',
+'.ca-mc-actions button{flex:1;padding:11px 8px;border-radius:10px;font-size:12px;font-weight:800;background:#F97316;color:#fff}',
+'.ca-mc-actions button.alt{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2)}',
+'.ca-mc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}',
+'.ca-mc-stat{background:rgba(255,255,255,.08);padding:11px;border-radius:12px;min-width:0}',
+'.ca-mc-stat b{display:block;font-size:17px;font-weight:900;margin-top:4px;overflow-wrap:anywhere}',
+'.ca-mc-stat small{font-size:11px;color:#D1D5DB}',
+'.ca-mc-history{margin-top:14px;background:#fff;border:1px solid #ECE8E2;border-radius:18px;padding:15px;margin-bottom:14px}',
+'.ca-mc-history h4{font-size:15px;color:#2F6B62;font-weight:900;margin-bottom:8px}',
+'.ca-mc-entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F1EDE7}',
+'.ca-mc-entry b{font-size:13px;color:#1F2933;display:block}',
+'.ca-mc-entry small{font-size:11px;color:#9CA3AF;display:block;margin-top:3px}',
+'.ca-mc-entry strong{font-size:13px;color:#16834A;white-space:nowrap}',
+'.ca-mc-apply{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}',
+'.ca-mc-apply input{width:100%;padding:12px;border-radius:10px;border:1px solid #D1D5DB;background:#fff;color:#1F2933;font-size:14px;margin:8px 0}',
+'.ca-mc-apply button{width:100%;padding:11px;border-radius:10px;background:#F97316;color:#fff;font-weight:800;font-size:13px}',
+'.ca-mc-muted{font-size:12px;color:#D1D5DB;line-height:1.5;margin-top:7px}'
 '.ca{padding:0 16px 28px}',
 '.ca-head{display:flex;align-items:center;gap:10px;padding:14px 0 6px}',
 '.ca-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #ECE8E2;color:#2F6B62;font-size:18px;font-weight:800;flex:none;box-shadow:0 2px 8px rgba(43,47,51,.06)}',
@@ -291,12 +315,296 @@ if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
 return String(email || '?').slice(0, 2).toUpperCase();
 }
 
+
+/* ===== MunchCash and referrals ===== */
+
+function caLoadMunchcashSummary() {
+  if (!_cust || _cust.kind !== 'customer') {
+    _caMunchcash = null;
+    return Promise.resolve(null);
+  }
+
+  _caMunchcashLoading = true;
+  _caMunchcashError = false;
+
+  return sb.rpc('munchcash_summary')
+    .then(function (res) {
+      if (res.error) throw res.error;
+
+      _caMunchcash = res.data || null;
+      _caMunchcashError = !_caMunchcash || _caMunchcash.customer !== true;
+
+      return _caMunchcash;
+    })
+    .catch(function (err) {
+      console.warn('[Munch] MunchCash summary failed:', err);
+      _caMunchcash = null;
+      _caMunchcashError = true;
+      return null;
+    })
+    .then(function (data) {
+      _caMunchcashLoading = false;
+      return data;
+    });
+}
+
+function caCashAmount(value) {
+  var amount = toNum(value);
+  return typeof money === 'function'
+    ? money(amount)
+    : '₦' + amount.toLocaleString('en-NG', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+}
+
+function caMunchcashHTML() {
+  if (_caMunchcashLoading) {
+    return '<div class="ca-card"><p class="ca-empty">Loading your MunchCash account...</p></div>';
+  }
+
+  if (_caMunchcashError || !_caMunchcash) {
+    return '<div class="ca-card"><p class="ca-empty">Your MunchCash information could not load. Please reopen Account to try again.</p>' +
+      '<button class="ca-link" onclick="caRefreshMunchcash()">Try again</button></div>';
+  }
+
+  var m = _caMunchcash;
+  var code = String(m.code || '').trim();
+
+  var h = '<div class="ca-mc">' +
+    '<div class="ca-mc-top"><span class="ca-mc-label">MUNCHCASH WALLET</span>' +
+    '<span class="ca-mc-label">Munchxpress rewards</span></div>' +
+    '<div class="ca-mc-balance">' + esc(caCashAmount(m.balance || 0)) + '</div>' +
+    '<div class="ca-mc-label">Available balance</div>';
+
+  if (code) {
+    h += '<div class="ca-mc-codebox">' +
+      '<div class="ca-mc-label">YOUR REFERRAL CODE</div>' +
+      '<div class="ca-mc-code">' + esc(code) + '</div>' +
+      '<div class="ca-mc-actions">' +
+      '<button type="button" onclick="caCopyReferralCode()">Copy code</button>' +
+      '<button type="button" class="alt" onclick="caShareReferral()">Share invite</button>' +
+      '</div></div>';
+  }
+
+  h += '<div class="ca-mc-stats">' +
+    '<div class="ca-mc-stat"><small>Friends referred</small><b>' +
+    esc(String(m.friends || 0)) + '</b></div>' +
+    '<div class="ca-mc-stat"><small>Referral rewards earned</small><b>' +
+    esc(caCashAmount(m.referral_earned || 0)) + '</b></div>' +
+    '<div class="ca-mc-stat"><small>Cashback earned</small><b>' +
+    esc(caCashAmount(m.cashback_earned || 0)) + '</b></div>' +
+    '<div class="ca-mc-stat"><small>Wallet balance</small><b>' +
+    esc(caCashAmount(m.balance || 0)) + '</b></div>' +
+    '</div>';
+
+  if (!m.joined_with_code) {
+    h += '<div class="ca-mc-apply">' +
+      '<div class="ca-mc-label">HAVE A FRIEND\'S REFERRAL CODE?</div>' +
+      '<p class="ca-mc-muted">Enter their code to connect your account. Referral codes can only be applied to eligible new accounts before placing an order.</p>' +
+      '<input id="ca-apply-referral" type="text" maxlength="20" autocapitalize="characters" placeholder="Enter referral code">' +
+      '<button type="button" onclick="caApplyReferral()">Apply referral code</button>' +
+      '</div>';
+  } else {
+    h += '<p class="ca-mc-muted">Your account is linked to a referral.</p>';
+  }
+
+  h += '</div>';
+
+  var recent = Array.isArray(m.recent) ? m.recent : [];
+
+  h += '<div class="ca-mc-history"><h4>Recent MunchCash activity</h4>';
+
+  if (!recent.length) {
+    h += '<p class="ca-empty">Your rewards and cashback transactions will appear here.</p>';
+  } else {
+    recent.forEach(function (entry) {
+      var kind = String(entry.kind || '').toUpperCase();
+      var label = kind === 'REFERRAL_BONUS'
+        ? 'Referral reward'
+        : kind === 'CASHBACK'
+          ? 'Order cashback'
+          : kind.replace(/_/g, ' ');
+
+      var date = entry.created_at ? caDate(entry.created_at) : '';
+
+      h += '<div class="ca-mc-entry"><div><b>' + esc(label) + '</b>' +
+        '<small>' + esc(entry.note || date) + '</small>' +
+        (entry.note && date ? '<small>' + esc(date) + '</small>' : '') +
+        '</div><strong>+' + esc(caCashAmount(entry.amount || 0)) + '</strong></div>';
+    });
+  }
+
+  h += '</div>';
+
+  return h;
+}
+
+function caRefreshMunchcash() {
+  caLoadMunchcashSummary().then(function () {
+    custRenderAccount();
+  });
+}
+
+function caReferralLink() {
+  var code = _caMunchcash && _caMunchcash.code;
+  if (!code) return '';
+
+  var url = new URL(window.location.href);
+  url.searchParams.set('ref', code);
+
+  return url.toString();
+}
+
+function caCopyText(value, successMessage) {
+  if (!value) {
+    toast('Nothing to copy.');
+    return;
+  }
+
+  function fallbackCopy() {
+    var input = document.createElement('textarea');
+    input.value = value;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    input.select();
+
+    try {
+      var copied = document.execCommand('copy');
+      toast(copied ? successMessage : 'Could not copy. Please try again.');
+    } catch (e) {
+      toast('Could not copy. Please try again.');
+    }
+
+    input.remove();
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value)
+      .then(function () {
+        toast(successMessage);
+      })
+      .catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+function caCopyReferralCode() {
+  var code = _caMunchcash && _caMunchcash.code;
+  caCopyText(code, 'Referral code copied.');
+}
+
+function caShareReferral() {
+  var code = _caMunchcash && _caMunchcash.code;
+  var link = caReferralLink();
+
+  if (!code || !link) {
+    toast('Your referral link is not available.');
+    return;
+  }
+
+  var message = 'Join me on Munchxpress! Use my referral code ' +
+    code + ' when creating your account: ' + link;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'Join Munchxpress',
+      text: message,
+      url: link
+    }).catch(function (err) {
+      if (err && err.name !== 'AbortError') {
+        caCopyText(message, 'Referral invitation copied.');
+      }
+    });
+  } else {
+    caCopyText(message, 'Referral invitation copied.');
+  }
+}
+
+function caApplyReferral() {
+  var input = document.getElementById('ca-apply-referral');
+  var code = input ? String(input.value || '').trim().toUpperCase() : '';
+
+  if (!code) {
+    toast('Enter your friend\'s referral code.');
+    return;
+  }
+
+  var btn = document.querySelector('.ca-mc-apply button');
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Applying...';
+  }
+
+  sb.rpc('apply_referral_code', { p_code: code })
+    .then(function (res) {
+      if (res.error) throw res.error;
+
+      var result = res.data || {};
+
+      if (result.ok) {
+        if (result.reason === 'already_applied') {
+          toast('A referral code has already been applied to your account.');
+        } else {
+          toast('Referral code applied successfully.');
+        }
+
+        return custLoad().then(function () {
+          return caLoadMunchcashSummary();
+        }).then(function () {
+          custRenderAccount();
+        });
+      }
+
+      var messages = {
+        login_required: 'Please log in to apply a referral code.',
+        not_a_customer: 'Customer account not found.',
+        empty: 'Enter a referral code.',
+        invalid_code: 'That referral code is not valid.',
+        own_code: 'You cannot use your own referral code.',
+        not_allowed: 'This referral code cannot be used with your account.',
+        too_late: 'Referral codes can only be applied to eligible new accounts before their first order.'
+      };
+
+      toast(messages[result.reason] || 'Could not apply this referral code.');
+    })
+    .catch(function (err) {
+      console.warn('[Munch] Referral application failed:', err);
+      toast('Could not apply the referral code. Please try again.');
+    })
+    .then(function () {
+      if (btn && document.body.contains(btn)) {
+        btn.disabled = false;
+        btn.textContent = 'Apply referral code';
+      }
+    });
+}
+
+
 /* —– Account tab —– */
 function openAccount() {
-caEnsureScreens();
-showScreen('account');
-custRenderAccount();
-custLoad().then(function () { return custLoadAddresses(); }).then(function () { custRenderAccount(); });
+  caEnsureScreens();
+  showScreen('account');
+  custRenderAccount();
+
+  custLoad()
+    .then(function () {
+      if (!_cust || _cust.kind !== 'customer') {
+        _caMunchcash = null;
+        return Promise.resolve();
+      }
+
+      return Promise.all([
+        custLoadAddresses(),
+        caLoadMunchcashSummary()
+      ]);
+    })
+    .then(function () {
+      custRenderAccount();
+    });
 }
 
 function caRow(icon, title, sub, act, cls) {
@@ -338,7 +646,7 @@ h += '<div class="ca-card"><div class="ca-me"><div class="ca-av">' + esc(caIniti
 '<div><b>' + esc(p.full_name || 'Munch customer') + '</b><small>' + esc(email) + '</small><small>' + esc(p.phone || 'No phone added') + '</small></div>' +
 '<button class="ca-edit" onclick="custEditProfile()">Edit</button></div></div>';
 h += (typeof welcomeAccountCard === 'function') ? welcomeAccountCard() : '';
-
+h += caMunchcashHTML();
 h += '<div class="ca-card"><div class="ca-sec-title"><h4>Saved locations</h4><button class="ca-link" onclick="custAddAddress()">+ Add location</button></div>';
 if (!_custAddr.length) {
   h += '<p class="ca-empty">No saved locations yet. Add one and pin it on the map to check out faster.</p>';
