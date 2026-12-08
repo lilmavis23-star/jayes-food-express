@@ -9,7 +9,7 @@ Roll back: remove its <script> line from index.html. */
 var _cust = null;          /* { kind: 'guest' | 'customer' | 'other', user, profile } */
 var _custAddr = [];
 var _custAuthMode = 'login';
-var CUST_WELCOME_KEY = 'munch_welcome';
+
 
 var CA_ICONS = {
 home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
@@ -243,14 +243,6 @@ _cust = { kind: 'other', user: user };
 return _cust;
 });
 }).then(function (c) {
-if (c && c.kind === 'customer') {
-try {
-if (localStorage.getItem(CUST_WELCOME_KEY)) {
-localStorage.removeItem(CUST_WELCOME_KEY);
-toast('Welcome to Munch Express, ' + caFirst(c.profile.full_name) + '! Your free delivery + 15% off is ready.');
-}
-} catch (e) {}
-}
 return c;
 }).catch(function (err) {
 console.warn('[Munch] custLoad failed:', err);
@@ -364,14 +356,24 @@ h += '<button class="ca-logout" onclick="custLogout()">' + caIcon('logout', 18) 
 h += caLegalHTML();
 
 } else {
-h += '<div class="ca-hero"><h3>Sign up. Get free delivery + 15% off.</h3><p>On your first order. It is free, and you can still order as a guest any time.</p>' +
-'<ul class="ca-perks"><li>' + caIcon('check', 16) + ' Free delivery + 15% off your first order</li>' +
-'<li>' + caIcon('check', 16) + ' Save your name, phone and addresses</li>' +
-'<li>' + caIcon('check', 16) + ' Keep your liked restaurants on any phone</li>' +
-'<li>' + caIcon('check', 16) + ' See and repeat your past orders</li></ul>' +
-'<div class="ca-btns"><button class="ca-btn pri" onclick="openCustAuth(\'signup\')">Create account</button>' +
-'<button class="ca-btn sec" onclick="openCustAuth(\'login\')">Log in</button></div></div>';
-h += '<div class="ca-card">' + caRow('receipt', 'Track an order', 'Use your order code and phone number', 'openOrdersTab()') + caHelpRow() + '</div>';
+h += '<div class="ca-hero">' +
+'<h3>Your food. Your account. Your convenience.</h3>' +
+'<p>Create an account to make ordering and tracking easier.</p>' +
+'<ul class="ca-perks">' +
+'<li>' + caIcon('check', 16) + ' Save your name and phone number</li>' +
+'<li>' + caIcon('check', 16) + ' Save delivery addresses</li>' +
+'<li>' + caIcon('check', 16) + ' Track your order history</li>' +
+'<li>' + caIcon('check', 16) + ' Access future MunchCash rewards</li>' +
+'</ul>' +
+'<div class="ca-btns">' +
+'<button class="ca-btn pri" onclick="openCustAuth(\'signup\')">Create account</button>' +
+'<button class="ca-btn sec" onclick="openCustAuth(\'login\')">Log in</button>' +
+'</div></div>';
+
+h += '<div class="ca-card">' +
+caRow('receipt', 'Track an order', 'Use your order code and phone number', 'openOrdersTab()') +
+caHelpRow() + '</div>';
+
 h += caBusinessCard();
 h += caLegalHTML();
 }
@@ -531,7 +533,7 @@ el.innerHTML =
 '<p class="ca-note">New here? <button type="button" onclick="custAuthMode(\'signup\')">Create an account</button></p>' +
 '</form>' +
 '<form class="ca-form" id="ca-signup" onsubmit="return custSignup(event)" novalidate>' +
-'<p class="ca-sub">Free, and takes under a minute. Guests can still order without an account.</p>' +
+'<p class="ca-sub">Create your account to save your details and manage your orders. Guests can still order without an account.</p>' +
 '<div class="field"><label for="ca-s-name">Full name</label><input id="ca-s-name" autocomplete="name" placeholder="e.g. Ola Adeyemi"></div>' +
 '<div class="field"><label for="ca-s-phone">Phone number</label><input id="ca-s-phone" type="tel" autocomplete="tel" placeholder="080XXXXXXXX"></div>' +
 '<div class="field"><label for="ca-s-email">Email</label><input id="ca-s-email" type="email" autocomplete="email" placeholder="you@example.com"></div>' +
@@ -583,7 +585,6 @@ SupaAuth.signUp(email, pass, { role: 'customer', full_name: name, phone: phone }
 .then(function (data) {
 var already = data && data.user && data.user.identities && data.user.identities.length === 0;
 if (already) { toast('An account with this email already exists. Try logging in.'); custAuthMode('login'); return; }
-try { localStorage.setItem(CUST_WELCOME_KEY, '1'); } catch (er) {}
 if (!data.session) {
 showModal({
 title: 'Check your inbox',
@@ -650,9 +651,15 @@ return false;
 }
 
 /* ===== Checkout prefill, order linking, guest promo ===== */
-var PROMO_BASE = (typeof PROMO_SLIDES !== 'undefined') ? PROMO_SLIDES.slice() : [];
-var PROMO_GUEST = { title: 'Free delivery + 15% off', sub: 'Sign up and your first order gets both.', btn: 'Claim my offer', emoji: '\ud83c\udf81', action: 'signup', cls: 'account' };
-var PROMO_ELIG = { title: 'Your welcome offer is ready', sub: 'Free delivery + 15% off your first order.', btn: 'See restaurants', emoji: '\ud83c\udf81', cls: 'account' };
+var PROMO_BASE = (typeof PROMO_SLIDES !== 'undefined')
+? PROMO_SLIDES.filter(function (slide) {
+var content = [
+slide.title, slide.sub, slide.btn, slide.action
+].join(' ').toLowerCase();
+
+return !/free delivery|15%\s*off|welcome offer|welcome15/.test(content);
+})
+: [];
 
 function caCheckoutPrefill() {
 if (!_cust || _cust.kind !== 'customer') return {};
@@ -706,14 +713,8 @@ if (!res.error && res.data === true) _lastGuestOrder = null;
 }, function () {});
 }
 
-function caAfterOrder(code) {
-var el = document.getElementById('checkout-body');
-if (!el || !_cust || _cust.kind !== 'guest') return;
-var d = document.createElement('div');
-d.className = 'ca-after';
-d.innerHTML = '<b>Get free delivery + 15% off your next order</b><p>Create a free account and your first order with it gets free delivery and 15% off (on up to \u20a630,000 of food).</p>' +
-'<button type="button" onclick="caAfterSignup()">Create free account</button>';
-el.insertBefore(d, el.lastElementChild);
+function caAfterOrder(code, d) {
+return;
 }
 
 function caAfterSignup() {
@@ -728,16 +729,25 @@ if (p && o.phone) p.value = o.phone;
 }
 
 function caSyncPromo() {
-if (!PROMO_BASE.length || typeof PROMO_SLIDES === 'undefined') return;
-var next = PROMO_BASE.slice();
-var isElig = (typeof welcomeEligible === 'function') && welcomeEligible();
-if (_cust && _cust.kind === 'guest') next.unshift(PROMO_GUEST);
-else if (isElig) next.unshift(PROMO_ELIG);
-var sig = next.map(function (x) { return x.title; }).join('|');
-var cur = PROMO_SLIDES.map(function (x) { return x.title; }).join('|');
-if (sig === cur) return;
-PROMO_SLIDES = next;
+if (typeof PROMO_SLIDES === 'undefined') return;
+
+var current = PROMO_SLIDES;
+var filtered = current.filter(function (slide) {
+var content = [
+slide.title, slide.sub, slide.btn, slide.action
+].join(' ').toLowerCase();
+
+return !/free delivery|15%\s*off|welcome offer|welcome15/.test(content);
+});
+
+var changed = filtered.length !== current.length;
+
+if (!changed) return;
+
+PROMO_SLIDES = filtered;
+
 var b = document.getElementById('promo-banner');
+
 if (b && typeof renderPromoBanner === 'function') {
 b.removeAttribute('data-ready');
 renderPromoBanner();
