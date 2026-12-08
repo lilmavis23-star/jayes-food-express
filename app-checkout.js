@@ -146,8 +146,8 @@ function renderCheckout() {
         '<div class="field"><label for="co-phone">Phone number *</label><input id="co-phone" type="tel" placeholder="080XXXXXXXX" value="' + esc(phone) + '"></div>' +
         '<div class="field"><label>Order option</label>' +
           '<div class="radio-row">' +
-            '<label class="radio-card' + (isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\\'Delivery\\')">Delivery</label>' +
-            '<label class="radio-card' + (!isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (!isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\\'Pickup\\')">Pickup</label>' +
+            '<label class="radio-card' + (isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Delivery\')">Delivery</label>' +
+            '<label class="radio-card' + (!isDel ? ' sel' : '') + '"><input type="radio" name="co-opt" ' + (!isDel ? 'checked' : '') + ' onchange="setCheckoutOption(\'Pickup\')">Pickup</label>' +
           '</div></div>' +
         '<div class="field">' +
           '<label for="co-loc">Delivery location' + (isDel ? ' *' : '') + '</label>' +
@@ -271,7 +271,7 @@ function renderCheckout() {
         '</div>';
     } else {
       bankHTML =
-        '<div class="form-card"><div style="background:#FBEEE5;padding:14px;border-radius:12px;color:#8A4520;font-size:13px;">This restaurant hasn\\'t set up bank details yet.</div></div>';
+        '<div class="form-card"><div style="background:#FBEEE5;padding:14px;border-radius:12px;color:#8A4520;font-size:13px;">This restaurant hasn\'t set up bank details yet.</div></div>';
     }
 
     var nextBtn = hasBank
@@ -290,7 +290,7 @@ function renderCheckout() {
       '<div class="form-card"><h3>STEP 3 — UPLOAD RECEIPT</h3>' +
         '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Take a screenshot of your transfer confirmation and upload it here.</p>' +
         '<input type="file" id="receipt-file" accept="image/*" onchange="handleReceiptUpload(this)" style="display:none;">' +
-        '<div id="receipt-preview" onclick="document.getElementById(\\'receipt-file\\').click()" ' +
+        '<div id="receipt-preview" onclick="document.getElementById(\'receipt-file\').click()" ' +
           'style="border:2px dashed var(--border);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--bg);">' +
 
           (pendingReceiptBlob
@@ -534,7 +534,7 @@ function showOrderConfirmation(code, restaurantName, total) {
         '<svg viewBox="0 0 16 16" style="width:38px;height:38px;"><path d="M4 8.5l3 3 5-6" stroke="#3E8B5F" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</div>' +
       '<h2 style="font-size:22px;color:var(--text);margin-bottom:6px;">Order Placed!</h2>' +
-      '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\\'ve sent your order to <strong>' + esc(restaurantName) + '</strong>.</p>' +
+      '<p style="font-size:14px;color:var(--muted);margin-bottom:24px;">We\'ve sent your order to <strong>' + esc(restaurantName) + '</strong>.</p>' +
     '</div>' +
 
     '<div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;">' +
@@ -544,7 +544,7 @@ function showOrderConfirmation(code, restaurantName, total) {
 
     '<p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px;">Save this code. You can use it to track your order.</p>' +
 
-    '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\\'' + esc(code) + '\\')" style="margin-bottom:10px;">Copy Order Code</button>' +
+    '<button class="btn btn-outline btn-block" onclick="copyOrderCode(\'' + esc(code) + '\')" style="margin-bottom:10px;">Copy Order Code</button>' +
     '<button class="btn btn-orange btn-block" onclick="closeCheckout();openHome()">Done</button>';
 
   try {
