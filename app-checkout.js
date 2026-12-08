@@ -1,4 +1,6 @@
+
 'use strict';
+
 /* Munch Express — multi-step checkout, distance-based delivery fee & receipt upload.
    Old welcome offer / free-delivery / 15% discount logic has been removed.
    Referral rewards and MunchCash are handled server-side by Supabase. */
@@ -31,7 +33,7 @@ function openCheckout() {
     checkoutStep = 1;
     tempCheckoutData = {};
 
-    /* logged-in customers: prefill name, phone, default location and its map pin */
+    /* Logged-in customers: prefill name, phone, default location and map pin */
     try {
       if (typeof caCheckoutPrefill === 'function') {
         tempCheckoutData = caCheckoutPrefill() || {};
@@ -166,14 +168,15 @@ function renderCheckout() {
 
     updatePinStatus();
 
-    /* logged-in customers: show their saved-location chips */
+    /* Logged-in customers: show their saved-location chips */
     try {
       if (typeof caCheckoutAddrChips === 'function') {
         caCheckoutAddrChips();
       }
     } catch (e) {}
   }
-    // ==========================================
+
+  // ==========================================
   // STEP 2: ORDER SUMMARY & PAYMENT
   // ==========================================
   else if (checkoutStep === 2) {
@@ -331,14 +334,14 @@ function saveStep1AndContinue() {
     return;
   }
 
-  tempCheckoutData = {
+  /* Preserve existing customer prefill and other checkout data. */
+  tempCheckoutData = Object.assign({}, tempCheckoutData, {
     name: name,
     phone: phone,
     loc: loc,
     note: note
-  };
+  });
 
-  /* Continue directly; no old welcome-offer loading or discount logic. */
   goToCheckoutStep(2);
 }
 
@@ -356,6 +359,8 @@ function copyBankDetails() {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(text).then(function () {
       toast('Account details copied');
+    }).catch(function () {
+      toast('Copy manually');
     });
   } else {
     toast('Copy manually');
@@ -439,6 +444,12 @@ function submitCheckout() {
   }
 
   var data = cartLines();
+
+  if (!data || !data.cart || !data.lines || !data.lines.length || !data.restaurant) {
+    toast('Your cart is empty.');
+    return;
+  }
+
   var r = data.restaurant;
   var isDel = state.checkoutOption === 'Delivery';
 
@@ -480,8 +491,8 @@ function submitCheckout() {
         deliveryFee: finalDeliveryFee,
         grandTotal: grand,
         receiptUrl: receiptUrl,
-        deliveryLat: pendingDeliveryLat,
-        deliveryLng: pendingDeliveryLng,
+        deliveryLat: isDel ? pendingDeliveryLat : null,
+        deliveryLng: isDel ? pendingDeliveryLng : null,
         serviceFee: data.serviceFee
       });
     })
@@ -489,7 +500,7 @@ function submitCheckout() {
       pendingReceiptBlob = null;
       setCart(null);
 
-      /* remember the order so a logged-in customer’s account can claim it */
+      /* Remember the order so a logged-in customer's account can claim it. */
       try {
         if (typeof caOrderPlaced === 'function') {
           caOrderPlaced(row.order_code, tempCheckoutData);
@@ -499,6 +510,7 @@ function submitCheckout() {
       showOrderConfirmation(row.order_code, r.name, grand);
     })
     .catch(function (err) {
+      console.error('Order submission error:', err);
       toast(err.message || 'Could not place order.');
 
       if (btn) {
@@ -514,6 +526,7 @@ function showOrderConfirmation(code, restaurantName, total) {
   updateCheckoutStepper(4);
 
   var el = document.getElementById('checkout-body');
+  if (!el) return;
 
   el.innerHTML =
     '<div style="text-align:center;padding:20px 8px;">' +
@@ -545,6 +558,8 @@ function copyOrderCode(code) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(code).then(function () {
       toast('Code copied');
+    }).catch(function () {
+      toast('Copy manually: ' + code);
     });
   } else {
     toast('Copy manually: ' + code);
