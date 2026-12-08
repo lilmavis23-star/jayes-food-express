@@ -399,19 +399,20 @@ function buildFeaturedCard(r) {
 
 
 
+
 function buildRestaurantCardOld(r) {
   var open = isRestaurantOpen(r);
-  var dFee = toNum(r.deliveryFee);
-  var deliveryText = dFee > 0 ? 'Delivery ' + money(dFee) : 'Free delivery';
+
   var s = '<article class="rc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
   s += '<div class="rc-img">' + restThumb(r) + '</div>';
   s += '<div class="rc-info"><h3>' + esc(r.name) + '</h3>';
-  s += '<p class="rc-line">' + esc(r.category || 'Food') + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p>';
-  s += '<p class="rc-line">' + deliveryText + '</p></div>';
+  s += '<p class="rc-line">' + esc(r.category || 'Food') + ' · ' + esc(r.deliveryTime || '30–45 min') + '</p></div>';
   s += '<div class="rc-side">' + ratingBit(r) + statusTag(open) + '</div>';
   s += '</article>';
+
   return s;
 }
+
 
 /* ===== Likes (saved on this device) ===== */
 var LIKED = '__liked';
@@ -458,23 +459,27 @@ function paintRestList(el) {
 
 function showMoreRestaurants() { restShown += 8; paintRestList(); }
 
+
 function buildRestaurantCard(r) {
   var open = isRestaurantOpen(r);
-  var dFee = toNum(r.deliveryFee);
-  var fee = dFee > 0 ? money(dFee) + ' delivery' : 'Free delivery';
   var img;
+
   if (isImageSrc(r.image)) {
     img = '<img class="gc-bg" src="' + esc(r.image) + '" alt="" loading="lazy"><img class="gc-fg" src="' + esc(r.image) + '" alt="" loading="lazy">';
   } else {
     img = '<span class="gc-emoji">' + esc(r.image || '\ud83c\udf7d\ufe0f') + '</span>';
   }
+
   var s = '<article class="gc' + (open ? '' : ' closed') + '" onclick="openRestaurantPage(\'' + esc(r.id) + '\')">';
   s += '<div class="gc-img">' + img + statusTag(open) +
        '<button class="heart' + (isLiked(r.id) ? ' on' : '') + '" data-id="' + esc(r.id) + '" onclick="toggleLike(event,\'' + esc(r.id) + '\')" aria-label="Like">' + HEART_SVG + '</button></div>';
-  s += '<div class="gc-body"><h3>' + esc(r.name) + '</h3><p>' + esc(r.category || 'Food') + ' \u00b7 ' + esc(r.deliveryTime || '30\u201345 min') + '</p>';
-  s += '<div class="gc-foot">' + ratingBit(r) + '<span>' + fee + '</span></div></div></article>';
+
+  s += '<div class="gc-body"><h3>' + esc(r.name) + '</h3><p>' + esc(r.category || 'Food') + ' · ' + esc(r.deliveryTime || '30–45 min') + '</p>';
+
+  s += '<div class="gc-foot">' + ratingBit(r) + '</div></div></article>';
   return s;
 }
+
 
 function renderFilterChips(allRestaurants) {
   var wrap = document.getElementById('filter-chips');
