@@ -80,7 +80,7 @@ var CA_CSS = [
 '.ca-mc-apply{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}',
 '.ca-mc-apply input{width:100%;padding:12px;border-radius:10px;border:1px solid #D1D5DB;background:#fff;color:#1F2933;font-size:14px;margin:8px 0}',
 '.ca-mc-apply button{width:100%;padding:11px;border-radius:10px;background:#F97316;color:#fff;font-weight:800;font-size:13px}',
-'.ca-mc-muted{font-size:12px;color:#D1D5DB;line-height:1.5;margin-top:7px}'
+'.ca-mc-muted{font-size:12px;color:#D1D5DB;line-height:1.5;margin-top:7px}',
 '.ca{padding:0 16px 28px}',
 '.ca-head{display:flex;align-items:center;gap:10px;padding:14px 0 6px}',
 '.ca-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #ECE8E2;color:#2F6B62;font-size:18px;font-weight:800;flex:none;box-shadow:0 2px 8px rgba(43,47,51,.06)}',
