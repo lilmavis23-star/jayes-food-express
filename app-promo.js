@@ -10,8 +10,8 @@
      img : public image URL ('' keeps the gradient + emoji version for that card)
      pos : which part of the photo to keep when cropped, e.g. 'right center'      */
   var IMAGES = [
-    { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/C6CBD9D0-9D62-47F8-B284-AFDCBF3CF3C9.png, pos: 'right center' },   /* card 1 */
-    { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/7FBC9A72-8103-486A-A56E-44503180E5A5.png, pos: 'right center' },   /* card 2 */
+    { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/C6CBD9D0-9D62-47F8-B284-AFDCBF3CF3C9.png', pos: 'right center' },   /* card 1 */
+    { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/7FBC9A72-8103-486A-A56E-44503180E5A5.png', pos: 'right center' },   /* card 2 */
     { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/74D7614E-132F-4FB3-B8D2-3AF2283879D7.png', pos: 'right center' },   /* card 3 */
     { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/FCC78CB7-D09D-405B-A491-48D58498CEDC.png', pos: 'right center' },   /* card 4 */
     { img: 'https://wdbwjloupkucxpdmounh.supabase.co/storage/v1/object/public/jayes-images/3DFECD1A-0268-442D-BBE5-E79B2AECA05A.png', pos: 'right center' }    /* card 5 */
